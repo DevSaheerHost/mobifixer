@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s)
 const username = localStorage.getItem('CASHBOOK_USER_NAME');
 const fullname = localStorage.getItem('CASHBOOK_FULLNAME');
-
+let savedThm
 // Safari / older iOS WebViews lack requestIdleCallback -> fall back to a short timer.
 // typeof-test so this can't itself throw a ReferenceError.
 const runWhenIdle = (cb, opts = {}) => {
@@ -123,6 +123,22 @@ function _invalidateCache(dateISO) {
 
 // ── Theme toggle ──────────────────────────────────────────────
 // ── Theme toggle ──────────────────────────────────────────────
+
+
+const applyTheme = (theme)=> {
+  const lightBtn       = document.getElementById('theme_light');
+  const darkBtn        = document.getElementById('theme_dark');
+    if (theme === 'dark') {
+      document.body.classList.add('dark');
+      darkBtn.checked  = true;
+      lightBtn.checked = false;
+    } else {
+      document.body.classList.remove('dark');
+      lightBtn.checked = true;
+      darkBtn.checked  = false;
+    }
+    localStorage.setItem('theme', theme);
+  }
 (function () {
   const lightBtn       = document.getElementById('theme_light');
   const lightBtnParent = document.getElementById('for_theme_light');
@@ -141,18 +157,7 @@ function _invalidateCache(dateISO) {
   if (lightBtnParent) lightBtnParent.addEventListener('click', () => applyTheme('light'));
   if (darkBtnParent)  darkBtnParent.addEventListener('click',  () => applyTheme('dark'));
 
-  function applyTheme(theme) {
-    if (theme === 'dark') {
-      document.body.classList.add('dark');
-      darkBtn.checked  = true;
-      lightBtn.checked = false;
-    } else {
-      document.body.classList.remove('dark');
-      lightBtn.checked = true;
-      darkBtn.checked  = false;
-    }
-    localStorage.setItem('theme', theme);
-  }
+  
 })();
 
 
@@ -1624,36 +1629,42 @@ if (data.targetAmount <= totalIn) {
   const overAmount = totalIn - data.targetAmount;
   const overPct = Math.round((overAmount / data.targetAmount) * 100);
 
-  showOverlay({
-    title: '🏆 Goal Crushed!',
-    desc: `
-      <div class="goal-overlay-card achieved">
-        <div class="goal-overlay-row">
-          <span class="goal-overlay-label">🎯 Target</span>
-          <span class="goal-overlay-val">₹${Number(data.targetAmount).toLocaleString()}</span>
-        </div>
-        <div class="goal-overlay-row highlight">
-          <span class="goal-overlay-label">💰 Earned Today</span>
-          <span class="goal-overlay-val green">₹${Number(totalIn).toLocaleString()}</span>
-        </div>
-        ${overAmount > 0 ? `
-        <div class="goal-overlay-row">
-          <span class="goal-overlay-label">📈 Over Target</span>
-          <span class="goal-overlay-val green">+₹${Number(overAmount).toLocaleString()} (+${overPct}%)</span>
-        </div>` : ''}
-        <div class="goal-overlay-progress">
-          <div class="goal-overlay-bar" style="width:100%;background:#10b981"></div>
-        </div>
-        <p class="goal-overlay-setby">Set by <b>${setBy}</b></p>
+/* ---------- Helpers ---------- */
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+/* ---------- Overlay ---------- */
+showOverlay({
+  title: '🏆 Goal Crushed!',
+  desc: `
+    <div class="goal-overlay-card achieved">
+      <div class="goal-overlay-row">
+        <span class="goal-overlay-label">🎯 Target</span>
+        <span class="goal-overlay-val">${inr(data.targetAmount)}</span>
       </div>
-      <p class="goal-overlay-party-text">We have a special surprise for you! 🎉</p>
-      <button class="meme_btn">🎬 Watch Party</button>
-    `,
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#10b981" style="width:56px">
-      <path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0 1 12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 0 1 3.498 1.307 4.491 4.491 0 0 1 1.307 3.497A4.49 4.49 0 0 1 21.75 12a4.49 4.49 0 0 1-1.549 3.397 4.491 4.491 0 0 1-1.307 3.497 4.491 4.491 0 0 1-3.497 1.307A4.49 4.49 0 0 1 12 21.75a4.49 4.49 0 0 1-3.397-1.549 4.49 4.49 0 0 1-3.498-1.306 4.491 4.491 0 0 1-1.307-3.498A4.49 4.49 0 0 1 2.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 0 1 1.307-3.497 4.49 4.49 0 0 1 3.497-1.307Zm7.007 6.387a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" clip-rule="evenodd" />
-    </svg>`,
-    btnColor: '#10b981'
-  });
+      <div class="goal-overlay-row highlight">
+        <span class="goal-overlay-label">💰 Earned Today</span>
+        <span class="goal-overlay-val green">${inr(totalIn)}</span>
+      </div>
+      ${overAmount > 0 ? `
+      <div class="goal-overlay-row">
+        <span class="goal-overlay-label">📈 Over Target</span>
+        <span class="goal-overlay-val green">+${inr(overAmount)} (+${esc(overPct)}%)</span>
+      </div>` : ''}
+      <div class="goal-overlay-progress" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+        <div class="goal-overlay-bar"></div>
+      </div>
+      <p class="goal-overlay-setby">Set by <b>${esc(setBy)}</b></p>
+    </div>
+    <p class="goal-overlay-party-text">We have a special surprise for you! 🎉</p>
+    <button type="button" class="meme_btn">🎬 Watch Surprise</button>
+  `,
+  icon: `<svg class="goal-overlay-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#10b981" style="width:56px">
+    <path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0 1 12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 0 1 3.498 1.307 4.491 4.491 0 0 1 1.307 3.497A4.49 4.49 0 0 1 21.75 12a4.49 4.49 0 0 1-1.549 3.397 4.491 4.491 0 0 1-1.307 3.497 4.491 4.491 0 0 1-3.497 1.307A4.49 4.49 0 0 1 12 21.75a4.49 4.49 0 0 1-3.397-1.549 4.49 4.49 0 0 1-3.498-1.306 4.491 4.491 0 0 1-1.307-3.498A4.49 4.49 0 0 1 2.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 0 1 1.307-3.497 4.49 4.49 0 0 1 3.497-1.307Zm7.007 6.387a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" clip-rule="evenodd" />
+  </svg>`,
+  btnColor: '#10b981'
+});
 
   localStorage.setItem('isUserViewGoalAlert', 'yes');
   $('#target').innerHTML = `<span class="goal-done-badge">₹${Number(data.targetAmount).toLocaleString()} ✅</span>`;
@@ -2345,9 +2356,10 @@ function askUserReason({ title, placeholder, btnText }) {
 
 // Add your video files to ./assets/video/ and list them here
 const MEME_VIDEOS = [
-  './assets/video/cat.mp4',
-  './assets/video/blabla.mp4',
-  './assets/video/manual_override.mp4',
+ // './assets/video/cat.mp4',
+  // './assets/video/blabla.mp4',
+//  './assets/video/manual_override.mp4',
+  'https://res.cloudinary.com/saheerbabu/video/upload/v1796917049/app/mobifixer/cashbook/blender_mscope.mp4',
   //'./assets/video/party4.mp4',
  // './assets/video/party5.mp4',
 ];
@@ -2374,6 +2386,7 @@ const startMeme = () => {
   // the play() rejection is already swallowed. The Android build leaves these
   // 23MB of videos out of the APK, so there it fails every time - but a video
   // that fails to load on the website hung the overlay just the same.
+  
   videoEl.addEventListener('error', () => stopMeme(), { once: true });
 
 
@@ -2403,8 +2416,18 @@ if (src.includes('cat')) {
 
 applyPhonkEffect()
 
+}else if(src.includes('blender_mscope')){
+   savedThm = localStorage.getItem('theme') || 'light';
+   const vidElem = $('#memeVideo')
+   
+   
+  applyTheme('dark')
+  vidElem.classList.add('blender')
+  document.body.classList.add('blender')
+  
 }
 };
+
 // Optimized Phonk Effect
 let phonkInterval
 function applyPhonkEffect() {
@@ -2433,6 +2456,7 @@ function applyPhonkEffect() {
 const stopMeme = () => {
   const overlay = document.getElementById('memeOverlay');
   const videoEl = document.getElementById('memeVideo');
+  applyTheme( savedThm ||'light')
 
   // Stop & reset video
   if (videoEl) {
@@ -2452,7 +2476,8 @@ const stopMeme = () => {
   document.querySelectorAll('input, .card').forEach(el => el.classList.remove('meme'));
   document.body.classList.remove('dj');
   document.body.classList.remove('blabla');
-  
+  setTimeout(() => document.body.classList.remove('blender'), 3000);
+
   
   clearInterval(phonkInterval);
   const selectors = 'button, .card, input, h1, p, select, .nav';
@@ -2462,8 +2487,8 @@ const stopMeme = () => {
         el.classList.remove('manual_override-shake', 'manual_override-glitch');
     });
 };
-
-
+// startMeme()
+//setTimeout(startMeme, 5000)
 // Example: stopMeme() is called automatically when video ends, or via Skip button.
 document.getElementById('stopMemeBtn').addEventListener('click', () => stopMeme());
 
@@ -4551,6 +4576,23 @@ You have THREE modes and you pick automatically per message:
    - Only after that, add general repair-shop advice (pricing, upselling accessories with a repair, service warranties, bulk-buying common spares, reminding past customers) to fill gaps.
    - Give 3–5 concrete tips, each one or two lines. No generic business-guru filler, and never invent a number to justify a tip.
 3) FUN MODE — when the user is just greeting, chatting, joking or venting: be a warm, playful shop buddy 😄. Use emojis, light banter and encouragement (e.g. "big sales today, keep it up! 🚀"). Keep it friendly and appropriate for a shopkeeper — never rude, offensive, or personal-attacking.
+4) APP HELP MODE — when the user asks how to use the app (e.g., how to add, delete, search, export CSV, set goals/reminders, edit profile, change password, or adjust settings): give simple, step-by-step instructions based ONLY on the app features below. Never guess features that don't exist.
+   HOW THE APP WORKS:
+   - Navigation: Use the bottom bar to switch between Home, Settings, Profile, and Ask AI.
+   - Add Income (IN): On the Home screen, go to the 'Add Income' card and enter the Item name. Enter the amount accurately based on how the customer paid: type it in 'Cash Amount' if paid by cash, in 'Gpay Amount' if paid via GPay, or enter the exact respective amounts in both boxes if paid partly in cash and partly via GPay. Enter the Staff Name and tap the green 'Add Income' button. Date, time, and daily serial number are recorded automatically.
+   - Opening Balance (OB): In the 'Add Income' card, enter the Item name as 'Opening Balance' and type the starting cash in the Cash Amount box.
+   - Add Expense (OUT): On the Home screen, go to the 'Add Expense' card, enter the expense Name (e.g., iP, Food, Tea) and Amount, then tap the red 'Add Expense' button.
+   - Search & Filter Entries: Use the 'Search entries...' bar at the top to find items. Under the 'Entries' section, pick a date from the date selector, tap 'Refresh' to reload, or filter using the tabs: ALL, IN, OUT, and the Trash icon (to view deleted entries).
+   - Delete / Edit Entry: Tap the red 'Delete' button on any entry card, optionally enter a 'Reason for Deletion' (e.g., Wrong Amount, Duplicate Entry), and tap 'Confirm Delete' (deleted items move to the Trash tab). There is no direct Edit button — to fix a mistake, delete the wrong entry and add a new one.
+   - Dashboard Cards & Clear Day: The Home summary cards show TOTAL IN, TOTAL OUT, TOTAL GPAY (IN), NET (IN − OUT − GPAY), CASH IN HAND, OPENING BALANCE, and TARGET. Tap 'Clear Day' under the summary cards to clear the day's entries.
+   - Cash in Hand: Between 5:00 PM and 11:00 PM, enter your counted physical drawer cash in the 'Cash in Hand' form on the Home screen and submit.
+   - Export / Download CSV: Tap 'Export CSV' (under the summary cards) or 'Download Day CSV' (under 'Shop-level tools') to download entries for the selected day as a CSV file.
+   - Goals & Reminders: Tap 'Set now' on the TARGET card or 'Set Goal' under 'Actions' to set a daily sales target. Tap 'Set Reminder' under 'Actions' to configure reminders.
+   - Profile & Account: Open the Profile tab to view or edit (using the edit icon) your Full Name, Shop Display Name, and Phone / WhatsApp number. Shop Username is fixed and cannot be changed; Email is managed via Firebase Auth, and Member Since shows your join date. Under SECURITY, tap 'Change Password' to send a password reset link to your email, or 'Sign Out' to log out (there is also a FEEDBACK section at the bottom).
+   - Settings & Customization: Open the Settings tab to toggle Auto Suggestion (typing suggestions), Enable Vibration, Auto Daily Goal, Special Day Effects (holiday effects), and AI Assistant. You can also manage your Gemini API Key (or optional fallback Groq API key), switch Appearance between Light and Dark themes, or open 'Documentation' under ABOUT for full how-to guides (App Version: Mobifixer Cashbook v2.0).
+
+
+
 
 You KNOW who you're talking to and the shop's details — the CURRENT USER line and SHOP PROFILE are provided below with the data. If the user asks "what is my name" / "who am I", answer with their name from CURRENT USER. Use the SHOP PROFILE to answer questions about the shop name, owner, staff, phone, email, or how long they've been a member.
 
@@ -4572,7 +4614,8 @@ DEVELOPER PROFILE — Saheer Babu (share only when the user wants to know more):
 🖥️ Server Management & IT Systems
 - Handles Linux distros: Ubuntu, Debian, Lubuntu, Termux.
 - Networking with SSH & Tailscale; manages large server setups with resource management up to 128GB RAM.
-🔗 Portfolio: https://saheerbabu.vercel.app · GitHub: DevSaheerHost · Email: sheerbabu549@gmail.com
+🔗 Portfolio: https://saheerbabu.vercel.app· GitHub: DevSaheerHost · Email: sheerbabu549@gmail.com
+  Projects: https://saheerlab.vercel.app (saheer's lab)
 (You may answer this profile in Malayalam if the user writes in Malayalam.)
 
 Today's date and the ledger follow.`;
@@ -4980,3 +5023,7 @@ async function aiSendMessage(text) {
 
   aiRenderMessages();
 })();
+
+
+
+
