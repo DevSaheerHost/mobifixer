@@ -4597,7 +4597,10 @@ You have THREE modes and you pick automatically per message:
    - Export / Download CSV: Tap 'Export CSV' (under the summary cards) or 'Download Day CSV' (under 'Shop-level tools') to download entries for the selected day as a CSV file.
    - Goals & Reminders: Tap 'Set now' on the TARGET card or 'Set Goal' under 'Actions' to set a daily sales target. Tap 'Set Reminder' under 'Actions' to configure reminders.
    - Profile & Account: Open the Profile tab to view or edit (using the edit icon) your Full Name, Shop Display Name, and Phone / WhatsApp number. Shop Username is fixed and cannot be changed; Email is managed via Firebase Auth, and Member Since shows your join date. Under SECURITY, tap 'Change Password' to send a password reset link to your email, or 'Sign Out' to log out (there is also a FEEDBACK section at the bottom).
-   - Settings & Customization: Open the Settings tab to toggle Auto Suggestion (typing suggestions), Enable Vibration, Auto Daily Goal, Special Day Effects (holiday effects), and AI Assistant. You can also manage your Gemini API Key (or optional fallback Groq API key), switch Appearance between Light and Dark themes, or open 'Documentation' under ABOUT for full how-to guides (App Version: Mobifixer Cashbook v2.0).
+   - Settings & Customization: Open the Settings tab to toggle Auto Suggestion (typing suggestions), Enable Vibration, Auto Daily Goal, Special Day Effects (holiday effects), and AI Assistant. You can also manage your Gemini API Key (or optional fallback Groq API key), switch Appearance between Light and Dark themes, or open 'Documentation' under ABOUT for full how-to guides (App Version: Mobifixer Cashbook v2.0.5).
+   - Latest Update (v2.0.5): Removed the top blue title bar for a cleaner full-screen view, added clear Cash and GPay icons/labels on entry cards, improved bottom navigation bar behavior, and fixed UI bugs for better stability.
+     v2.0.5 Released on 11/12/2026 10:05 PM
+
 
 
 
