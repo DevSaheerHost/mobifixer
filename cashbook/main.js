@@ -481,7 +481,7 @@ function renderType(type, data) {
   rows.sort((a, b) => b.ts - a.ts);
   rows.forEach(r => {
     const el = document.createElement('div');
-    el.className = `entry ${type} ${r.gpay ? 'gp' : ''} ${ r.name==='Opening Balance'?' ob':''}`;
+    el.className = `entry ${type} ${r.gpay ? 'gp' : ''} ${ r.name.trim().toLowerCase()==='opening balance'?' ob':''}`;
 
     el.innerHTML = `
       <div class="meta">
@@ -847,7 +847,7 @@ if(!username || !fullname)handleInvalidAuthState();
     const db = firebase.database();
     
     loading_text.textContent=`Fetching DB`
-    progressBar.style.width='40%'
+    progressBar.style.width='2%'
     
 
 
@@ -965,7 +965,7 @@ Sign out</button>
      authView.style.display = 'block';
      mainView.style.display = 'none';
      userArea.innerHTML = '';
-     document.querySelector('.loader').classList.add('off')
+     setTimeout(()=>document.querySelector('.loader').classList.add('off'), 1000)
      $('.bottom-nav').classList.add('hidden')
    }
  });
@@ -977,8 +977,8 @@ Sign out</button>
   
   try {
     loading_text.textContent = 'Loading user...';
-    progressBar.style.width = '30%';
-    document.querySelector('.loader').classList.remove('off');
+    progressBar.style.width = '68%';
+    setTimeout(()=>document.querySelector('.loader').classList.add('off'), 1000)
     
     const snap = await firebase
       .database()
@@ -992,7 +992,7 @@ Sign out</button>
     
     loading_text.textContent = `User found ${username}`;
     progressBar.style.width = '100%';
-    document.querySelector('.loader').classList.add('off');
+    setTimeout(()=>document.querySelector('.loader').classList.add('off'), 1000)
     
     authView.style.display = 'none';
     mainView.style.display = 'block';
@@ -1493,7 +1493,7 @@ function setSummaryHeading(text) {
 }
 
 function renderEntries(data, target = entriesList) {
-  document.querySelector('.loader').classList.add('off');
+  setTimeout(()=>document.querySelector('.loader').classList.add('off'), 1000)
   // renderEntries always writes the shared summary totals. When it is called
   // for the search results it is showing a SUBSET of the day, so the heading
   // has to say so; every other caller is the whole day.
@@ -1532,9 +1532,9 @@ let count = 0;
 let inCount =0
 let outCount = 0
   rows.forEach(r => {
-    if(r.name === 'Opening Balance') ob = Number(r.amount) || 0;   // stored as a string on older entries
+    if(r.name.trim().toLowerCase() === 'opening balance') ob = Number(r.amount) || 0;   // stored as a string on older entries
     const el = document.createElement('div');
-    el.className = `entry ${r._type === 'in' ? 'in' : 'out'}${r.gpay ? ' gp' : ''} ${ r.name==='Opening Balance'?' ob':''}`;
+    el.className = `entry ${r._type === 'in' ? 'in' : 'out'}${r.gpay ? ' gp' : ''} ${ r.name.trim().toLowerCase()==='opening balance'?' ob':''}`;
     el.innerHTML = `
       <div class="meta">
         <div><strong>${r._type.toUpperCase()} — ${r.name}</strong></div>
@@ -1544,10 +1544,17 @@ let outCount = 0
         </div>
       </div>
       <div style="text-align:right">
-        <div><strong class='cash'>₹${Number(r.amount).toLocaleString()}</strong></div>
-        <div><strong class='gpay'>₹${Number(r.gpay || 0).toLocaleString()}</strong></div>
+        <div>
+          <strong class='cash ${r._type}'>
+          ${Number(r.amount) > 0 ?`<i class="fa-solid fa-money-check-dollar"></i> 
+          ₹${Number(r.amount).toLocaleString('en-IN')}`:''}
+          </strong>
+        </div>
+        
+        <div><strong class='gpay'>${Number(r.gpay) > 0 ? `<span><i class="fa-brands fa-google-pay"></i></span> ₹${Number(r.gpay).toLocaleString('en-IN')}` : ''}
+</strong></div>
         <div class="actions gpay">
-          ${r.gpay ? '<span><i class="fa-brands fa-google-pay"></i></span>' : ''} 
+          ${r.gpay ? '<span><i class="fa-brands fa-google-pay hidden"></i></span>' : ''} 
           <button data-key='${r._key}' class='deleteBtn'>Delete</button>
         </div>
       </div>`;
@@ -2569,7 +2576,7 @@ async function fetchRangeTotals(startISO, endISO){
     ['in','out'].forEach(type=>{
       const group = data[type]||{};
       Object.values(group).forEach(r=>{
-      if(r.name==='Opening Balance') ob+=Number(r.amount);
+      if(r.name.trim().toLowerCase()==='opening balance') ob+=Number(r.amount);
         if(type==='in') tin += Number(r.amount||0) + Number(r.gpay || 0); else tout += Number(r.amount||0);
         if(r.gpay) tg += Number(r.gpay||0);
       });
@@ -4029,6 +4036,7 @@ const isUserSeeCustomAlert=''
       const link = btn.dataset.link;
       PageRouter.navigateTo(link);
       syncBottomNav(link);
+      document.querySelector('#bottomNav').classList.remove('scrolling')
     });
   });
 })();
@@ -4356,7 +4364,7 @@ function aiGeminiUrl(subpath) {
 function updateAiNavVisibility() {
   const item = document.getElementById('bnav-chat');
   if (!item) return;
-  item.classList.toggle('hidden', !aiEnabled());
+  item.classList.toggle('disable', !aiEnabled());
   // if the AI page is open but got disabled, bounce home
   if (!aiEnabled() && location.hash === '#chat') location.hash = 'home';
 }
@@ -4417,7 +4425,7 @@ function aiBuildContext({ entries, liquidByDate }) {
     if (e.type === 'in') { g.in += e.cash + e.gpay; d.in += e.cash + e.gpay; tIn += e.cash + e.gpay; }
     else { g.out += e.cash; d.out += e.cash; tOut += e.cash; }
     if (e.gpay) { g.gpay += e.gpay; d.gpay += e.gpay; tGpay += e.gpay; }
-    if (e.type === 'in' && e.name === 'Opening Balance') { g.ob += e.cash; d.ob += e.cash; tOb += e.cash; }
+    if (e.type === 'in' && e.name.trim().toLowerCase() === 'opening balance') { g.ob += e.cash; d.ob += e.cash; tOb += e.cash; }
   });
 
   const r = n => `₹${Math.round(n)}`;
