@@ -3146,7 +3146,7 @@ outDesc.oninput = e => {
   amount.value = '';
 
   if (val === 'kuri') {
-    amount.value = 200;
+    amount.value = 400;
     return;
   }
 
