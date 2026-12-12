@@ -1,3 +1,8 @@
+import {showPopUpBox} from './ShowPopUp.js';// text:'', type:'transaction', status: negative/positive
+// showPopUpBox({
+//     text: 'Failed to add Opening Balance',
+//     status: 'positive'
+//   })
 const $ = s => document.querySelector(s)
 const username = localStorage.getItem('CASHBOOK_USER_NAME');
 const fullname = localStorage.getItem('CASHBOOK_FULLNAME');
@@ -75,7 +80,7 @@ function _invalidateCache(dateISO) {
     const reloadBtn = document.getElementById('reloadBtn');
     const exportCSV = document.getElementById('exportCSV');
     const clearDay = document.getElementById('clearDay');
-    const downloadAll = document.getElementById('downloadAll');
+    
     const overlay = document.getElementById('alertOverlay');
     const obForm = $('#obForm')
     const obCard = $('#obCard');
@@ -1957,17 +1962,20 @@ var progress = false;
 
 
 obForm.onsubmit = async (e)=> {
+e.preventDefault()
+if(progress) return showTopToast('Try again : 409');
   const obAmount = $('#obAmount').value
-  e.preventDefault()
+  
+  try {
   if(!obAmount)throw new  Error('Enter Amount')
   const t = 'in'
   const dateISO =  isoDate(new Date(Date.now() + 24*60*60*1000));
       const s = await nextSerial(dateISO,t);
       const nodeRef = db.ref(dayRoot(dateISO)+`/${t}`).push();
-      const staffName = localStorage.getItem('CASHBOOK_FULLNAME').trim() || 'UNKNOWN';
+      const staffName = localStorage.getItem('CASHBOOK_FULLNAME')?.trim() || 'UNKNOWN';
       const now = new Date()
       
-if(progress) return showTopToast('Try again : 409');
+
 $('.loader').classList.remove('off')
       progress = true;
       await nodeRef.set({
@@ -1980,25 +1988,36 @@ $('.loader').classList.remove('off')
         userEmail: auth.currentUser ? auth.currentUser.email : 'local',
         role: localStorage.getItem('CASHBOOK_ROLL') || 'UNKNOWN',
       }).then(()=>{
-        $('.loader').classList.add('off')
-        progress=false;
-        
-         vibrate(15); // short, crisp, non-annoying
-        
+         vibrate(15);
         localStorage.setItem('CASHBOOK_OB',now.getDate());
         obCard.classList.add('off')
         setTimeout(() => {
-  obCard.classList.add('hidden')
+        obCard.classList.add('hidden')
 }, 1000);
 
 
 
       });
       
-      // clear 
-      $('#obAmount').value = '';
+    
+    showPopUpBox({
+    text: `Successfully Added Opening Balance${obAmount?`₹${obAmount}`:'.'}` ,
+    status: 'positive'
+  })
+  $('#obAmount').value = '';
+  checkGoalAchived()
       
-      checkGoalAchived()
+  } catch(e){
+  const obAmount = $('#obAmount')?.value
+  showPopUpBox({
+    text: `Failed to Add Opening Balance${obAmount? `₹${obAmount}`:'.'}` ,
+    status: 'negative'
+  })
+    
+  } finally {
+    $('.loader').classList.add('off')
+    progress = false;
+  }
       
 }
 
@@ -2521,8 +2540,7 @@ document.getElementById('stopMemeBtn').addEventListener('click', () => stopMeme(
      showTopToast('Sorry, This function was deactivated for security issue','#FFD54F')
     });
 
-    // Download day (same as export for now)
-    downloadAll.addEventListener('click', ()=> exportCSV.click());
+ 
 
     // initial view
     authView.style.display='block';
@@ -2616,7 +2634,7 @@ function renderDashboard(dayTotals, aggs){
         <div class="dash-stat-val tod-gp-in">₹${aggG.toLocaleString()}</div>
       </div>
       <div class="dash-stat-box net full">
-        <div class="dash-stat-label">NET (IN − OUT − GPay − OB)</div>
+        <div class="dash-stat-label">NET (IN − OUT − GPay)</div>
         <div class="dash-stat-val tod-tot">₹${net.toLocaleString()}</div>
       </div>
     </div>
@@ -3117,7 +3135,7 @@ if (username && fullname) {
 }
 
 
-// Auto add common items
+// Auto add common entries 
 
 const outDesc = entryFormOut.querySelector('#desc');
 outDesc.oninput = e => {
@@ -4011,6 +4029,7 @@ const isUserSeeCustomAlert=''
       rows.forEach(r=>{ csv+=`${r.type},${r.serial},"${(r.name||'').replace(/"/g,'""')}",${r.amount},${r.gpay?1:0},${new Date(r.ts).toLocaleString()},${r.userEmail||''}\n`; });
       const blob = new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob);
       const a=document.createElement('a'); a.href=url; a.download=`cashbook-${currentDate}.csv`; a.click(); URL.revokeObjectURL(url);
+      showTopToast('Download started...')
     });
 // ── Bottom Nav: highlight the active tab ──
 // PageRouter (above) is the SOLE navigator — its global [data-link] click handler

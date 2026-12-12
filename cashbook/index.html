@@ -233,13 +233,15 @@
           </div>
         </div>
         
-        <div style="display:flex;justify-content:space-around;align-items:center; margin: 1.6rem 0; gap: 1rem;" id="underDevelopment">
+        <div class="filterchips" id="underDevelopment">
           
-          <span class="all" style="color: #000000; border: 1px solid #999999; padding: 0.3rem 1rem; border-radius: 7px; font-weight: 500; background: #ffffff;" id="all">All</span>
-          <span class="in" style="color: #4CAF50; border: 1px solid #4CAF50; padding: 0.3rem 1rem; border-radius: 7px; font-weight: 500;" id="in">IN</span>
-          <span class="out" style="color: #F44336; border: 1px solid #F44336; padding: 0.3rem 1rem; border-radius: 7px; font-weight: 500;" id="out">OUT</span>
-          <span class="bin" style="color: #FFD54F; border: 1px solid #FFD54F; padding: 0.3rem 1rem; border-radius: 7px; font-weight: 500;" id="bin">
+          <span class="all" id="all">All</span>
+          <span class="in" id="in">IN</span>
+          <span class="out" id="out">OUT</span>
+          <span class="bin" id="bin">
             <i class="fa-solid fa-trash-arrow-up" style="pointer-events: none;"></i>
+            <trash>Trash</trash>
+
           </span>
         </div>
 
@@ -333,13 +335,7 @@
 
 
 
-      <div style="margin-top:23px" class="card">
-        <h3>Shop-level tools</h3>
-        <div class="small">Download entries for the selected day.</div>
-        <div style="margin-top:8px;display:flex;gap:8px">
-          <button id="downloadAll">Download Day CSV</button>
-        </div>
-      </div>
+      
       
       
       
@@ -822,7 +818,22 @@
       </div>
     </div>
     
-  <!-- Firebase SDKs ( project config) -->  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>  <script type="module" src="./main.js" defer></script>  <!-- Bottom Navigation -->
+  <!-- Firebase SDKs ( project config) -->  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>  <script type="module" src="./main.js" defer></script>  
+  
+          <!-- Pop-up box -->
+    <div class="popup off" id="popupBox"><p style="color: transparent">done</p>
+    <span class="popup-icon">
+      <i id="tick" class="fa-solid fa-check positive hidden"></i>
+      <i id="cross" class="fa-solid fa-xmark negative hidden"></i>
+    </span>
+    <span class="popup-detail">
+      <p class="popup-type">Transaction</p>
+      <p class="popup-text">Opening Balance Added</p>
+    </span>
+
+  </div>
+  <!-- Bottom Navigation -->
+  
   <nav class="bottom-nav" id="bottomNav">
     <button class="bnav-item active" id="bnav-home" data-link="home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -849,6 +860,8 @@
       <span>AI</span>
     </button>
   </nav>
+  
+  
     <!-- Meme Video Overlay -->
     <div id="memeOverlay" class="hidden meme-overlay">
       <video id="memeVideo" preload="none" playsinline></video>

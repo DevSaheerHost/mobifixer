@@ -224,7 +224,7 @@
     .entry.out{border-left-color:var(--red);background:linear-gradient(to right,#fff5f5,#fff 60%)}
     .entry.gp {border-left-color:var(--yellow);background:linear-gradient(to right,#fffbeb,#fff 60%)}
     .in.ob    {border-left-color:var(--accent);background:linear-gradient(to right,#eff8ff,#fff 60%)}
-    .in.ob .deleteBtn{color:var(--accent);border-color:#bae6fd;background:#f0f9ff}
+    
     
     .meta{display:flex;gap:4px;flex-direction:column;flex:1;min-width:0}
     .meta strong{font-size:14px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -260,41 +260,8 @@
     
     /* ── FILTER TABS ── */
     .filter{display:flex;gap:8px;align-items:center}
-    #underDevelopment{
-      display:flex;
-      gap:8px;
-      margin:12px 0;
-      padding:0;
-      background:#F3F6FF;
-      border-radius:12px;
-      padding:4px;
-    }
-    #all,#in,#out,#bin{
-      flex:1;
-      text-align:center;
-      padding:8px 10px;
-      border-radius:9px;
-      font-weight:600;
-      font-size:13px;
-      cursor:pointer;
-      border:none;
-      white-space:nowrap;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      gap:4px;
-      color:var(--muted);
-      background:transparent;
-      transition:background 0.15s,color 0.15s,box-shadow 0.15s;
-    }
-    #all span,#in span,#out span{scale:0;opacity:0;pointer-events:none}
-    #all.active span,#in.active span,#out.active span{scale:1;opacity:1}
-    span.active{justify-content:space-between!important}
-    
-    .all.active{background:#fff;color:#374151;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
-    .in.active  {background:#DCFCE7;color:#15803d;box-shadow:0 2px 8px rgba(16,185,129,0.15)}
-    .out.active {background:#FEE2E2;color:#b91c1c;box-shadow:0 2px 8px rgba(239,68,68,0.15)}
-    .bin.active {background:#FEF9C3;color:#a16207;box-shadow:0 2px 8px rgba(245,158,11,0.15)}
+   
+
     
     @media(max-width:900px){
         .grid{grid-template-columns:1fr;}.container{padding:12px}
@@ -313,13 +280,6 @@
 .in.ob{
     border-left: 4px solid #2f9cff;
     border-top: 1px solid #2f9cff;
-    background: #EBF5FF;
-}
-
-
-.in.ob .deleteBtn{
-    color: #2f9cff;
-    border-color: #2f9cff;
     background: #EBF5FF;
 }
 
@@ -347,40 +307,13 @@ svg {
   user-select: none;
 }
 
-
-
-
-
-
-#in, #out, #all{
-    white-space: nowrap;
-    display: flex;
-    flex-flow: row;
-    gap: 0rem;
-}
-
-#all span, #in span, #out span{
-    padding: 0;
-    margin: 0;
-    scale: 0;
-    pointer-events: none;
-    opacity: 0;
-}
 #all.active span, #in.active span, #out.active span{
     scale: 1;
     opacity: 1;
 }
-
-
-
 span.active{
     justify-content: space-between !important;
 }
-
-
-
-
-
 .chartViewContainer {
   position: fixed;
   inset: 0;
@@ -412,7 +345,6 @@ span.active{
   margin-top: 7rem;
 }
 
-
 .chartBackBtn {
   position: fixed;
   top: 20px;
@@ -428,8 +360,6 @@ span.active{
   box-shadow: 0 4px 10px rgba(0,0,0,0.3);
   z-index: 10000;
 }
-
-
 #clearDay{
     border: solid 1px rgba(239, 68, 68, 0.5);
     color: var(--red);
@@ -464,8 +394,6 @@ span.active{
 .cash.out i{
   display: none;
 }
-
-
 
 .loader h1{
     border: 2px solid black;
@@ -508,15 +436,10 @@ span.active{
     width: 10%;
 }
 
-
-
 /* selective transitions only */
 button, input, .card, .entry, .bnav-item {
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
-
-
-
 @keyframes scaleup{
     0%{
         scale: 0.95;
@@ -564,10 +487,12 @@ form button{
     flex: 1;
 }
 #entryFormIn button{
-    background: #34A853;
+    background-image: linear-gradient(to left, #34A853 0%, #1B943B 100%) !important;
 }
 #entryFormOut button {
     background: #ef4444;
+    
+    background-image: linear-gradient(120deg, #B61D1D 0%, #ef4444 100%) !important;
 }
 
 .card.entryIn{
@@ -625,35 +550,6 @@ form button{
 #entryFormOut input.focus {
     border: 2px solid #ef4444;
 }
-.all.active{
-    background: #878787 !important;
-    color: #fff !important;
-    flex: 1;
-}
-
-.in.active {
-    background: #34A853 !important;
-    flex: 1;
-    color: #fff !important;
-    text-align: center;
-}
-
-.out.active {
-    color: #fff !important;
-    background: #ef4444 !important;
-    flex: 1;
-    text-align: center;
-}
-
-.bin.active {
-    color: #fff !important;
-    background: #FFD54F !important;
-    flex: 1;
-    text-align: end;
-}
-
-
-
 
 @keyframes pop {
   0%   { transform: scale(1); }
@@ -681,8 +577,6 @@ form button{
     width: 100%;
 }
 
-
-
 .loginInputBox{
     flex-wrap: wrap;
 }
@@ -698,9 +592,6 @@ form button{
     gap: 1rem;
     padding: 1rem;
 }
-
-
-
         /* ------------------ Base Styles ------------------ */
         :root {
             --primary-blue: #2563eb; /* Blue-600 equivalent */
@@ -893,12 +784,6 @@ form button{
             padding: 0.1rem;
         }
         
-        
-        
-        
-        
-        
-        
           /* canvas that draws particles (position absolute covering viewport) */
   .particle-layer{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999}
 
@@ -916,16 +801,13 @@ form button{
         
         #dashChart{
             height: 170px !important;
-            margin-top: 2rem;
+            overflow: visible;
+            margin-top: 2rem !important;
         }
-        
-        
-        
-        
-        
-        
-        
-        
+        #dashChart svg{
+          overflow: visible;
+          transform: translateY(20px);
+        }
         
         /* Popup Overlay - The dark background */
 .popup-overlay {
@@ -1047,12 +929,6 @@ form button{
   /* Default is red from previous code, you can override inline or add a class like .popup-btn-green */
 }
 
-
-
-
-
-
-
 .loaderAnim {
   width: 40px;
   height: 20px;
@@ -1119,12 +995,6 @@ form button{
     transform: rotate(360deg);
   }
 }
-
-
-
-
-
-
 video{
     position: fixed;
     top: 0;
@@ -1146,8 +1016,6 @@ video{
   90% { transform: translate(5px, 5px) rotate(1deg); }
   100% { transform: translate(0, 0) rotate(0deg); }
 }
-
-
 
 /*
  * Combined Keyframes for DJ-Shake and Color Flash.
@@ -2177,7 +2045,9 @@ body{padding-bottom:76px}
   margin-bottom: 16px;
 }
 .entryOut h3{color:#ef4444}
-
+.entryIn button{
+  background: red;
+}
 /* ── ENTRY ITEMS ── */
 .entry{
   display:flex;
@@ -2215,8 +2085,8 @@ body{padding-bottom:76px}
   flex-shrink:0;
 }
 .deleteBtn:active{background:#FEF2F2}
-.in.ob .deleteBtn{color:#0BA2FF;border-color:#bae6fd}
-.in.ob .deleteBtn:active{background:#EFF8FF}
+
+
 
 /* ── TOTALS GRID ── */
 .totals{
@@ -2243,26 +2113,95 @@ body{padding-bottom:76px}
 #netBal  {font-size:18px;font-weight:800;color:#6A5ACD}
 
 /* ── FILTER TABS ── */
-#underDevelopment{
+.filterchips{
   display:flex;gap:6px;
-  background:#F3F6FF;
+  
   border-radius:12px;
   padding:4px;
   margin:12px 0;
 }
-#all,#in,#out,#bin{
-  flex:1;text-align:center;
-  padding:8px 6px;
-  border-radius:9px;
-  font-weight:600;font-size:13px;
-  cursor:pointer;border:none;
-  color:#9ca3af;background:transparent;
+.filterchips > span{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: capitalize;
+  padding: .5rem !important;
+  font-size: 14px !important;
   transition:background 0.15s,color 0.15s,box-shadow 0.15s;
+  border-radius: 100px;
+  flex:1;
+  gap: 1rem;
+  text-align: center;
+  font-weight: bold;
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
 }
-.all.active{background:#fff;color:#374151;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
-.in.active {background:#DCFCE7;color:#15803d;box-shadow:0 2px 8px rgba(16,185,129,0.12)}
-.out.active{background:#FEE2E2;color:#b91c1c;box-shadow:0 2px 8px rgba(239,68,68,0.12)}
-.bin.active{background:#FEF9C3;color:#a16207;box-shadow:0 2px 8px rgba(245,158,11,0.12)}
+.filterchips trash{
+  pointer-events: none;
+}
+.filterchips span span {
+  box-shadow: none;
+  pointer-events: none;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  height: 25px !important;
+  width: 25px !important;
+  border-radius: 100px;
+}
+.filterchips .all{
+  
+  border: 1px solid var(--accent-dark);
+  color: var(--accent-dark);
+  span{
+    background: rgba(254, 255, 255, 0.22);
+    }
+}
+  
+.filterchips .in{
+  background: var(--green-bg);
+  border: 1px solid #4CAF50;
+  color: #197F1D;
+  
+  span {
+  background: rgba(254, 255, 255, 0.22);
+}
+}
+.filterchips .out{
+  background: var(--red-bg);
+  border: 1px solid #F44336;
+  color: #BC2E24;
+  
+  span{
+    background: rgba(254, 255, 255, 0.22);
+    }
+}
+.filterchips .bin{
+  background: var(--red-bg);
+  border: 1px solid #FFD54F;
+  color: #D6A300;
+}
+
+.filterchips .all.active{
+  background-image: linear-gradient(to left, #00588C 0%, #003351 100%);
+  color: #fff;
+}
+
+.filterchips .in.active {
+  background-image: linear-gradient(to left, #007C05 0%, #065E27 100%) !important;
+  color: #fff;
+}
+.filterchips .out.active {
+  background-image: linear-gradient(to left, #930A00 0%, #550500 100%) !important;
+  color: #fff;
+}
+.filterchips .bin.active {
+  background-image: linear-gradient(to left, #9D7800 0%, #664D00 100%) !important;
+  color: #fff;
+}
+
+
 
 /* ── FORMS ── */
 input,select{
@@ -2786,10 +2725,16 @@ form button{flex:1}
 
 /* 2-column grid: [IN][OUT] / [OB][GPAY] / [NET full-width] */
 .dash-stats-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  width: 100%;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+.dash-stats-grid > * {
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
 }
 
 .dash-stat-box {
@@ -2798,11 +2743,16 @@ form button{flex:1}
   padding: 11px 13px;
   border: 1px solid #EEF2FF;
   border-left: 3px solid transparent;
-    display: flex;
-    flex-flow: column;
-    width: 46%;
-
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
+
+/* 5-ാമത്തെ ബോക്സ് മാത്രം മുഴുവൻ വീതിയിൽ വരാൻ */
+.dash-stats-grid > *:last-child:nth-child(odd) {
+  grid-column: span 2 !important;
+}
+
 
 .dash-stat-box.in   { border-left-color: var(--green); }
 .dash-stat-box.out  { border-left-color: var(--red); }
@@ -3541,4 +3491,111 @@ body.dark .ai-model .ai-bubble,
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+}
+
+
+/* POP-UP BOX */
+
+.popup{
+  background: var(--card);
+  padding: 0 1rem;
+  border-radius: 20px;
+  position: fixed;
+  top: 30%;
+  left: 50%;
+  transform: translateY(-50%) translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-flow: column;
+  height: 150px;
+  width: 250px;
+  gap: 1rem;
+  text-align: center;
+  box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+  z-index: 100;
+  
+  animation: popup-box-anim .2s ease-in;
+}
+@keyframes popup-box-anim {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.8);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.popup::after{
+  content:"";
+  height: 8px;
+  width: 80%;
+  position: absolute;
+  bottom: -8px;
+  background: var(--green);
+  border-radius: 0 0 10px 10px;
+}
+.negative.popup::after{
+  background: var(--red);
+}
+
+
+.popup-icon{
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -20px;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: bold;
+  border-radius: 100px;
+  background: green;
+  box-shadow: rgba(7, 159, 57, 0.3) 0px 4px 16px, rgba(0, 125, 64, 0.3) 0px 8px 24px, rgba(0, 169, 11, 0.3) 0px 16px 56px;
+  animation: popup-icon-anim 1s .3s;
+border: 1px solid var(--green);
+}
+.negative .popup-icon{
+  font-size: 2rem;
+  animation: none;
+  background: var(--red);
+  box-shadow: rgba(159, 7, 7, 0.3) 0px 4px 16px, rgba(125, 0, 0, 0.3) 0px 8px 24px, rgba(169, 0, 0, 0.3) 0px 16px 56px;
+  border-color: var(--red);
+}
+@keyframes popup-icon-anim {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.5);
+    outline: 0px solid rgba(0, 128, 0, 0.7);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.1);
+    outline: 10px solid rgba(0, 128, 0, 0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+    outline: 18px solid rgba(0, 128, 0, 0);
+  }
+}
+
+
+.popup-type{
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 1rem;
+}
+.popup-text{
+  font-weight: 500;
+  line-height: 17px;
 }

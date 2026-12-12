@@ -494,3 +494,12 @@ Sign out</button>
 <script>
 
 </script>
+#all,#in,#out,#bin{
+  flex:1;text-align:center;
+  padding:8px 6px;
+  border-radius:100px;
+  font-weight:600;font-size:13px;
+  cursor:pointer;border:none;
+  color:#9ca3af;background:transparent;
+  transition:background 0.15s,color 0.15s,box-shadow 0.15s;
+}
