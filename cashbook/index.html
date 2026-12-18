@@ -439,7 +439,7 @@
       <p class="settings-section-title">Preferences</p>
       <div class="settings-group">
         <div class="settings-field">
-          <div class="field-icon">💡</div>
+          <div class="field-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
           <div class="field-body">
             <div class="field-label">Auto Suggestion</div>
             <div class="field-hint">Entry name typing suggestions</div>
@@ -450,7 +450,7 @@
           </label>
         </div>
         <div class="settings-field">
-          <div class="field-icon">📳</div>
+          <div class="field-icon"><i class="fa-solid fa-bolt"></i></div>
           <div class="field-body">
             <div class="field-label">Enable Vibration</div>
           </div>
@@ -460,7 +460,7 @@
           </label>
         </div>
         <div class="settings-field">
-          <div class="field-icon">🎯</div>
+          <div class="field-icon"><i class="fa-solid fa-bullseye"></i></div>
           <div class="field-body">
             <div class="field-label">Auto Daily Goal</div>
             <div class="field-hint">Sets a goal automatically each day</div>
@@ -471,7 +471,7 @@
           </label>
         </div>
         <div class="settings-field">
-          <div class="field-icon">🎉</div>
+          <div class="field-icon"><i class="fa-solid fa-gift"></i></div>
           <div class="field-body">
             <div class="field-label">Special Day Effects</div>
             <div class="field-hint">Festive effects on holidays</div>
@@ -483,7 +483,7 @@
         </div>
 
         <div class="settings-field">
-          <div class="field-icon">✨</div>
+          <div class="field-icon"><i class="fa-solid fa-handshake-angle"></i></div>
           <div class="field-body">
             <div class="field-label">AI Assistant</div>
             <div class="field-hint">Ask questions about your cashbook</div>
@@ -496,7 +496,7 @@
 
         <div class="settings-field" id="geminiKeyField" style="flex-direction:column;align-items:stretch;gap:8px">
           <div style="display:flex;align-items:center;gap:12px">
-            <div class="field-icon">🔑</div>
+            <div class="field-icon"><i class="fa-solid fa-key"></i></div>
             <div class="field-body">
               <div class="field-label">Gemini API Key</div>
               <div class="field-hint">Free key from Google AI Studio. Stored only on this device.</div>
@@ -517,7 +517,7 @@
       <p class="settings-section-title">Appearance</p>
       <div class="settings-group">
         <div class="settings-field" id="for_theme_light">
-          <div class="field-icon">☀️</div>
+          <div class="field-icon"><i class="fa-regular fa-sun"></i></div>
           <div class="field-body">
             <div class="field-label">Light</div>
             <div class="field-hint">System default</div>
@@ -525,7 +525,7 @@
           <input type="radio" checked name="theme" id="theme_light" style="width:18px;height:18px;accent-color:var(--accent)"/>
         </div>
         <div class="settings-field" id="for_theme_dark">
-          <div class="field-icon">🌙</div>
+          <div class="field-icon"><i class="fa-solid fa-moon"></i></div>
           <div class="field-body">
             <div class="field-label">Dark</div>
             <div class="field-hint">Easy on the eyes</div>
@@ -538,7 +538,7 @@
       <p class="settings-section-title">About</p>
       <div class="settings-group">
         <div class="settings-field">
-          <div class="field-icon">📖</div>
+          <div class="field-icon"><i class="fa-solid fa-book"></i></div>
           <div class="field-body">
             <div class="field-label">Documentation</div>
             <div class="field-hint">How-to guides and feature list</div>
@@ -547,13 +547,13 @@
             <svg class="field-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
           </a>
         </div>
-        <div class="settings-field">
-          <div class="field-icon">ℹ️</div>
+        <div class="settings-field" id="appVersionBtn">
+          <div class="field-icon"><i class="fa-solid fa-circle-info"></i></div>
           <div class="field-body">
             <div class="field-label">App Version</div>
             <div class="field-hint">Mobifixer Cashbook</div>
           </div>
-          <span class="field-locked-badge" style="background:#EEF2FF;color:#6A5ACD">v2.0.5</span>
+          <span class="field-locked-badge" style="background:#EEF2FF;color:#6A5ACD" id="app_version_ele">v2.0.5</span>
         </div>
       </div>
 
@@ -814,7 +814,7 @@
         <div class="progress">
           <div class="bar"></div>
         </div>
-        <p class="splash-version">Smart Cash · GPay · Reports</p>
+        <p class="splash-version">Smart Cash · GPay · Reports <i id="splash_version_text"></i></p>
       </div>
     </div>
     
@@ -861,7 +861,20 @@
     </button>
   </nav>
   
-  
+  <button id="logToggleBtn" type="button" aria-label="Toggle Console Logs">Logs</button>
+
+<div id="readonlyConsole" class="hidden" aria-hidden="true">
+  <div class="ro-header">
+    <span class="ro-title">Console (Read-only)</span>
+    <div class="ro-actions">
+      <button id="roCopyBtn" type="button">Copy</button>
+      <button id="roClearBtn" type="button">Clear</button>
+      <button id="roCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+  <div id="roLogs"></div>
+</div>
+
     <!-- Meme Video Overlay -->
     <div id="memeOverlay" class="hidden meme-overlay">
       <video id="memeVideo" preload="none" playsinline></video>

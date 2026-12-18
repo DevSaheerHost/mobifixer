@@ -87,7 +87,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v1.5'
+    const VERSION_CODE = 'v2.0.7'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -125,6 +125,9 @@ function _invalidateCache(dateISO) {
     // ------------------------ END CONFIG --------------------
 
 
+
+$('#app_version_ele').textContent=VERSION_CODE
+$('#splash_version_text').textContent=`${VERSION_CODE}`
 
 // ── Theme toggle ──────────────────────────────────────────────
 // ── Theme toggle ──────────────────────────────────────────────
@@ -208,7 +211,7 @@ const handleStaffAccessControl = (user) =>{
     if (!staffUser) {
       auth.signOut()
       localStorage.clear()
-      showTopToast('User not found : 404');
+      showTopToast('User not found', 'error');
       return;
     }
     if (!staffUser.status) {
@@ -225,7 +228,7 @@ const handleStaffAccessControl = (user) =>{
     if (staffUser.status == 'removed') {
       auth.signOut()
       localStorage.clear()
-      showTopToast('Access revoked by owner');
+      showTopToast('Account no longer has access.', 'error');
       return;
     }
     
@@ -234,7 +237,7 @@ const handleStaffAccessControl = (user) =>{
       // localStorage.clear()
       // document.body.classList.add('ui-locked');
       
-      showTopToast('Access revoked by owner.');
+      showTopToast('You were signed out. Please log in again.','warning');
       authView.style.display = 'block';
      mainView.style.display = 'none';
       const userRef = db.ref(`/users/${username}`);
@@ -641,7 +644,7 @@ function renderType(type, data) {
   const loginUser= async({ email, password, username, fullname })=> {
   const dbUser = await getUser(username);
   if (!dbUser) {
-    showTopToast("Shop not found. Check username or sign up.", '#F44336');
+    showTopToast("Shop not found. Check username or sign up.", 'error');
     return;
   }
 
@@ -659,7 +662,7 @@ function renderType(type, data) {
     localStorage.removeItem('CASHBOOK_USER_NAME');
     localStorage.removeItem('CASHBOOK_ROLL');
     localStorage.removeItem('CASHBOOK_FULLNAME');
-    showTopToast("This account doesn't have access to that shop.", '#F44336');
+    showTopToast("This account doesn't have access to that shop.", 'error');
     return;
   }
 
@@ -684,7 +687,7 @@ function renderType(type, data) {
   const signupUser = async ({ email, password, username, fullname }) => {
   const exists = await getUser(username);
   if (exists) {
-    showTopToast("Username already taken. Try another.", '#F44336');
+    showTopToast("Username already taken. Try another.", 'warning');
     return;
   }
   
@@ -1015,7 +1018,7 @@ Sign out</button>
     // below) — the click() above triggers that on load.
   } catch (err) {
     console.error(err);
-    showTopToast('Something went wrong. Retry.');
+    showTopToast("Couldn't load your account. Please try again", 'error');
   }
 }
 
@@ -1259,7 +1262,7 @@ document.getElementById('forgotPasswordBtn').addEventListener('click', async () 
       : e.code === 'auth/invalid-email'
         ? 'Invalid email address.'
         : 'Failed to send reset email. Try again.';
-    showTopToast(msg, '#F44336');
+    showTopToast(msg, 'error');
   }
 });
 
@@ -1294,7 +1297,7 @@ signInBtn.addEventListener('click', async () => {
       await signupUser(input);
     }
   } catch (e) {
-    showTopToast(getFirebaseAuthError(e.code), '#F44336');
+    showTopToast(getFirebaseAuthError(e.code), 'error');
     vibrate([15, 80, 15]);
   } finally {
     signInBtn.disabled = false;
@@ -1847,8 +1850,11 @@ const saveItemName = (raw) => {
 var progress = false;
     entryForm.addEventListener('submit', async (e)=>{
       e.preventDefault();
-      if(progress) return showTopToast('Try again : 409');
-      
+      if(progress) {
+      console.warn('Hang on, this is still running. : 409, userAction: entry in')
+   
+      return showTopToast('Hang on, this is still running.', 'warning');
+         }
       const t = 'in';
       const name = entryForm.querySelector('#desc').value.trim();
       const amount = entryForm.querySelector('#amount');
@@ -1856,7 +1862,7 @@ var progress = false;
       const amt = Number(amount.value);
       const gpAmount = Number(document.querySelector('#gpAmount').value);
       const g = gpAmount ||0;
-      if(!name || !amt && !gpAmount) return showTopToast('Name and amount required');
+      if(!name || !amt && !gpAmount) return showTopToast('Name and amount required', 'warning');
       saveItemName(name)
       progress=true;
         document.querySelector('#addBtn').textContent='Loading...'
@@ -1880,8 +1886,8 @@ var progress = false;
         
         progress=false
         //$('.loader').classList.add('off')
-        loading_text.textContent='done'
-        
+        // loading_text.textContent='done'
+        showTopToast('Entry added', 'info');
          vibrate(15); // short, crisp, non-annoying
         
         $('#desc').focus()
@@ -1909,7 +1915,11 @@ var progress = false;
     entryFormOut.addEventListener('submit', async (e)=>{
       
       e.preventDefault();
-            if(progress) return showTopToast('Try again : 409');
+            if(progress) 
+            {
+            console.warn('Hang on, this is still running. : 409, userAction: entry out')
+            return showTopToast('Hang on, this is still running.', 'warning');
+            }
             
       const desc = entryFormOut.querySelector('#desc')
       const amount = entryFormOut.querySelector('#amount');
@@ -1917,7 +1927,7 @@ var progress = false;
       const name = desc.value.trim();
       const amt = Number(amount.value);
       const g = false;
-      if(!name || !amt) return showTopToast('Name and amount required');
+      if(!name || !amt) return showTopToast('Name and amount required', 'warning');
       progress=true;
       //$('.loader').classList.remove('off')
       loading_text.textContent='Updating...'
@@ -1938,8 +1948,10 @@ var progress = false;
         role: localStorage.getItem('CASHBOOK_ROLL') || 'UNKNOWN',
       }).then(()=>{
         //$('.loader').classList.add('off')
-        loading_text.textContent='Done'
+        // loading_text.textContent='Done'
+        showTopToast('Entry added', 'info');
         progress=false;
+        
         
          vibrate(15); // short, crisp, non-annoying
         
@@ -1963,11 +1975,15 @@ var progress = false;
 
 obForm.onsubmit = async (e)=> {
 e.preventDefault()
-if(progress) return showTopToast('Try again : 409');
+if(progress) {
+console.warn('Hang on, this is still running., 409, userAction : Ob added twice')
+return showTopToast('Hang on, this is still running.', 'warning');
+
+}
   const obAmount = $('#obAmount').value
   
   try {
-  if(!obAmount)throw new  Error('Enter Amount')
+  if(!obAmount)throw new  Error('Enter opening balance')
   const t = 'in'
   const dateISO =  isoDate(new Date(Date.now() + 24*60*60*1000));
       const s = await nextSerial(dateISO,t);
@@ -1993,6 +2009,7 @@ $('.loader').classList.remove('off')
         obCard.classList.add('off')
         setTimeout(() => {
         obCard.classList.add('hidden')
+        showTopToast('Opening balance added', 'info');
 }, 1000);
 
 
@@ -2007,7 +2024,7 @@ $('.loader').classList.remove('off')
   } catch(e){
   const obAmount = $('#obAmount')?.value
   showPopUpBox({
-    text: `Failed to Add Opening Balance${obAmount? `₹${obAmount}`:'.'}` ,
+    text: `Couldn't add opening balance${obAmount? ` of ₹${obAmount}`:''}. Please try again.` ,
     status: 'negative'
   })
     
@@ -2064,11 +2081,14 @@ if (data.targetAmount > globalIn) {
   liquidMoneyForm.onsubmit = async (e) => {
   e.preventDefault();
 
-  if (progress) return showTopToast('Try again : 409');
+  if (progress) {
+  console.warn('Hang on, this is still running., 409, userAction : submit liquid money twice')
+  return showTopToast('Hang on, this is still running.', 'warning');
+  }
 
   const liqAmount = $('#liqAmount').value;
   if (!liqAmount) {
-    showTopToast('Enter Amount');
+    showTopToast('Enter amount', 'warning');
     return;
   }
 
@@ -2086,7 +2106,9 @@ if (data.targetAmount > globalIn) {
       });
       if (!_ok) return;
     }
-  } catch (_) { /* if the check fails, let the save go ahead as before */ }
+  } catch (_) { /* if the check fails, let the save go ahead as before */ 
+    console.warn('the check fails, let the save go ahead as before')
+  }
 
   progress = true;
   $('.loader').classList.remove('off');
@@ -2129,6 +2151,7 @@ if (data.targetAmount > globalIn) {
 
   liquidCard.classList.add('off');
   setTimeout(() => liquidCard.classList.add('hidden'), 1000);
+  showTopToast('Done!')
 };
 
 /// end liquid ///
@@ -2255,8 +2278,8 @@ document.addEventListener('click', async (e) => {
 
     const snap = await originalRef.get();
     if (!snap.exists()) {
-      showTopToast("Entry not found. : 404");
-      
+      showTopToast("Entry no longer exists", 'error');
+      console.warn('Delete failed: 404 - entry not found')
         vibrate([15, 80, 15]);
       
       return;
@@ -2304,6 +2327,7 @@ document.addEventListener('click', async (e) => {
 
     // 5. Refresh UI
     loadForDate(currentDate);
+    showTopToast('Entry moved to trash', 'info')
     
     $('.dboard').classList.remove('hidden');
 
@@ -2534,7 +2558,7 @@ document.getElementById('stopMemeBtn').addEventListener('click', () => stopMeme(
       if(!userConfirmed) return;
      // await db.ref(dayRoot(currentDate)).remove(); loadForDate(currentDate);
      
-     showTopToast('Sorry, This function was deactivated for security issue','#FFD54F')
+     showTopToast('This action is currently unavailable.','warning')
     });
 
  
@@ -2945,7 +2969,7 @@ if (username || fullname) {
   $('#dashLoad').onclick=()=>{
     const s = document.getElementById('dashStart').value;
     const e = document.getElementById('dashEnd').value;
-    if(!s||!e) return showTopToast('Pick start and end date');
+    if(!s||!e) return showTopToast('Pick start and end date', 'warning');
     attachRangeListeners(s,e);
     fetchRangeTotals(s,e);
   }
@@ -3040,26 +3064,14 @@ function showToast(msg) {
 
 
 // Top toast alert
-function showTopToast(msg, bg = "#34A853") {
+function showTopToast(msg, bg='_') {
   const toast = document.createElement("div");
+  toast.classList.add('topToast', bg || '_')
   toast.textContent = msg;
 
-  toast.style.position = "fixed";
-  toast.style.top = "1.2rem";                 // ⬅ TOP POSITION
-  toast.style.left = "50%";
-  toast.style.transform = "translateX(-50%)";
-
+  
   toast.style.background = bg;
-  toast.style.color = '#fff';
-  toast.style.padding = "0.8rem 1.6rem";
-  toast.style.borderRadius = "2rem";
-  toast.style.boxShadow = "0 4px 20px rgba(0,0,0,0.2)";
-  toast.style.fontWeight = "500";
-  toast.style.fontSize = "13px";
-  toast.style.zIndex = "9999";
-
-  toast.style.opacity = "0";
-  toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+  
 
   document.body.appendChild(toast);
 
@@ -3207,7 +3219,7 @@ if (newDates.length < 0) {
     
 
     
-    showTopToast("Data missing", '#ef4444');
+    showTopToast("Data missing", 'error');
   }
   
   if (newDates.length > 0) {
@@ -3218,7 +3230,7 @@ if (newDates.length < 0) {
     });
 
     localStorage.setItem("cashbook_backup", JSON.stringify(backup));
-    showTopToast("Data Backup done", '#34A853');
+    showTopToast("New entries backed up", 'info');
   }
   
   
@@ -3250,7 +3262,7 @@ function shouldRunToday() {
 
 if (shouldRunToday()) {
   // syncCashbook();
-  showTopToast("Daily sync completed", "#34A853");
+  showTopToast("Daily sync completed");
 }
 
 syncCashbook();
@@ -3301,7 +3313,7 @@ function startInactivityTimer() {
     timeoutID = setTimeout(() => {
         console.warn('10 over, reloading');
         
-        showTopToast('Session Timeout, Reloading')
+        showTopToast('Session Timeout, Reloading', 'warning')
         window.location.reload(); 
         
     }, MAX_INACTIVE_TIME_MS);
@@ -3454,7 +3466,7 @@ $('#setGoal').onclick = async () => {
         // 2. Validate Amount
         const amount = parseFloat(goalData.amount);
         if (isNaN(amount) || amount <= 0) {
-            showTopToast("Please enter a valid amount.");
+            showTopToast("Please enter a valid amount.", 'warning');
             return;
         }
 
@@ -3466,7 +3478,7 @@ $('#setGoal').onclick = async () => {
 
     } catch (error) {
         console.error("Error setting goal:", error);
-        showTopToast("Failed to set goal. Try again.");
+        showTopToast("Failed to set goal. Try again.", 'error');
     }
 };
 
@@ -3599,7 +3611,7 @@ $('#setReminder').onclick = async () => {
 
         if (!reminderDate || !reminderTitle) {
             // This case should ideally not be hit if popup validation is strong
-            showTopToast("Missing required reminder details (Date, Time, or Title).");
+            showTopToast("Missing required reminder details (Date, Time, or Title).", 'warning');
             return;
         }
 
@@ -3634,7 +3646,7 @@ $('#setReminder').onclick = async () => {
         // Error handling
         console.error("Error setting reminder:", error);
         // The console.error will show if variables like dbRef, username etc., were undefined.
-        showTopToast("Failed to set reminder. Try again.");
+        showTopToast("Failed to set reminder. Try again.", 'error');
     }
 };
 
@@ -4021,12 +4033,12 @@ const isUserSeeCustomAlert=''
         const group = data[type]||{};
         Object.keys(group).forEach(k=>rows.push({type, key:k, ...group[k]}));
       });
-      if(rows.length===0) return showTopToast('No data : 404');
+      if(rows.length===0) return showTopToast('No data : 404', 'error');
       let csv = 'type,serial,name,amount,gpay,ts,user\n';
       rows.forEach(r=>{ csv+=`${r.type},${r.serial},"${(r.name||'').replace(/"/g,'""')}",${r.amount},${r.gpay?1:0},${new Date(r.ts).toLocaleString()},${r.userEmail||''}\n`; });
       const blob = new Blob([csv],{type:'text/csv'}); const url=URL.createObjectURL(blob);
       const a=document.createElement('a'); a.href=url; a.download=`cashbook-${currentDate}.csv`; a.click(); URL.revokeObjectURL(url);
-      showTopToast('Download started...')
+      showTopToast('Download started...','info')
     });
 // ── Bottom Nav: highlight the active tab ──
 // PageRouter (above) is the SOLE navigator — its global [data-link] click handler
@@ -4240,10 +4252,10 @@ async function saveField(field) {
 
     dispEl.textContent = value;
     cancelField(field);
-    showTopToast('Saved ✓', '#10b981');
+    showTopToast('Saved ✓');
 
   } catch (e) {
-    showTopToast('Save failed: ' + (e.message || 'Try again'), '#ef4444');
+    showTopToast('Save failed: ' + (e.message || 'Try again'), 'error');
   } finally {
     if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save'; }
   }
@@ -4274,10 +4286,10 @@ document.getElementById('profile')?.addEventListener('click', e => {
   // Change Password row
   if (target.closest('#changePasswordRow')) {
     const email = firebase.auth().currentUser?.email;
-    if (!email) { showTopToast('No email on record', '#FFC107'); return; }
+    if (!email) { showTopToast('No email on record', 'error'); return; }
     firebase.auth().sendPasswordResetEmail(email)
-      .then(() => showTopToast('Reset email sent — check Spam too ✓', '#10b981'))
-      .catch(err => showTopToast('Failed: ' + err.message, '#ef4444'));
+      .then(() => showTopToast('Reset email sent — check Spam too ✓', 'info'))
+      .catch(err => showTopToast('Failed: ' + err.message, 'error'));
     return;
   }
 
@@ -4298,7 +4310,7 @@ document.getElementById('profile')?.addEventListener('click', e => {
       window.location.hash = 'home';
       location.reload(true)
     })
-    .catch(err => showTopToast(err.message, '#ef4444'));
+    .catch(err => showTopToast(err.message, 'error', 'error'));
 };
     }
     return;
@@ -4613,9 +4625,51 @@ You have THREE modes and you pick automatically per message:
    - Export / Download CSV: Tap 'Export CSV' (under the summary cards) or 'Download Day CSV' (under 'Shop-level tools') to download entries for the selected day as a CSV file.
    - Goals & Reminders: Tap 'Set now' on the TARGET card or 'Set Goal' under 'Actions' to set a daily sales target. Tap 'Set Reminder' under 'Actions' to configure reminders.
    - Profile & Account: Open the Profile tab to view or edit (using the edit icon) your Full Name, Shop Display Name, and Phone / WhatsApp number. Shop Username is fixed and cannot be changed; Email is managed via Firebase Auth, and Member Since shows your join date. Under SECURITY, tap 'Change Password' to send a password reset link to your email, or 'Sign Out' to log out (there is also a FEEDBACK section at the bottom).
-   - Settings & Customization: Open the Settings tab to toggle Auto Suggestion (typing suggestions), Enable Vibration, Auto Daily Goal, Special Day Effects (holiday effects), and AI Assistant. You can also manage your Gemini API Key (or optional fallback Groq API key), switch Appearance between Light and Dark themes, or open 'Documentation' under ABOUT for full how-to guides (App Version: Mobifixer Cashbook v2.0.5).
-   - Latest Update (v2.0.5): Removed the top blue title bar for a cleaner full-screen view, added clear Cash and GPay icons/labels on entry cards, improved bottom navigation bar behavior, and fixed UI bugs for better stability.
-     v2.0.5 Released on 11/12/2026 10:05 PM
+   - Settings & Customization: Open the Settings tab to toggle Auto Suggestion (typing suggestions), Enable Vibration, Auto Daily Goal, Special Day Effects (holiday effects), and AI Assistant. You can also manage your Gemini API Key (or optional fallback Groq API key), switch Appearance between Light and Dark themes, or open 'Documentation' under ABOUT for full how-to guides (App Version: Mobifixer Cashbook ${VERSION_CODE}).
+  
+   
+   
+    - Mobifixer Cashbook — Update Summary (${VERSION_CODE})
+
+1. Toast Notification System (.topToast & Color Guide)
+- Moved inline toast styles from JS into the .topToast CSS class (fixed top, centered, blur backdrop, white text, rounded pill, opacity/transform transition).
+- Kept only toast.style.background = bg; dynamic in JavaScript.
+- Standardized toast colors:
+  - Green (#34A853) — Success: Saved ✓, Daily sync completed, Backup updated, Account created ✓.
+  - Amber (#D97706) — Warning/Nudge: Pick start and end date, AI is not set up yet, You were signed out (please log in again), Username already taken, This action is currently unavailable.
+  - Red (#ef4444) — Error: Account/User not found, Shop not found, Couldn't load account details.
+  - Blue / Neutral — Info: Entry moved to trash (reversible).
+
+2. UX Copy & Auth Flow Cleanup
+- Removed technical error codes (e.g., : 404) and database jargon (from db) from user-facing messages.
+- Fixed typo: "Filed to load user from db" -> "Couldn't load your account. Please try again."
+- Clearly separated auth states:
+  - removed: "Your access has been removed by the owner."
+  - logout: "You were signed out. Please log in again."
+  - missing staff user: "Account not found. Signing you out."
+- Polished sentence case and phrasing for "Shop not found. Check the username or sign up.", "Username already taken. Try another.", "Account created ✓", and "Entry deleted".
+
+3. Bug Fix (DOMTokenList Error)
+- Fixed SyntaxError: Failed to execute 'add' on 'DOMTokenList': The token provided must not be empty in showTopToast (main.js).
+- Added an empty-check/default guard before calling toast.classList.add() so calling showTopToast without a second argument no longer crashes liquidMoneyForm.onsubmit.
+
+4. Read-Only In-App Console Viewer
+- Added a custom vanilla HTML/CSS/JS read-only console overlay (#readonlyConsole + #logToggleBtn) with dark #0a0b10 glassmorphism styling and no command input.
+- Wraps console.log, console.info, console.warn, console.error (while keeping native browser console output intact) and listens for global error and unhandledrejection events.
+- Stores up to 200 entries with timestamps and includes Copy, Clear, and Close buttons.
+
+5. Hidden Developer Mode Unlock (6-Tap Easter Egg)
+- #logToggleBtn is hidden by default (display: none).
+- Tapping the App Version button 6 times (within 1.5s between taps) unlocks developer mode and reveals the Logs button.
+- Each tap shows a countdown toast ("5 more clicks to enable developer mode." down to "1 more click..."), followed by "Developer mode enabled." on tap 6.
+- Tapping again while active shows an alert: "No need, you are already in developer mode."
+- State is kept only in memory (not saved to localStorage), so refreshing the page returns to normal mode.
+
+6. Settings Screen UX Audit (Pending Polish Items)
+- replace icons to modern style.
+- Soften solid black settings icons to #475569 or blue to match the header, toggles, and outline bottom nav icons.
+
+
 
 
 
@@ -4648,7 +4702,7 @@ DEVELOPER PROFILE — Saheer Babu (share only when the user wants to know more):
 Today's date and the ledger follow.`;
 
 async function aiAsk() {
-  if (!aiConfigured()) { showTopToast('AI is not set up yet — add a key in Settings.', '#ef4444'); location.hash = 'settings'; return null; }
+  if (!aiConfigured()) { showTopToast('AI is not set up yet — add a key in Settings.', 'warning'); location.hash = 'settings'; return null; }
   let ledger = '';
   try { ledger = await aiGetLedgerText(false); } catch (e) { ledger = '(ledger unavailable)'; }
   let profile = '';
@@ -4815,11 +4869,11 @@ function aiGuidance(status) {
 
 // Settings diagnostic: ping the API and report the real outcome
 async function aiTestKey() {
-  if (!aiConfigured()) { showTopToast('Add a key first, or set up the app proxy', '#ef4444'); return; }
-  showTopToast('Testing…', '#0BA2FF');
+  if (!aiConfigured()) { showTopToast('Add a key first, or set up the app proxy', 'error'); return; }
+  showTopToast('Testing…', 'info');
   try {
     const reply = await aiGenerate({ contents: [{ role: 'user', parts: [{ text: 'Reply with just: ok' }] }] });
-    showTopToast(`✅ Working${_aiWorkingModel ? ' (' + _aiWorkingModel + ')' : ''}`, '#34A853');
+    showTopToast(`✅ Working${_aiWorkingModel ? ' (' + _aiWorkingModel + ')' : ''}`);
     updateAiNavVisibility();
   } catch (err) {
     const status = err.aiStatus || err.message || 'UNKNOWN';
@@ -4831,7 +4885,7 @@ async function aiTestKey() {
         icon: '🔑', btnColor: '#ef4444', important: true
       });
     } else {
-      showTopToast(`❌ ${status}`, '#ef4444');
+      showTopToast(`❌ ${status}`, 'error');
     }
     console.error('Gemini key test failed:', status, err.aiMessage);
   }
@@ -4983,7 +5037,7 @@ async function aiSendMessage(text) {
     aiMessages.push({ role: 'model', text: `⚠️ ${guide || 'Something went wrong — please try again.'}${raw}`, ts: Date.now() });
     aiRenderMessages();
     aiSaveChat();
-    showTopToast(guide ? status.replace(/_/g, ' ').toLowerCase() : 'AI error — see chat', '#ef4444');
+    showTopToast(guide ? status.replace(/_/g, ' ').toLowerCase() : 'AI error — see chat', 'error');
   } finally {
     if (sendBtn) sendBtn.disabled = false;
   }
@@ -5021,7 +5075,7 @@ async function aiSendMessage(text) {
     const msg = aiMessages[Number(btn.dataset.i)];
     if (!msg) return;
     const ok = await aiCopyText(msg.text);
-    if (!ok) { showTopToast('Copy failed', '#ef4444'); return; }
+    if (!ok) { showTopToast('Copy failed', 'error'); return; }
     btn.classList.add('copied');
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
     if (typeof vibrate === 'function') vibrate(8);
@@ -5053,4 +5107,174 @@ async function aiSendMessage(text) {
 
 
 
+
+
+
+
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+
+  const MAX_LOGS = 200;
+  const entries = [];
+
+  const formatArg = (arg) => {
+    if (arg instanceof Error) return arg.stack || `${arg.name}: ${arg.message}`;
+    if (typeof arg === 'string') return arg;
+    try {
+      return JSON.stringify(arg, null, 2);
+    } catch {
+      return String(arg);
+    }
+  };
+
+  const renderEntry = (entry) => {
+    const container = $('#roLogs');
+    if (!container) return;
+
+    const row = document.createElement('div');
+    row.className = `ro-entry ro-${entry.level}`;
+
+    const meta = document.createElement('span');
+    meta.className = 'ro-meta';
+    meta.textContent = `[${entry.time} ${entry.level.toUpperCase()}]`;
+
+    const text = document.createElement('span');
+    text.textContent = entry.message;
+
+    row.append(meta, text);
+    container.appendChild(row);
+
+    while (container.children.length > MAX_LOGS) {
+      container.removeChild(container.firstChild);
+    }
+
+    container.scrollTop = container.scrollHeight;
+  };
+
+  const pushLog = (level, args) => {
+    const entry = {
+      level,
+      time: new Date().toLocaleTimeString(),
+      message: args.map(formatArg).join(' ')
+    };
+    entries.push(entry);
+    if (entries.length > MAX_LOGS) entries.shift();
+    renderEntry(entry);
+  };
+
+  // Wrap console methods (keeps normal DevTools output intact)
+  ['log', 'info', 'warn', 'error'].forEach((level) => {
+    const original = console[level].bind(console);
+    console[level] = (...args) => {
+      original(...args);
+      pushLog(level, args);
+    };
+  });
+
+  // Catch uncaught runtime errors
+  window.addEventListener('error', (event) => {
+    const details = event.error || `${event.message} (${event.filename}:${event.lineno}:${event.colno})`;
+    pushLog('error', [details]);
+  });
+
+  // Catch unhandled promise rejections
+  window.addEventListener('unhandledrejection', (event) => {
+    pushLog('error', ['Unhandled Promise Rejection:', event.reason]);
+  });
+
+  // Wire up UI controls once DOM is ready
+  const initUI = () => {
+    const toggleBtn = $('#logToggleBtn');
+    const panel = $('#readonlyConsole');
+    const closeBtn = $('#roCloseBtn');
+    const clearBtn = $('#roClearBtn');
+    const copyBtn = $('#roCopyBtn');
+
+    if (!toggleBtn || !panel) return;
+
+    // Replay any logs captured before DOMContentLoaded
+    const container = $('#roLogs');
+    if (container && container.children.length === 0) {
+      entries.forEach(renderEntry);
+    }
+
+    const setOpen = (open) => {
+      panel.classList.toggle('hidden', !open);
+      panel.setAttribute('aria-hidden', String(!open));
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      setOpen(panel.classList.contains('hidden'));
+    });
+
+    closeBtn?.addEventListener('click', () => setOpen(false));
+
+    clearBtn?.addEventListener('click', () => {
+      entries.length = 0;
+      if (container) container.innerHTML = '';
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const dump = entries
+        .map((e) => `[${e.time} ${e.level.toUpperCase()}] ${e.message}`)
+        .join('\n');
+      try {
+        await navigator.clipboard.writeText(dump);
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+      } catch {
+        copyBtn.textContent = 'Failed';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+      }
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initUI);
+  } else {
+    initUI();
+  }
+})();
+
+
+
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+
+  const versionBtn = $('#appVersionBtn');
+  const logToggleBtn = $('#logToggleBtn');
+  if (!versionBtn || !logToggleBtn) return;
+
+  const REQUIRED_TAPS = 6;
+  let tapCount = 0;
+  let tapTimer = null;
+  let isDevMode = false;
+
+  versionBtn.addEventListener('click', () => {
+    if (isDevMode) {
+      showToast('No need, you are already in developer mode.');
+      return;
+    }
+
+    tapCount += 1;
+
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => {
+      tapCount = 0;
+    }, 1500);
+
+    if (tapCount >= REQUIRED_TAPS) {
+      isDevMode = true;
+      tapCount = 0;
+      clearTimeout(tapTimer);
+      logToggleBtn.style.display = 'inline-block';
+      showToast('Developer mode enabled.');
+      return;
+    }
+
+    const remaining = REQUIRED_TAPS - tapCount;
+    const unit = remaining === 1 ? 'click' : 'clicks';
+    showToast(`${remaining} more ${unit} to enable developer mode.`);
+  });
+})();
 
