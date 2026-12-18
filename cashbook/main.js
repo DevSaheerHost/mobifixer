@@ -2000,10 +2000,7 @@ $('.loader').classList.remove('off')
       });
       
     
-    showPopUpBox({
-    text: `Successfully Added Opening Balance${obAmount?`₹${obAmount}`:'.'}` ,
-    status: 'positive'
-  })
+    
   $('#obAmount').value = '';
   checkGoalAchived()
       
@@ -2382,9 +2379,9 @@ function askUserReason({ title, placeholder, btnText }) {
 
 // Add your video files to ./assets/video/ and list them here
 const MEME_VIDEOS = [
- // './assets/video/cat.mp4',
-  // './assets/video/blabla.mp4',
-//  './assets/video/manual_override.mp4',
+  './assets/video/cat.mp4',
+   './assets/video/blabla.mp4',
+ // './assets/video/manual_override.mp4',
   'https://res.cloudinary.com/saheerbabu/video/upload/v1796917049/app/mobifixer/cashbook/blender_mscope.mp4',
   //'./assets/video/party4.mp4',
  // './assets/video/party5.mp4',
