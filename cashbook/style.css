@@ -1,6 +1,7 @@
     :root{
   --accent:#0BA2FF;
   --accent-dark:#0086d6;
+  --accent-dim: rgba(11, 162, 255, 0.12);
   --bg:#EEF2FF;
   --card:#fff;
   --muted:#6b7280;
@@ -62,6 +63,9 @@
     top: 0;
     transition: all .3s;
     transform: translateY(0);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
     }
     .search-wrapper.hideToTop{
       transition: all .8s;
@@ -90,6 +94,7 @@
     
     #mainView{
       padding: 0 10px;
+      overflow-x: hidden;
     }
     div.card.dboard{
       margin: 10px !important;
@@ -572,10 +577,7 @@ form button{
 
 
 
-#search{
-    margin: auto;
-    width: 100%;
-}
+
 
 .loginInputBox{
     flex-wrap: wrap;
@@ -2026,7 +2028,8 @@ body{padding-bottom:76px}
 .brand-icon{font-size:22px;line-height:1}
 
 #search{
-  width:100%;
+  width:55px;
+  height: 55px;
   background:#F3F6FF;
   border:1.5px solid #E5E7EB;
   border-radius:99px;
@@ -2036,12 +2039,83 @@ body{padding-bottom:76px}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
   background-repeat:no-repeat;
   background-size:16px;
-  background-position:14px 50%;
+  background-position:19px 50%;
   outline:none;
-  transition:border-color 0.15s,box-shadow 0.15s;
+  background-color: transparent;
+  transform: translateX(calc(100vw - 320px));
+  transition:border-color 0.15s,
+             box-shadow 0.15s, 
+             width 0.2s ease-out,
+             background-position 0.1s ease,
+             background-color 0.2s ease,
+             height 0.3s ease,
+             transform 0.1s ease-in;
 }
-#search:focus{border-color:#0BA2FF;box-shadow:0 0 0 3px rgba(11,162,255,0.12);background-color:#fff}
+#search:focus{border-color:#0BA2FF;box-shadow:0 0 0 3px rgba(11,162,255,0.12);
 
+  width: 100%;
+  background-position:14px 50%;
+  background:#F3F6FF;
+  height: 50px;
+  transform: translateX(0);
+}
+
+.search-wrapper .detail{
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.search-wrapper .detail .box{
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-flow: row;
+  gap: 0.5rem;
+  
+  background: var(--accent-dim);
+  border: 1px solid var(--border);
+  padding: 5px;
+  color: var(--accent);
+  border-radius: 5px;
+  font-weight: 500;
+  
+  p{
+    margin: 0;
+    padding: 0;
+    transition: all .2s ease;
+  }
+  span{
+    font-weight: bold;
+    /* color: #646464; */
+  }
+  .day{
+    flex: 1;
+  }
+}
+.search-wrapper .detail .box.yd{
+  background: rgba(110, 110, 110, 0.12);
+  color: var(--muted);
+}
+.search-wrapper p.hidden{
+  display: block !important;
+  width: 0px;
+  height: 0px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: transparent;
+}
+.search-wrapper.isSearchFocus{
+  display: block;
+  .detail{
+    display: none;
+  }
+}
 /* ── CARD POLISH ── */
 .card{
   background:#fff;
@@ -2054,6 +2128,9 @@ body{padding-bottom:76px}
 /* Card color variants */
 #obCard    {border-top:3px solid #0BA2FF}
 #obCard h3 {color:#0BA2FF}
+#obCard button:disabled{
+  background: var(--muted);
+}
 #liquidCard{border-top:3px solid #6A5ACD}
 #liquidCard h3{color:#6A5ACD}
 .entryIn   {

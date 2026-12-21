@@ -87,7 +87,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.0.7'
+    const VERSION_CODE = 'v2.0.8'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -1598,6 +1598,7 @@ document.querySelector('#all').innerHTML=`ALL <span>${count}</span>`
   netBalEl.textContent = `₹${net.toLocaleString()}`;
   $('#todayOB').textContent=`₹${ob.toLocaleString()}`
   // total - ob
+  $('.amount-td').textContent=`₹ ${withoutOb.toLocaleString()}`;
   
   globalIn = totalIn
   checkGoals(totalIn)
@@ -1980,6 +1981,11 @@ var progress = false;
 
 obForm.onsubmit = async (e)=> {
 e.preventDefault()
+const submitBtn = document.querySelector('#obForm button')
+submitBtn.textContent='Loading...'
+submitBtn.disabled=true
+
+
 if(progress) {
 console.warn('Hang on, this is still running., 409, userAction : Ob added twice')
 return showTopToast('Hang on, this is still running.', 'warning');
@@ -2009,6 +2015,8 @@ $('.loader').classList.remove('off')
         userEmail: auth.currentUser ? auth.currentUser.email : 'local',
         role: localStorage.getItem('CASHBOOK_ROLL') || 'UNKNOWN',
       }).then(()=>{
+      submitBtn.textContent='Done √'
+      submitBtn.disabled=false
          vibrate(15);
         localStorage.setItem('CASHBOOK_OB',now.getDate());
         obCard.classList.add('off')
@@ -2032,6 +2040,8 @@ $('.loader').classList.remove('off')
     text: `Couldn't add opening balance${obAmount? ` of ₹${obAmount}`:''}. Please try again.` ,
     status: 'negative'
   })
+      submitBtn.textContent='Add OB'
+      submitBtn.disabled=false
     
   } finally {
     $('.loader').classList.add('off')
@@ -4026,10 +4036,15 @@ const PageRouter = (() => {
 //PageRouter.show('#about');
 //PageRouter.show('#settings');
 
-$('input#search').onfocus=()=>window.scrollTo({
+$('input#search').onfocus=()=>{
+window.scrollTo({
     top: 0,
     behavior: 'smooth'
   });
+  document.querySelector('.search-wrapper').classList.add('isSearchFocus')
+}
+$('input#search').onblur =()=>
+document.querySelector('.search-wrapper').classList.remove('isSearchFocus')
 
 const isUserSeeCustomAlert=''
 
