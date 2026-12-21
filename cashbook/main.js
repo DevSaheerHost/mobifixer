@@ -127,15 +127,15 @@ function _invalidateCache(dateISO) {
 
 
 $('#app_version_ele').textContent=VERSION_CODE
-$('#splash_version_text').textContent=`${VERSION_CODE}`
+$('#splash_version_text').textContent=`• ${VERSION_CODE}`
 
 // ── Theme toggle ──────────────────────────────────────────────
 // ── Theme toggle ──────────────────────────────────────────────
 
 
 const applyTheme = (theme)=> {
-  const lightBtn       = document.getElementById('theme_light');
-  const darkBtn        = document.getElementById('theme_dark');
+const lightBtn = document.getElementById('theme_light');
+const darkBtn = document.getElementById('theme_dark');
     if (theme === 'dark') {
       document.body.classList.add('dark');
       darkBtn.checked  = true;

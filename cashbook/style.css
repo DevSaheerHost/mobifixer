@@ -1577,6 +1577,26 @@ summary.new::after{
   pointer-events: none;
   user-select: none;
 }
+.ui-locked::before {
+  content: "Pending";
+  position: fixed;
+  top: 18px;
+  left: -38px;
+  width: 140px;
+  padding: 6px 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transform: rotate(-45deg);
+  z-index: 9999999;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
 
 .row-between{
   display: flex;
