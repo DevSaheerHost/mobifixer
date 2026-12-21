@@ -1474,6 +1474,8 @@ background: rgba(23, 187, 57, 0.10);
   transform: translateX(-20px);
   z-index: 1;
   pointer-events: none;
+  overflow: hidden;
+  max-height: 80vh;
 }
 
 
@@ -1938,7 +1940,7 @@ summary.new::after{
   padding: 0 6px;
   gap: 3px;
   border-radius: 100px;
-  transition: scale 0.1s ease-out;
+  transition: scale 0.1s ease-out, transform 0.2s ease-out;
   
 }
 
@@ -3812,3 +3814,8 @@ border: 1px solid var(--green);
 .ro-info { color: #60a5fa; }
 .ro-warn { color: #fbbf24; }
 .ro-error { color: #f87171; }
+
+.bottom-nav.hidden{
+  display: flex !important;
+  transform: translateY(90px) scale(0.7);
+}

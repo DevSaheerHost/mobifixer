@@ -116,8 +116,6 @@
   <main class="page active home" id="home">
   <div class="container" id="app">
       
-    
-    
     <!-- login view -->
     <div id="authView" class="card login-box" style="display:none">
 
@@ -280,7 +278,7 @@
           
           
           
-                    <div class="tot-row">
+                    <div class="tot-row" id="liqMonyContainer">
                       <div class="small">
                         Cash in Hand
                       </div>
@@ -349,6 +347,8 @@
       <button id="setReminder">Set Reminder</button>
       <button id="setGoal">Set Goal</button>
     </div>
+    
+    <button style="margin-top: 8px;" id="dayEndCashBtn" data-link="dayEnd">Day-End Cash Reconciliation</button>
   </div>
 </div>
 
@@ -395,30 +395,21 @@
 
 </div> -->
 </div>
-
-
-
-
-
-
-   
-    
-    
-    
-
-
-
-
-
-
-
-
-
-
-
-
   </div> 
   </main>
+  
+  <main class="day_end_page page" id="dayEnd">
+    <div class="nav">
+      <span onclick="history.back()" style="display:flex;gap:0.75rem;align-items:center;cursor:pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width:20px;height:20px"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+        <span style="font-weight:600;font-size:16px">Day-End Cash Reconciliation</span>
+        <p>Monday, 21/12/2026</p>
+      </span>
+    </div>
+  </main>
+  
+  
+  
   <main class="settings_page page" id="settings">
     <div class="nav">
       <span onclick="history.back()" style="display:flex;gap:0.75rem;align-items:center;cursor:pointer">

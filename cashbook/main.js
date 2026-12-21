@@ -1487,7 +1487,12 @@ window.onscroll = () => {
 function renderLiquid(liquid) {
   const el = $('#liquidMoneyLabel');
   if (!el) return;
-  if (!liquid || liquid.amount == null) { el.textContent = '\u2014'; return; }
+  if (!liquid || liquid.amount == null) {
+    $('#liqMonyContainer').classList.add('hidden');
+    el.textContent = '\u2014'; 
+    return;
+    }
+    $('#liqMonyContainer').classList.remove('hidden')
   el.textContent = `\u20b9${(Number(liquid.amount) || 0).toLocaleString()}`;
 }
 
@@ -3958,6 +3963,11 @@ const PageRouter = (() => {
 
   function show(hash) {
     const id = hash.replace('#', '') || 'home';
+    if (id==='chat') {
+      $('#bottomNav').classList.add('hidden')
+    } else{
+      $('#bottomNav').classList.remove('hidden')
+    }
     const next = document.getElementById(id);
     if (!next || next === current) return;
 
