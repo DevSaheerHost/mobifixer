@@ -1,9 +1,13 @@
 (() => {
   const nav = document.querySelector('#bottomNav');
   if (!nav) return;
-  // Track scroll position separately for each scrollable container
+
   const scrollPositions = new WeakMap();
   const ignoreSelector = '.ai-messages, .ai-chat-wrap, .entries';
+  const THRESHOLD = 5; // Minimum px scrolled before toggling class
+
+  let ticking = false;
+  let lastTarget = null;
 
   function onScrollDown() {
     nav.classList.add('scrolling');
@@ -13,17 +17,11 @@
     nav.classList.remove('scrolling');
   }
 
-  document.addEventListener("scroll", (e) => {
-    const target = e.target === document ? document.documentElement : e.target;
+  function updateScroll() {
+    const target = lastTarget;
+    ticking = false;
 
-    // Ensure target is an Element before calling .matches() / .closest()
-    if (!(target instanceof Element)) return;
-
-    if (target.matches(ignoreSelector) || target.closest(ignoreSelector)) {
-      return;
-    }
-
-    if (target.scrollHeight <= target.clientHeight) return;
+    if (!target || target.scrollHeight <= target.clientHeight) return;
 
     const currentScrollTop = target.scrollTop;
     const lastScrollTop = scrollPositions.get(target) || 0;
@@ -34,6 +32,9 @@
       return;
     }
 
+    // Ignore tiny scroll jitters
+    if (Math.abs(currentScrollTop - lastScrollTop) < THRESHOLD) return;
+
     if (currentScrollTop > lastScrollTop) {
       onScrollDown();
     } else if (currentScrollTop < lastScrollTop) {
@@ -41,5 +42,23 @@
     }
 
     scrollPositions.set(target, currentScrollTop);
+  }
+
+  document.addEventListener("scroll", (e) => {
+    const target = e.target === document ? document.documentElement : e.target;
+
+    if (!(target instanceof Element)) return;
+
+    if (target.matches(ignoreSelector) || target.closest(ignoreSelector)) {
+      return;
+    }
+
+    lastTarget = target;
+
+    // Schedule update only if one isn't already pending for this frame
+    if (!ticking) {
+      requestAnimationFrame(updateScroll);
+      ticking = true;
+    }
   }, { capture: true, passive: true });
 })();
