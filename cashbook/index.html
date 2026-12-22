@@ -85,7 +85,7 @@
     "Firebase secure backup and sync",
     "Login via Email authentication"
   ],
-  "softwareVersion": "2.0.11",
+  "softwareVersion": "2.1.0",
   "keywords": "Mobifixer Cashbook, mobile service shop cashbook, GPay tracker, shop expense manager, daily income record, Firebase business app, Kerala tech project, Mobifixer, Saheer Babu"
 }
 </script>
@@ -103,6 +103,7 @@
 <link rel="stylesheet" href="./dark-theme.css">
 <link rel="stylesheet" href="./dj-keyframes.css">
 <link rel="stylesheet" href="./blender.css">
+<link rel="stylesheet" href="./dayEndPage.css">
 </head>
 <body class="">
 
@@ -411,14 +412,162 @@
     <div class="nav">
       <span onclick="history.back()" style="display:flex;gap:0.75rem;align-items:center;cursor:pointer">
         <i class="fa-solid fa-arrow-left"></i>
-        <span style="font-weight:600;font-size:16px">Day-End Cash Reconciliation</span>
-        <p>Monday, 22/12/2026</p>
+        <span style="font-weight:600;font-size:16px">Day-End Cash Reconciliation
+        </span>
       </span>
     </div>
     
-    <div class="body" style="display: flex; align-items: center; justify-content: center; flex-flow: column; height: 100%; padding: 2rem; text-align: center;">
-      <h3>Coming soon...</h3>
-      <i style="color: var(--muted);">Day-End Cash Reconciliation is currently in development. It will be available soon!</i>
+    <div class="body">
+      
+      <!-- Expected Cash Card -->
+    <section class="card expected-card">
+      <div class="expected-label">Expected Cash in Drawer</div>
+      <div class="expected-amount" id="expectedCashDisplay">₹3,550</div>
+      <div class="formula-pill" id="formulaDisplay">
+        Opening (₹0.00) + Cash In (₹0.00) − Cash Out (₹0.00)
+      </div>
+      <div class="expected-meta">Available from 5:00 PM - 11:00 PM • Closing Tally</div>
+    </section>
+
+    <!-- Denomination Counter Card -->
+    <section class="card">
+      <h2 class="section-title">Physical Note Denomination Counter</h2>
+
+      <div class="denom-grid">
+        <div class="denom-item">
+          <label class="denom-label" for="n500">
+            <span class="note-badge n-500">₹</span> ₹500
+          </label>
+          <div class="denom-row">
+            <input type="number" min="0" inputmode="numeric" id="n500" class="denom-input" data-value="500" value="0" />
+            <span class="denom-calc">× ₹500 = <strong id="sub500">₹0.00</strong></span>
+          </div>
+        </div>
+
+        <div class="denom-item">
+          <label class="denom-label" for="n200">
+            <span class="note-badge n-200">₹</span> ₹200
+          </label>
+          <div class="denom-row">
+            <input type="number" min="0" inputmode="numeric" id="n200" class="denom-input" data-value="200" value="0" />
+            <span class="denom-calc">× ₹200 = <strong id="sub200">₹0</strong></span>
+          </div>
+        </div>
+
+        <div class="denom-item">
+          <label class="denom-label" for="n100">
+            <span class="note-badge n-100">₹</span> ₹100
+          </label>
+          <div class="denom-row">
+            <input type="number" min="0" inputmode="numeric" id="n100" class="denom-input" data-value="100" value="0" />
+            <span class="denom-calc">× ₹100 = <strong id="sub100">₹0</strong></span>
+          </div>
+        </div>
+
+        <div class="denom-item">
+          <label class="denom-label" for="n50">
+            <span class="note-badge n-50">₹</span> ₹50
+          </label>
+          <div class="denom-row">
+            <input type="number" min="0" inputmode="numeric" id="n50" class="denom-input" data-value="50" value="0" />
+            <span class="denom-calc">× ₹50 = <strong id="sub50">₹50</strong></span>
+          </div>
+        </div>
+
+        <div class="denom-item">
+          <label class="denom-label" for="n20">
+            <span class="note-badge n-20">₹</span> ₹20
+          </label>
+          <div class="denom-row">
+            <input type="number" min="0" inputmode="numeric" id="n20" class="denom-input" data-value="20" value="0" />
+            <span class="denom-calc">× ₹20 = <strong id="sub20">₹0</strong></span>
+          </div>
+        </div>
+
+        <div class="denom-item">
+          <label class="denom-label" for="n10">
+            <span class="note-badge n-10">₹</span> ₹10
+          </label>
+          <div class="denom-row">
+            <input type="number" min="0" inputmode="numeric" id="n10" class="denom-input" data-value="10" value="0" />
+            <span class="denom-calc">× ₹10 = <strong id="sub10">₹0</strong></span>
+          </div>
+        </div>
+
+        <div class="denom-item" style="grid-column: span 2;">
+          <label class="denom-label" for="coins">Coins / ₹5</label>
+          <div class="denom-row">
+            <input type="number" min="0" inputmode="numeric" id="coins" class="denom-input" data-value="1" value="0" />
+            <span class="denom-calc">= <strong id="subCoins">₹0</strong></span>
+          </div>
+        </div>
+        
+        <div class="denom-item" style="grid-column: span 2;">
+          <label class="denom-label" for="rc">Recharge</label>
+          <div class="denom-row">
+            <input type="number" min="0" inputmode="numeric" id="rc" class="denom-input" data-value="1" value="0" disabled/>
+            <span class="denom-calc"><strong id="subRc"></strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Box -->
+      <div class="summary-box" id="summaryBox">
+        <div class="summary-total">Total Counted: <span id="totalCountedDisplay">₹3,550</span></div>
+        <div class="summary-expected">Expected Cash: <strong id="summaryExpectedDisplay">₹3,550</strong></div>
+
+        <div class="variance-row">
+          <div class="variance-text" id="varianceText">Variance / Difference: ₹0 (Perfect Tally!)</div>
+          <span class="status-badge" id="statusBadge">✓ Matched</span>
+        </div>
+
+        <div class="remarks-wrap">
+          <span class="remarks-label">Tally Notes / Remarks:</span>
+          <input
+            type="text"
+            id="remarksInput"
+            class="remarks-input"
+            value="All cash verified and tallied"
+            placeholder="Add remark..."
+          />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <p class="lock-note" id="lockNote">Once locked, today's cashbook is finalized.</p>
+
+      <div class="action-buttons">
+        <button class="btn-primary hidden" id="confirmLockBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="confirmBtnLabel">Confirm Tally & Lock Day</span>
+        </button>
+        <button class="btn-secondary" id="saveDraftBtn" disabled>Save Draft</button>
+      </div>
+    </section>
+    
+    <section class="card">
+      <div class="section-title-flex">
+        <h2 class="section-title">Help us</h2>
+        <p class="section-label">🚀 Help us grow! ❤️</p>
+      </div>
+      <p class="section-desc">This future is helpful? Support our journey to make cash management easier for everyone.</p>
+      
+            <div class="divider"></div>
+
+      <div class="feedback-box">
+        <h2 class="section-title">
+          <i class="fa-regular fa-message"></i>
+          Send feedback</h2>
+        <p class="section-desc black">Future request & suggestions</p>
+        
+        <textarea name="feedback" id=feedbackInput rows="4" cols="40" placeholder="Enter Feedback"></textarea>
+        <button class="primary" id="sendFdBackBtn">Send</button>
+      </div>
+    </section>
+    
     </div>
   </main>
   
@@ -558,7 +707,7 @@
             <div class="field-label">App Version</div>
             <div class="field-hint">Mobifixer Cashbook</div>
           </div>
-          <span class="field-locked-badge" style="background:#EEF2FF;color:#6A5ACD" id="app_version_ele">v2.0.11</span>
+          <span class="field-locked-badge" style="background:#EEF2FF;color:#6A5ACD" id="app_version_ele">v2.1.0</span>
         </div>
       </div>
 
@@ -789,6 +938,33 @@
 
     </div>
     <!-- End of OVERLAY -->
+    
+    
+    <div id="rcModalOverlay" class="rc-modal-overlay" hidden>
+  <div class="rc-modal-card">
+    <h3 class="rc-modal-title">Enter Today's Recharge</h3>
+    <p class="rc-modal-subtitle">Enter the total recharge amount (₹)</p>
+    
+    <div class="rc-input-wrap">
+      <span class="rc-currency">₹</span>
+      <input
+        type="number"
+        id="rcModalInput"
+        class="rc-modal-input"
+        min="0"
+        step="any"
+        inputmode="decimal"
+        placeholder="0"
+      />
+    </div>
+
+    <div class="rc-modal-actions">
+      <button type="button" id="rcModalCancel" class="rc-btn rc-btn-cancel">Cancel</button>
+      <button type="button" id="rcModalConfirm" class="rc-btn rc-btn-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+ <!--End Rc modal alert-->
     
     
     <div id="birthday-overlay"></div>

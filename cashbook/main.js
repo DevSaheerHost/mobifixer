@@ -87,7 +87,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.0.11'
+    const VERSION_CODE = 'v2.1.0'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -1602,7 +1602,9 @@ document.querySelector('#all').innerHTML=`ALL <span>${count}</span>`
   
   globalIn = totalIn
   checkGoals(totalIn)
-  
+  dayData.openingBalance=ob //for dayEnd page
+  dayData.cashIn = withoutOb
+  dayData.cashOut = totalOut
 }
 // check goal function 
 
@@ -5305,3 +5307,265 @@ async function aiSendMessage(text) {
   });
 })();
 
+
+
+
+
+
+
+
+
+function askRechargeAmount(defaultValue = "") {
+  return new Promise((resolve) => {
+    const overlay = document.getElementById("rcModalOverlay");
+    const input = document.getElementById("rcModalInput");
+    const cancelBtn = document.getElementById("rcModalCancel");
+    const confirmBtn = document.getElementById("rcModalConfirm");
+
+    input.value = defaultValue;
+    overlay.hidden = false;
+
+    // Focus input after rendering
+    requestAnimationFrame(() => input.focus());
+
+    function cleanup() {
+      overlay.hidden = true;
+      cancelBtn.removeEventListener("click", onCancel);
+      confirmBtn.removeEventListener("click", onConfirm);
+      input.removeEventListener("keydown", onKeyDown);
+      overlay.removeEventListener("click", onOverlayClick);
+    }
+
+    function onCancel() {
+      cleanup();
+      resolve(null); // User cancelled
+    }
+
+    function onConfirm() {
+      const value = Math.max(0, parseFloat(input.value) || 0);
+      cleanup();
+      resolve(value);
+    }
+
+    function onKeyDown(e) {
+      if (e.key === "Enter") onConfirm();
+      if (e.key === "Escape") onCancel();
+    }
+
+    function onOverlayClick(e) {
+      if (e.target === overlay) onCancel();
+    }
+
+    cancelBtn.addEventListener("click", onCancel);
+    confirmBtn.addEventListener("click", onConfirm);
+    input.addEventListener("keydown", onKeyDown);
+    overlay.addEventListener("click", onOverlayClick);
+  });
+}
+
+
+
+
+
+const dayData = {
+      openingBalance: 0,
+      cashIn: 0,
+      cashOut: 0,
+      //dateKey: "2026-12-19"
+    };
+// ======== DayEnd Page calculations =========
+$("#dayEndCashBtn").onclick= async()=>{
+    
+    const rcAmount = await askRechargeAmount();
+  if (rcAmount === null) {
+    return history.back()
+  }; // Cancelled
+
+  // Update the #rc input in your tally sheet
+  const rcInput = document.getElementById("rc");
+  if (rcInput) {
+    rcInput.value = rcAmount;
+    rcInput.dispatchEvent(new Event("input")); // Auto-recalculate tally
+  }
+
+    const expectedCash = dayData.openingBalance + dayData.cashIn - dayData.cashOut + rcAmount;
+    const STORAGE_KEY = `mobifixer_tally_${dayData.dateKey}`;
+
+    const inputs = {
+      n500: document.getElementById("n500"),
+      n200: document.getElementById("n200"),
+      n100: document.getElementById("n100"),
+      n50: document.getElementById("n50"),
+      n20: document.getElementById("n20"),
+      n10: document.getElementById("n10"),
+      coins: document.getElementById("coins"),
+    };
+
+    const subs = {
+      n500: document.getElementById("sub500"),
+      n200: document.getElementById("sub200"),
+      n100: document.getElementById("sub100"),
+      n50: document.getElementById("sub50"),
+      n20: document.getElementById("sub20"),
+      n10: document.getElementById("sub10"),
+      coins: document.getElementById("subCoins"),
+    };
+
+    const expectedCashDisplay = document.getElementById("expectedCashDisplay");
+    const formulaDisplay = document.getElementById("formulaDisplay");
+    const totalCountedDisplay = document.getElementById("totalCountedDisplay");
+    const summaryExpectedDisplay = document.getElementById("summaryExpectedDisplay");
+    const summaryBox = document.getElementById("summaryBox");
+    const varianceText = document.getElementById("varianceText");
+    const statusBadge = document.getElementById("statusBadge");
+    const remarksInput = document.getElementById("remarksInput");
+    const confirmLockBtn = document.getElementById("confirmLockBtn");
+    const confirmBtnLabel = document.getElementById("confirmBtnLabel");
+    const headerLockBtn = document.getElementById("headerLockBtn");
+    const headerLockLabel = document.getElementById("headerLockLabel");
+    const saveDraftBtn = document.getElementById("saveDraftBtn");
+    const lockNote = document.getElementById("lockNote");
+    const toast = document.getElementById("toast");
+
+    let isLocked = false;
+    let toastTimer = null;
+
+    function formatINR(num) {
+      return "₹" + Number(num).toLocaleString("en-IN");
+    }
+
+    
+
+    function renderHeaderStats() {
+      expectedCashDisplay.textContent = formatINR(expectedCash);
+      summaryExpectedDisplay.textContent = formatINR(expectedCash);
+      formulaDisplay.textContent =
+        `Opening (${formatINR(dayData.openingBalance)}) + Cash In (${formatINR(dayData.cashIn)}) − Cash Out (${formatINR(dayData.cashOut)}) + Recharge (${formatINR(rcAmount)})`;
+    }
+
+    function calculateTally() {
+      let total = 0;
+
+      Object.keys(inputs).forEach((key) => {
+        const inputEl = inputs[key];
+        const qty = Math.max(0, parseInt(inputEl.value, 10) || 0);
+        const unitValue = Number(inputEl.dataset.value);
+        const subTotal = qty * unitValue;
+        subs[key].textContent = formatINR(subTotal);
+        total += subTotal;
+      });
+
+      totalCountedDisplay.textContent = formatINR(total);
+      const diff = total - expectedCash;
+
+      summaryBox.classList.remove("shortage", "surplus");
+
+      if (diff === 0) {
+        varianceText.textContent = "Variance / Difference: ₹0 (Perfect Tally!)";
+        statusBadge.textContent = "✓ Matched";
+      } else if (diff < 0) {
+        summaryBox.classList.add("shortage");
+        varianceText.textContent = `Variance / Difference: -${formatINR(Math.abs(diff))} (Shortage)`;
+        statusBadge.textContent = "! Shortage";
+      } else {
+        summaryBox.classList.add("surplus");
+        varianceText.textContent = `Variance / Difference: +${formatINR(diff)} (Surplus)`;
+        statusBadge.textContent = "+ Surplus";
+      }
+
+      return { total, diff };
+    }
+
+    function setLockedState(locked) {
+      isLocked = locked;
+      Object.values(inputs).forEach((el) => (el.disabled = locked));
+      remarksInput.disabled = locked;
+      saveDraftBtn.disabled = locked;
+
+      if (locked) {
+        headerLockBtn.classList.add("locked");
+        headerLockLabel.textContent = "Locked";
+        confirmBtnLabel.textContent = "Day Locked";
+        confirmLockBtn.disabled = true;
+        lockNote.textContent = "Today's cashbook is locked and finalized.";
+      } else {
+        headerLockBtn.classList.remove("locked");
+        headerLockLabel.textContent = "Lock Day";
+        confirmBtnLabel.textContent = "Confirm Tally & Lock Day";
+        confirmLockBtn.disabled = false;
+        lockNote.textContent = "Once locked, today's cashbook is finalized.";
+      }
+    }
+
+    function getPayload(locked) {
+      const { total, diff } = calculateTally();
+      const counts = {};
+      Object.keys(inputs).forEach((key) => {
+        counts[key] = Math.max(0, parseInt(inputs[key].value, 10) || 0);
+      });
+
+      return {
+        dateKey: dayData.dateKey,
+        expectedCash,
+        countedCash: total,
+        variance: diff,
+        counts,
+        remarks: remarksInput.value.trim(),
+        locked,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function saveThisItems(locked) {
+      const payload = getPayload(locked);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      return payload;
+    }
+
+    function loadSavedData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const saved = JSON.parse(raw);
+        if (saved.counts) {
+          Object.keys(inputs).forEach((key) => {
+            if (saved.counts[key] !== undefined) {
+              inputs[key].value = saved.counts[key];
+            }
+          });
+        }
+        if (typeof saved.remarks === "string") {
+          remarksInput.value = saved.remarks;
+        }
+        setLockedState(Boolean(saved.locked));
+      } catch (err) {
+        console.error("Failed to load saved tally:", err);
+      }
+    }
+
+    Object.values(inputs).forEach((input) => {
+      input.addEventListener("input", calculateTally);
+    });
+
+    saveDraftBtn.addEventListener("click", () => {
+      saveThisItems(false);
+      showToast("Draft saved locally", "info");
+    });
+
+    function lockDay() {
+      if (isLocked) return;
+      saveThisItems(true);
+      setLockedState(true);
+      showToast("Tally confirmed & day locked!", "success");
+    }
+
+    confirmLockBtn.addEventListener("click", lockDay);
+    
+
+    
+
+    // Init
+    renderHeaderStats();
+    
+    calculateTally();
+}
