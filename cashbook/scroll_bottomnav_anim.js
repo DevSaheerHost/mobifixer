@@ -1,6 +1,9 @@
 (() => {
   const nav = document.querySelector('#bottomNav');
-  let lastScrollTop = 0;
+  if (!nav) return;
+  // Track scroll position separately for each scrollable container
+  const scrollPositions = new WeakMap();
+  const ignoreSelector = '.ai-messages, .ai-chat-wrap, .entries';
 
   function onScrollDown() {
     nav.classList.add('scrolling');
@@ -13,18 +16,21 @@
   document.addEventListener("scroll", (e) => {
     const target = e.target === document ? document.documentElement : e.target;
 
+    // Ensure target is an Element before calling .matches() / .closest()
+    if (!(target instanceof Element)) return;
 
-    if (target.matches('.ai-messages, .ai-chat-wrap, .entries') || target.closest('.ai-messages, .ai-chat-wrap, .entries')) {
+    if (target.matches(ignoreSelector) || target.closest(ignoreSelector)) {
       return;
     }
 
-    const currentScrollTop = target.scrollTop;
-
     if (target.scrollHeight <= target.clientHeight) return;
+
+    const currentScrollTop = target.scrollTop;
+    const lastScrollTop = scrollPositions.get(target) || 0;
 
     if (currentScrollTop <= 0) {
       onScrollUp();
-      lastScrollTop = 0;
+      scrollPositions.set(target, 0);
       return;
     }
 
@@ -34,6 +40,6 @@
       onScrollUp();
     }
 
-    lastScrollTop = currentScrollTop;
+    scrollPositions.set(target, currentScrollTop);
   }, { capture: true, passive: true });
 })();
