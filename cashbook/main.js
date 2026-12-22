@@ -87,7 +87,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.1.0'
+    const VERSION_CODE = 'v2.1.1'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -1026,16 +1026,17 @@ Sign out</button>
 // Auth has confirmed a signed-in user — not unconditionally at module load.
     // get user data from DB
 
-const ProfilePageFeedback = (type) => {
+const AppFeedBack = (text, source) => {
   // prevent double vote
-  if (localStorage.getItem(FEEDBACK_KEY)) return;
+  if (source === 'profile_page' && localStorage.getItem(FEEDBACK_KEY)) return;
+  
 
   firebase.database()
-    .ref(`/feedback/users/${username}/profile`)
+    .ref(`/feedback/users/${username}/cashbook/${source}`)
     .push({
       fullname,
-      type, // positive | negative
-      source: 'profile_page',
+      text, // positive | negative
+      source,
       createdAt: Date.now(),
       createdAtISO: new Date().toISOString()
     });
@@ -1044,14 +1045,24 @@ const ProfilePageFeedback = (type) => {
   localStorage.setItem(FEEDBACK_KEY, 'true');
   checkUserClickFeedback()
   showToast('Thanks for your feedback');
+  if (source === 'day_end_page') {
+  $('#feedbackInput').value = ''
+}
 };
 
 positive.onclick = () => {
-  ProfilePageFeedback('positive');
+  AppFeedBack('positive' , 'profile_page');
 }
 negative.onclick = () => {
-  ProfilePageFeedback('negative');
+  AppFeedBack('negative', 'profile_page');
 }
+$('#sendFdBackBtn').onclick=()=>{
+  const feedbackInput = $('#feedbackInput')
+  const feedbackText = feedbackInput.value.trim();
+  if(!feedbackText) return showTopToast('Please enter your feedback!', 'error');
+  AppFeedBack(feedbackText, 'day_end_page')
+}
+
 
 const checkUserClickFeedback = ()=>{
   if (localStorage.getItem(FEEDBACK_KEY)) feedbackContainer.classList.add('hidden');
