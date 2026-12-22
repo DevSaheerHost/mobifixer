@@ -87,7 +87,11 @@
       background-position:12px 50%;
       min-width:0;
     }
-    #search:focus{border-color:var(--accent);background-color:#fff;outline:none}
+    #search:focus{
+      border-color:var(--accent);background-color:#fff;outline:none;
+
+    }
+
     
     .container{max-width:1100px;margin:16px auto;padding:0 14px}
     .grid{display:grid;grid-template-columns:1fr 350px;gap:16px}
@@ -2042,7 +2046,7 @@ body{padding-bottom:76px}
   background-position:19px 50%;
   outline:none;
   background-color: transparent;
-  transform: translateX(calc(100vw - 320px));
+  transform: translateX(calc(100vw - 340px));
   transition:border-color 0.15s,
              box-shadow 0.15s, 
              width 0.2s ease-out,
@@ -2053,12 +2057,19 @@ body{padding-bottom:76px}
 }
 #search:focus{border-color:#0BA2FF;box-shadow:0 0 0 3px rgba(11,162,255,0.12);
 
-  width: 100%;
+  width: calc(100% - 36px);
   background-position:14px 50%;
   background:#F3F6FF;
   height: 50px;
   transform: translateX(0);
 }
+.search-wrapper:focus-within::before {
+        content: "\f060";
+        font-weight: 900;
+        font-family: "Font Awesome 5 Free";
+        margin: auto 5px;
+        animation: showNavAmount 0.5s ease-out;
+      }
 
 .search-wrapper .detail{
   font-size: 12px;
@@ -2076,6 +2087,8 @@ body{padding-bottom:76px}
   align-items: center;
   justify-content: center;
   flex-flow: row;
+  flex-wrap: nowrap;
+  overflow: hidden;
   gap: 0.5rem;
   
   background: var(--accent-dim);
@@ -2085,10 +2098,13 @@ body{padding-bottom:76px}
   border-radius: 5px;
   font-weight: 500;
   
+  animation: showNavAmount 0.4s ease-out;
+  
   p{
     margin: 0;
     padding: 0;
     transition: all .2s ease;
+    
   }
   span{
     font-weight: bold;
@@ -2099,17 +2115,23 @@ body{padding-bottom:76px}
   }
 }
 .search-wrapper .detail .box.yd{
+  animation: showNavAmount 0.5s ease-out;
+}
+@keyframes showNavAmount{
+  0%, 30%{
+    transform: translateX(-100px) scale(0.6) rotateZ(-10deg);
+    opacity: 0;
+  }
+  100%{
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+.search-wrapper .detail .box.yd{
   background: rgba(110, 110, 110, 0.12);
   color: var(--muted);
 }
-.search-wrapper p.hidden{
-  display: block !important;
-  width: 0px;
-  height: 0px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: transparent;
-}
+
 .search-wrapper.isSearchFocus{
   display: block;
   .detail{
@@ -3413,7 +3435,7 @@ body.dark .profile-hero-banner .role-badge {
 .ai-chat-wrap {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 130px);
+  height: calc(100dvh - 60px);
   max-width: 760px;
   margin: 0 auto;
   padding: 0 12px;

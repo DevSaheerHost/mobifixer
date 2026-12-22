@@ -1598,7 +1598,7 @@ document.querySelector('#all').innerHTML=`ALL <span>${count}</span>`
   netBalEl.textContent = `₹${net.toLocaleString()}`;
   $('#todayOB').textContent=`₹${ob.toLocaleString()}`
   // total - ob
-  $('.amount-td').textContent=`₹ ${withoutOb.toLocaleString()}`;
+  $('.amount-td').textContent=withoutOb >0 ?`₹ ${withoutOb.toLocaleString()}`:'₹0.00';
   
   globalIn = totalIn
   checkGoals(totalIn)
@@ -4044,7 +4044,9 @@ window.scrollTo({
   document.querySelector('.search-wrapper').classList.add('isSearchFocus')
 }
 $('input#search').onblur =()=>
-document.querySelector('.search-wrapper').classList.remove('isSearchFocus')
+document.querySelector('.search-wrapper').classList.remove('isSearchFocus');
+
+
 
 const isUserSeeCustomAlert=''
 
