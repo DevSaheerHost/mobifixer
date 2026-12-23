@@ -2941,7 +2941,7 @@ if (username || fullname) {
   dashCard.style.marginBottom='12px';
   dashCard.style.marginTop='12px'
   dashCard.innerHTML = `
-    <h3 style='margin-bottom: 20px;'>Dashboard</h3>
+    <h3 style='margin-bottom: 20px;'><i class="fa-solid fa-arrow-trend-up"></i> Dashboard</h3>
 <div class="fliter-btns">
   <div class="date-row">
     <label class="small">
