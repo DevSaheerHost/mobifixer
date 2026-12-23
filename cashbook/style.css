@@ -4023,3 +4023,11 @@ input.rc-modal-input {
 
 
 
+/* ==== All dayEnd styles in new css file ====*/
+.day-end-btn{
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  width: 100%;
+  margin-top: 12px;
+}
