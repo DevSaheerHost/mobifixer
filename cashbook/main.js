@@ -3867,7 +3867,7 @@ const EVENTS = [
     name: 'NewYear',
     day: 1,
     month: 1,
-    emojis: ['🎆', '🎉', '✨'],
+    emojis: ['🎆', '🎉','🍷', '✨'],
     burst: 4,
     maxCount: 80
   },
@@ -3881,17 +3881,17 @@ const EVENTS = [
   },
   {
   name: 'ValentinesDay',
-  day: 14,
-  month: 2,
-  emojis: ['❤️', '🌹', '✨'],
-  burst: 2,
+  day: 14,//14
+  month: 2,//2
+  emojis: ['❤️', '🥀',' 🍫', '✨'],
+  burst: 3,
   maxCount: 40
 },
  {
    name: "appAnniversary",
-   day: 15,
-   month: 9,
-   emojis: ["✨", "🎉", "🎊", "🏆"],
+   day: 15,//15
+   month: 9,//9
+   emojis: ["✨", "🎉", "</>", "🏆", "{}"],
    burst: 2,
    maxCount: 40
  }

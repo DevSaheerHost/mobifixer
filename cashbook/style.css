@@ -1297,12 +1297,23 @@ body.dj {
   top: -30px;
   font-size: 20px;
   animation: fall linear forwards;
+  color: #B96DFF;
+  scale: 0.8;
+  text-shadow: 1px 1px red;
 }
 
 @keyframes fall {
-  to {
-    transform: translateY(160px);
+  30% 
+  {
+    scale: 1.1;
+  }
+  80%{
     opacity: 0;
+    scale: 1;
+  }
+  100% {
+    transform: translateY(160px) scale(0.5);
+    
   }
 }
 
