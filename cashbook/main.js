@@ -3884,7 +3884,7 @@ const EVENTS = [
   day: 14,//14
   month: 2,//2
   emojis: ['❤️', '🥀',' 🍫', '✨'],
-  burst: 3,
+  burst: 2,
   maxCount: 40
 },
  {
@@ -3894,6 +3894,30 @@ const EVENTS = [
    emojis: ["✨", "🎉", "</>", "🏆", "{}"],
    burst: 2,
    maxCount: 40
+ },
+ {
+   name: 'christmass',
+   day: 24,
+   month: 12,
+   emojis: ['<i class="fa-solid fa-star-of-life"></i>', '<i class="fa-solid fa-star-of-life"></i>', '<i class="fa-solid fa-star-of-life"></i>'],
+   burst: 1,
+   maxCount: 20
+ },
+  {
+   name: 'christmass',
+   day: 25,
+   month: 12,
+   emojis: ['<i class="fa-solid fa-star-of-life"></i>', '<i class="fa-solid fa-star-of-life"></i>', '<i class="fa-solid fa-star-of-life"></i>'],
+   burst: 1,
+   maxCount: 100
+ },
+  {
+   name: 'christmass',
+   day: 26,
+   month: 12,
+   emojis: ['<i class="fa-solid fa-star-of-life"></i>', '<i class="fa-solid fa-star-of-life"></i>', '<i class="fa-solid fa-star-of-life"></i>'],
+   burst: 1,
+   maxCount: 10
  }
 ];
 
@@ -3920,7 +3944,8 @@ const startEmojiRain = ({
   maxCount = 40,
   minDuration = 2,
   maxDuration = 4,
-  cleanupAfter = 4000
+  cleanupAfter = 4000,
+  name=''
 }) => {
   const overlay = document.getElementById(overlayId);
   if(!appSettings.specialDayEffects) return;
@@ -3935,7 +3960,15 @@ const startEmojiRain = ({
 
       const el = document.createElement('div');
       el.className = 'birthday-item'; // 👈 unchanged
-      el.textContent =
+      if(name&& name==='christmass'){
+        el.className= 'birthday-item christmass'
+
+      }
+      
+      
+      
+      
+      el.innerHTML =
         items[Math.floor(Math.random() * items.length)];
 
       el.style.left = Math.random() * 100 + 'vw';
@@ -3957,7 +3990,8 @@ EVENTS.forEach(event => {
     startEmojiRain({
       items: event.emojis,
       burst: event.burst,
-      maxCount: event.maxCount
+      maxCount: event.maxCount,
+      name: event.name
     });
   }
 });
