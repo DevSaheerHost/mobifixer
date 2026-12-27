@@ -1297,9 +1297,13 @@ body.dj {
   top: -30px;
   font-size: 20px;
   animation: fall linear forwards;
-  color: #B96DFF;
+  /* color: #B96DFF;
+  text-shadow: 1px 1px red; */
   scale: 0.8;
-  text-shadow: 1px 1px red;
+  
+}
+.birthday-item .js{
+  color: var(--yellow);
 }
 .birthday-item.christmass{
   color: var(--c) !important;

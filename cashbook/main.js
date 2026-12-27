@@ -3891,7 +3891,7 @@ const EVENTS = [
    name: "appAnniversary",
    day: 15,//15
    month: 9,//9
-   emojis: ["✨", "🎉", "</>", "🏆", "{}"],
+   emojis: ['<i class="fa-solid fa-code"></i>', '<i class="fa-brands fa-square-js js"></i>', "</>", '<i class="fa-solid fa-terminal"></i>', '<i class="fa-solid fa-web-awesome"></i>'],
    burst: 2,
    maxCount: 40
  },
