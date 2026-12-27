@@ -3134,9 +3134,11 @@ numberInput.oninput = (e) => {
   if (!value || numberInput.value.length < 3) return;
   
   // filter data first
-  const matches = data.filter(item =>
-    item.number.includes(value)
-  );
+  
+  const matches = Array.isArray(data)
+  ? data.filter(item => item?.number?.includes(value))
+  : [];
+
   
   // ✅ remove duplicate names
   const uniqueMatches = [];
