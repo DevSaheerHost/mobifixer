@@ -1,3 +1,4 @@
+import {inputAlertBox as showInputAlertBox} from './inputAlertBox.js';
 import {showPopUpBox} from './ShowPopUp.js';// text:'', type:'transaction', status: negative/positive
 // showPopUpBox({
 //     text: 'Failed to add Opening Balance',
@@ -87,7 +88,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.1.1'
+    const VERSION_CODE = 'v2.2.0'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -113,6 +114,8 @@ function _invalidateCache(dateISO) {
       autoSetDailyGoal:false,
       enableAI:true,
     };
+    
+    const addOpeningBalanceBtn = `<span class="add-ob-button" id='addObBtn'>Add OB</span>`
     // ------------------------ CONFIG ------------------------
     const firebaseConfig = {
     apiKey: "AIzaSyCOqgE6IiCyvsZ0BCuCeuTdfRYZEXf7yJs",
@@ -1548,15 +1551,17 @@ function renderEntries(data, target = entriesList) {
     totalOutEl.textContent = '₹0';
     totalGpayEl.textContent = '₹0';
     netBalEl.textContent = '₹0';
-    $('#todayOB').textContent = '₹0';   // was left showing the previous day's OB
+    $('#todayOB').innerHTML = addOpeningBalanceBtn;   // was left showing the previous day's OB
     return;
   }
   let ob = 0
 let count = 0;
 let inCount =0
 let outCount = 0
+let obMode = '';
   rows.forEach(r => {
-    if(r.name.trim().toLowerCase() === 'opening balance') ob = Number(r.amount) || 0;   // stored as a string on older entries
+    if(r.name.trim().toLowerCase() === 'opening balance'){ ob = Number(r.amount) || 0;
+    obMode = r.mode || ''}// stored as a string on older entries
     const el = document.createElement('div');
     el.className = `entry ${r._type === 'in' ? 'in' : 'out'}${r.gpay ? ' gp' : ''} ${ r.name.trim().toLowerCase()==='opening balance'?' ob':''}`;
     el.innerHTML = `
@@ -1607,7 +1612,14 @@ document.querySelector('#all').innerHTML=`ALL <span>${count}</span>`
   totalGpayEl.textContent = `₹${totalGpay.toLocaleString()}`;
   const net = totalIn - totalOut - totalGpay;
   netBalEl.textContent = `₹${net.toLocaleString()}`;
-  $('#todayOB').textContent=`₹${ob.toLocaleString()}`
+  
+    const obAmount = Number(ob);
+    const isUpdated = obMode =='update'
+    
+    $('#todayOB').innerHTML = obAmount > 0
+      ? `₹${obAmount.toLocaleString('en-IN')}`
+      : addOpeningBalanceBtn;
+      $('#todayOB').className=isUpdated?'updated':'add';
   // total - ob
   $('.amount-td').textContent=withoutOb >0 ?`₹ ${withoutOb.toLocaleString()}`:'₹0.00';
   
@@ -1617,6 +1629,127 @@ document.querySelector('#all').innerHTML=`ALL <span>${count}</span>`
   dayData.cashIn = withoutOb
   dayData.cashOut = totalOut
 }
+
+// New : Add opening balance in v2.2.0
+
+document.querySelector('#obRow')?.addEventListener('click', async () => {
+  if ($('#inputAlertBoxModalOverlay')) return;
+
+  const t = 'in';
+  const dateISO = isoDate(new Date(Date.now()));
+  const inRef = db.ref(dayRoot(dateISO) + `/${t}`);
+
+  // Check if Opening Balance already exists before opening the modal
+  let existingKey = null;
+  let currentAmount = '';
+
+  try {
+    const snap = await inRef.once('value');
+    snap.forEach((child) => {
+      const val = child.val();
+      if (val?.name === 'Opening Balance') {
+        existingKey = child.key;
+        currentAmount = val.amount ?? '';
+      }
+    });
+  } catch (e) {
+    showTopToast(e.message, 'warning');
+    return;
+  }
+
+  // Pass args to showInputAlertBox (you can handle receiving these in inputAlertBox.js)
+  const isUpdate = Boolean(existingKey);
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    showInputAlertBox({
+      mode: isUpdate ? 'update' : 'add',
+      confirmText: isUpdate ? 'Update' : 'Add',
+      currentAmount,
+    })
+  );
+
+  const modalOverlay = $('#inputAlertBoxModalOverlay');
+  const confirmBtn = $('#ModalConfirm');
+  const cancelBtn = $('#ModalCancel');
+  const modalInput = $('#ModalInput');
+
+  if (cancelBtn) {
+    cancelBtn.onclick = () => modalOverlay?.remove();
+  }
+
+  if (confirmBtn) {
+    confirmBtn.onclick = async () => {
+      try {
+        const modalInputValue = modalInput?.value.trim() || '';
+        const amount = Number(modalInputValue);
+
+        if (!amount || amount <= 0) {
+          throw new Error('Enter Amount');
+        }
+
+        confirmBtn.textContent = 'Loading...';
+        confirmBtn.disabled = true;
+
+        const staffName = localStorage.getItem('CASHBOOK_FULLNAME')?.trim() || 'UNKNOWN';
+        const userEmail = auth.currentUser ? auth.currentUser.email : 'local';
+        const role = localStorage.getItem('CASHBOOK_ROLL') || 'UNKNOWN';
+        const now = new Date();
+
+        if (existingKey) {
+          // Update existing Opening Balance
+          await inRef.child(existingKey).update({
+            amount: Number(amount) || 0,
+            ts: Date.now(),
+            staffName,
+            userEmail,
+            role,
+            info: 'v2.2.0 input alert box (updated)',
+            mode: 'update'
+          });
+          $('#todayOB').className='updated'
+        } else {
+          // Create new Opening Balance node
+          const s = await nextSerial(dateISO, t);
+          const nodeRef = inRef.push();
+          await nodeRef.set({
+            serial: s,
+            name: 'Opening Balance',
+            amount: Number(amount) || 0,
+            gpay: false,
+            ts: Date.now(),
+            staffName,
+            userEmail,
+            role,
+            info: 'v2.2.0 input alert box',
+            mode:'add'
+          });
+        }
+
+        confirmBtn.textContent = 'Done ✓';
+        vibrate(15);
+        localStorage.setItem('CASHBOOK_OB', now.getDate());
+        
+        setTimeout(() => {
+          showTopToast(
+            existingKey ? 'Opening balance updated' : 'Opening balance added',
+            'info'
+          );
+          $('#todayOB').textContent= amount;
+        }, 1000);
+
+        // checkGoalAchived();
+      } catch (e) {
+        showTopToast(e.message, 'warning');
+      } finally {
+        $('#inputAlertBoxModalOverlay')?.remove();
+      }
+    };
+  }
+});
+
+
+
+
 // check goal function 
 
 const checkGoals = async (totalIn) =>{

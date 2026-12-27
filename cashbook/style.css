@@ -2209,7 +2209,9 @@ body{padding-bottom:76px}
 .entry.in {border-left-color:#10b981;background:linear-gradient(to right,#f0fdf8 0%,#fff 55%)}
 .entry.out{border-left-color:#ef4444;background:linear-gradient(to right,#fff5f5 0%,#fff 55%)}
 .entry.gp {border-left-color:#F59E0B;background:linear-gradient(to right,#fffbeb 0%,#fff 55%)}
-.in.ob    {border-left-color:#0BA2FF;background:linear-gradient(to right,#eff8ff 0%,#fff 55%)}
+.in.ob    {border-left-color:#0BA2FF;background:linear-gradient(to right,#eff8ff 0%,#fff 55%);
+
+display: none;}
 
 .meta{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .meta strong{font-size:14px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2347,6 +2349,17 @@ body{padding-bottom:76px}
 }
 
 
+.add-ob-button{
+  font-size: 15px !important;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  margin: 8px auto;
+  margin-top: 10px;
+  display: block;
+  width: max-content;
+  padding: 8px 16px;
+}
 
 /* ── FORMS ── */
 input,select{
@@ -3946,7 +3959,7 @@ border: 1px solid var(--green);
 
 
 
-.rc-modal-overlay {
+.rc-modal-overlay,  .input-modal-overlay{
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -4054,4 +4067,15 @@ input.rc-modal-input {
   border: 1px solid var(--accent);
   width: 100%;
   margin-top: 12px;
+}
+
+
+#todayOB.updated::after{
+  content: "(Updated)";
+  color: var(--muted);
+  font-size: 10px;
+  margin-left: 6px;
+  font-style: italic;
+  font-weight: 500;
+  
 }
