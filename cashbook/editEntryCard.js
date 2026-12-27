@@ -76,6 +76,20 @@ export const editEntryCard = (oldData, { type = '', dateISO = '' } = {}) => {
               />
             </div>
           </label>
+
+          <label class="rc-field">
+            <span class="rc-field-label">Reason to Edit</span>
+            <div class="rc-input-wrap">
+              <input
+                type="text"
+                id="editEntryReason"
+                class="rc-modal-input"
+                placeholder="Why is this entry being edited?"
+                maxlength="200"
+                autocomplete="off"
+              />
+            </div>
+          </label>
         </div>
 
         <p class="rc-edit-audit">${auditLine}</p>

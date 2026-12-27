@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.3.0'
+    const VERSION_CODE = 'v2.4.0'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -1571,9 +1571,12 @@ rows.forEach((r) => {
   let editHistoryHtml = '';
   if (Array.isArray(r.editHistory) && r.editHistory.length > 0) {
     const lastEdit = r.editHistory[r.editHistory.length - 1];
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[ch]));
     editHistoryHtml = `
       <div class="edit-meta">
-        Edited by ${lastEdit.by} (${formatDT(lastEdit.at)}) • ${lastEdit.summary}
+        Edited by ${esc(lastEdit.by)} (${formatDT(lastEdit.at)}) • ${esc(lastEdit.summary)}${lastEdit.reason ? `<br>Reason: ${esc(lastEdit.reason)}` : ''}
       </div>
     `;
   }
@@ -1683,6 +1686,7 @@ entriesList.addEventListener('click', async (e) => {
   const nameInput = $('#editEntryName');
   const cashInput = $('#editEntryCash');
   const gpayInput = $('#editEntryGpay');
+  const reasonInput = $('#editEntryReason');
   const cancelBtn = $('#editEntryCancel');
   const saveBtn = $('#editEntrySave');
 
@@ -1721,6 +1725,7 @@ entriesList.addEventListener('click', async (e) => {
         name,
         amount: cash,
         gpay,
+        reason: reasonInput.value.trim(),
       });
       closeEditModal();
     } catch (err) {
@@ -1762,6 +1767,7 @@ async function updateTransaction(dateISO, type, key, oldData, newData) {
     email: editorEmail,
     role: editorRole,
     at: Date.now(),
+    reason: (newData.reason || '').trim(),
     summary: changes.join(', '),
     from: {
       name: oldData.name,
