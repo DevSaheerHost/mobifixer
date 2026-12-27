@@ -2142,11 +2142,12 @@ search.addEventListener("input", () => {
   // so a customer who gave their other number, or whose partner dropped the
   // phone in, could not be found by the number they quote on the phone.
   const matchesBasic =
-    String(item.sn).includes(query) ||
-    item.name.toLowerCase().includes(q) ||
-    item.number.includes(query) ||
+    String(item.sn ?? "").includes(query) ||
+    String(item.name ?? "").toLowerCase().includes(q) ||
+    String(item.number ?? "").includes(query) ||
     (!!item.altNumber && String(item.altNumber).includes(query)) ||
-    (q.length >= 3 && complaintText.includes(q));
+    (q.length >= 3 && String(complaintText ?? "").includes(q));
+
 
   // Check model: old structure
   let matchesModel = false;
