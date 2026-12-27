@@ -73,6 +73,7 @@ export const editEntryCard = (oldData, { type = '', dateISO = '' } = {}) => {
                 inputmode="decimal"
                 value="${gpay}"
                 placeholder="0"
+                ${type === 'out' ? 'disabled' : ''}
               />
             </div>
           </label>
