@@ -1,4 +1,5 @@
 import {inputAlertBox as showInputAlertBox} from './inputAlertBox.js';
+import {editEntryCard as showEditEntryCard} from './editEntryCard.js';
 import {showPopUpBox} from './ShowPopUp.js';// text:'', type:'transaction', status: negative/positive
 // showPopUpBox({
 //     text: 'Failed to add Opening Balance',
@@ -88,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.2.0'
+    const VERSION_CODE = 'v2.3.0'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -132,7 +133,6 @@ function _invalidateCache(dateISO) {
 $('#app_version_ele').textContent=VERSION_CODE
 $('#splash_version_text').textContent=`• ${VERSION_CODE}`
 
-// ── Theme toggle ──────────────────────────────────────────────
 // ── Theme toggle ──────────────────────────────────────────────
 
 
@@ -1554,55 +1554,79 @@ function renderEntries(data, target = entriesList) {
     $('#todayOB').innerHTML = addOpeningBalanceBtn;   // was left showing the previous day's OB
     return;
   }
-  let ob = 0
+let ob = 0;
 let count = 0;
-let inCount =0
-let outCount = 0
+let inCount = 0;
+let outCount = 0;
 let obMode = '';
-  rows.forEach(r => {
-    if(r.name.trim().toLowerCase() === 'opening balance'){ ob = Number(r.amount) || 0;
-    obMode = r.mode || ''}// stored as a string on older entries
-    const el = document.createElement('div');
-    el.className = `entry ${r._type === 'in' ? 'in' : 'out'}${r.gpay ? ' gp' : ''} ${ r.name.trim().toLowerCase()==='opening balance'?' ob':''}`;
-    el.innerHTML = `
-      <div class="meta">
-        <div><strong>${r._type.toUpperCase()} — ${r.name}</strong></div>
-        <div class="small">${formatDT(r.ts)} • ${r.userEmail || ''} <br> ${r.staffName || ''} ${r.writer ? ` : ${r.writer} (${r.role ||'_'})` : ` (${r.role||'_'})`}<br> ${r.deletedBy ? `${r.deletedBy} Deleted This Transaction` : ''}<br>
-        
-       ${r.deleteReason?`Reason: ${r.deleteReason}`:''}
-        </div>
+
+rows.forEach((r) => {
+  const isOpeningBalance = r.name.trim().toLowerCase() === 'opening balance';
+  if (isOpeningBalance) {
+    ob = Number(r.amount) || 0;
+    obMode = r.mode || '';
+  }
+
+  // Format last edit audit info if present
+  let editHistoryHtml = '';
+  if (Array.isArray(r.editHistory) && r.editHistory.length > 0) {
+    const lastEdit = r.editHistory[r.editHistory.length - 1];
+    editHistoryHtml = `
+      <div class="edit-meta">
+        Edited by ${lastEdit.by} (${formatDT(lastEdit.at)}) • ${lastEdit.summary}
       </div>
-      <div style="text-align:right">
-        <div>
-          <strong class='cash ${r._type}'>
-          ${Number(r.amount) > 0 ?`<i class="fa-solid fa-money-check-dollar"></i> 
-          ₹${Number(r.amount).toLocaleString('en-IN')}`:''}
-          </strong>
-        </div>
-        
-        <div><strong class='gpay'>${Number(r.gpay) > 0 ? `<span><i class="fa-brands fa-google-pay"></i></span> ₹${Number(r.gpay).toLocaleString('en-IN')}` : ''}
-</strong></div>
-        <div class="actions gpay">
-          ${r.gpay ? '<span><i class="fa-brands fa-google-pay hidden"></i></span>' : ''} 
-          <button data-key='${r._key}' class='deleteBtn'>Delete</button>
-        </div>
-      </div>`;
-    target.appendChild(el);
-    
-    if(r.name.toLowerCase()!='opening balance')count ++;
-document.querySelector('#all').innerHTML=`ALL <span>${count}</span>`
-    if (r._type === 'in') {
-      
-      if(r.name.toLowerCase()!='opening balance')inCount++;
-      totalIn += Number(r.amount || 0) + Number(r.gpay || 0);
-      document.querySelector('#in').innerHTML=`IN <span>${inCount}</span>`
-    } else {
-      outCount++
-      totalOut += Number(r.amount || 0);
-      document.querySelector('#out').innerHTML=`OUT <span>${outCount}</span>`
-    }
-    if (r.gpay) totalGpay += Number(r.gpay || 0);
-  });
+    `;
+  }
+
+  const el = document.createElement('div');
+  el.className = `entry ${r._type === 'in' ? 'in' : 'out'}${r.gpay ? ' gp' : ''}${isOpeningBalance ? ' ob' : ''}`;
+
+  el.innerHTML = `
+    <div class="meta">
+      <div><strong>${r._type.toUpperCase()} — ${r.name}</strong></div>
+      <div class="small">
+        ${formatDT(r.ts)} • ${r.userEmail || ''} <br>
+        Added by ${r.staffName || 'UNKNOWN'} ${r.writer ? `: ${r.writer} (${r.role || '_'})` : `(${r.role || '_'})`}
+        ${r.deletedBy ? `<br>${r.deletedBy} Deleted This Transaction` : ''}
+        ${r.deleteReason ? `<br>Reason: ${r.deleteReason}` : ''}
+        ${editHistoryHtml}
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div>
+        <strong class="cash ${r._type}">
+          ${Number(r.amount) > 0 ? `<i class="fa-solid fa-money-check-dollar"></i> ₹${Number(r.amount).toLocaleString('en-IN')}` : ''}
+        </strong>
+      </div>
+      <div>
+        <strong class="gpay">
+          ${Number(r.gpay) > 0 ? `<span><i class="fa-brands fa-google-pay"></i></span> ₹${Number(r.gpay).toLocaleString('en-IN')}` : ''}
+        </strong>
+      </div>
+      <div class="actions">
+        <button data-key="${r._key}" data-type="${r._type}" class="editBtn">Edit</button>
+        <button data-key="${r._key}" class="deleteBtn">Delete</button>
+      </div>
+    </div>`;
+
+  target.appendChild(el);
+
+  if (!isOpeningBalance) count++;
+  document.querySelector('#all').innerHTML = `ALL <span>${count}</span>`;
+
+  if (r._type === 'in') {
+    if (!isOpeningBalance) inCount++;
+    totalIn += Number(r.amount || 0) + Number(r.gpay || 0);
+    document.querySelector('#in').innerHTML = `IN <span>${inCount}</span>`;
+  } else {
+    outCount++;
+    totalOut += Number(r.amount || 0);
+    document.querySelector('#out').innerHTML = `OUT <span>${outCount}</span>`;
+  }
+
+  if (r.gpay) totalGpay += Number(r.gpay || 0);
+});
+
 
   // Update totals (shared for both views)
   const withoutOb = totalIn - ob
@@ -1629,6 +1653,144 @@ document.querySelector('#all').innerHTML=`ALL <span>${count}</span>`
   dayData.cashIn = withoutOb
   dayData.cashOut = totalOut
 }
+
+entriesList.addEventListener('click', async (e) => {
+  const editBtn = e.target.closest('.editBtn');
+  if (!editBtn) return;
+
+  const key = editBtn.dataset.key;
+  const type = editBtn.dataset.type;
+  const dateISO = currentDate;
+  if (!dateISO || $('#editEntryModalOverlay')) return;
+
+  // Fetch the latest stored transaction so the modal pre-fills current values
+  let oldData;
+  try {
+    const snap = await db.ref(`${dayRoot(dateISO)}/${type}/${key}`).once('value');
+    oldData = snap.val();
+  } catch (err) {
+    showTopToast(err.message, 'error');
+    return;
+  }
+  if (!oldData) return;
+
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    showEditEntryCard(oldData, { type, dateISO })
+  );
+
+  const overlay = $('#editEntryModalOverlay');
+  const nameInput = $('#editEntryName');
+  const cashInput = $('#editEntryCash');
+  const gpayInput = $('#editEntryGpay');
+  const cancelBtn = $('#editEntryCancel');
+  const saveBtn = $('#editEntrySave');
+
+  const onKeyDown = (ev) => {
+    if (ev.key === 'Escape') closeEditModal();
+  };
+  const closeEditModal = () => {
+    document.removeEventListener('keydown', onKeyDown);
+    overlay?.remove();
+  };
+  document.addEventListener('keydown', onKeyDown);
+
+  cancelBtn?.addEventListener('click', closeEditModal);
+  overlay?.addEventListener('click', (ev) => {
+    if (ev.target === overlay) closeEditModal();
+  });
+
+  saveBtn?.addEventListener('click', async () => {
+    try {
+      const name = nameInput.value.trim();
+      const cash = Number(cashInput.value);
+      const gpay = Number(gpayInput.value);
+
+      if (!name) throw new Error('Enter item name');
+      if (cashInput.value === '' && gpayInput.value === '') {
+        throw new Error('Enter an amount');
+      }
+      if (!Number.isFinite(cash) || cash < 0 || !Number.isFinite(gpay) || gpay < 0) {
+        throw new Error('Enter valid amounts');
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving…';
+
+      await updateTransaction(dateISO, type, key, oldData, {
+        name,
+        amount: cash,
+        gpay,
+      });
+      closeEditModal();
+    } catch (err) {
+      showTopToast(err.message, 'error');
+    } finally {
+      if (saveBtn.isConnected) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Changes';
+      }
+    }
+  });
+});
+
+
+async function updateTransaction(dateISO, type, key, oldData, newData) {
+  const changes = [];
+
+  if (oldData.name !== newData.name) {
+    changes.push(`Name: "${oldData.name}" → "${newData.name}"`);
+  }
+  if (Number(oldData.amount || 0) !== Number(newData.amount || 0)) {
+    changes.push(`Cash: ₹${Number(oldData.amount || 0)} → ₹${Number(newData.amount || 0)}`);
+  }
+  if (Number(oldData.gpay || 0) !== Number(newData.gpay || 0)) {
+    changes.push(`GPay: ₹${Number(oldData.gpay || 0)} → ₹${Number(newData.gpay || 0)}`);
+  }
+
+  if (changes.length === 0) {
+    showTopToast('No changes made', 'info');
+    return;
+  }
+
+  const editorName = localStorage.getItem('CASHBOOK_FULLNAME')?.trim() || 'UNKNOWN';
+  const editorEmail = auth.currentUser ? auth.currentUser.email : 'local';
+  const editorRole = localStorage.getItem('CASHBOOK_ROLL') || 'UNKNOWN';
+
+  const editEntry = {
+    by: editorName,
+    email: editorEmail,
+    role: editorRole,
+    at: Date.now(),
+    summary: changes.join(', '),
+    from: {
+      name: oldData.name,
+      amount: Number(oldData.amount || 0),
+      gpay: Number(oldData.gpay || 0),
+    },
+    to: {
+      name: newData.name,
+      amount: Number(newData.amount || 0),
+      gpay: Number(newData.gpay || 0),
+    },
+  };
+
+  const existingHistory = Array.isArray(oldData.editHistory) ? oldData.editHistory : [];
+  const itemRef = db.ref(`${dayRoot(dateISO)}/${type}/${key}`);
+
+  await itemRef.update({
+    name: newData.name,
+    amount: Number(newData.amount || 0),
+    gpay: Number(newData.gpay || 0),
+    editHistory: [...existingHistory, editEntry],
+  });
+
+  vibrate(15);
+  showTopToast('Transaction updated', 'info');
+  _invalidateCache(dateISO);
+  loadForDate(dateISO);
+}
+
 
 // New : Add opening balance in v2.2.0
 

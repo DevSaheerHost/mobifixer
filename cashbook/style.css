@@ -209,6 +209,13 @@
     }
     .deleteBtn:active{background:var(--red-bg)}
     
+    .editBtn{
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
     /* ── ENTRY ITEMS ── */
     .entries{
       display:flex;
@@ -3981,9 +3988,13 @@ border: 1px solid var(--green);
   padding: 20px;
   border-radius: 18px;
   background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
   color: var(--c);
+}
+
+.edit-entry-card {
+  max-width: 380px;
 }
 
 .rc-modal-title {
@@ -4004,7 +4015,7 @@ border: 1px solid var(--green);
   gap: 8px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--card-2, #F3F6FF);
   border: 1px solid var(--border);
 }
 
@@ -4052,6 +4063,36 @@ input.rc-modal-input {
 .rc-btn-confirm {
   background: var(--accent);
   color: #fff;
+}
+
+.rc-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.rc-field {
+  display: grid;
+  gap: 6px;
+}
+
+.rc-field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.edit-entry-card .rc-modal-input {
+  font-size: 1rem;
+}
+
+.rc-edit-audit {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--accent-dim);
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
 }
 
 
