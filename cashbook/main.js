@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.6.0'
+    const VERSION_CODE = 'v2.6.1'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -2257,7 +2257,8 @@ var progress = false;
 
       // clear
       document.querySelector('#addBtn').textContent='Add Income'
-      document.getElementById('dashThisMonth').click()
+      _invalidateCache(dateISO);
+      refreshDashboardRange({ silent: true });
       desc.value=''; amount.value=''; isGpay.checked=false;document.querySelector('#gpAmount').value =''
       document.querySelector('#staff').value=''
       loadForDate(dateISO);
@@ -2310,7 +2311,8 @@ var progress = false;
       });
       // clear
       entryFormOut.querySelector('#addBtn').textContent='Done'
-      document.getElementById('dashThisMonth').click()
+      _invalidateCache(dateISO);
+      refreshDashboardRange({ silent: true });
       desc.value=''; amount.value=''; isGpay.checked=false;
       loadForDate(dateISO);
       desc.focus()
@@ -2996,14 +2998,22 @@ function showDashSkeleton(){
 
 // Fetch totals for a date range and render dashboard
 let _rangeReqId = 0;
-async function fetchRangeTotals(startISO, endISO){
+let _lastRangeSnapshot = null;
+async function fetchRangeTotals(startISO, endISO, { silent = false } = {}){
   const reqId = ++_rangeReqId;
   const days = datesBetween(startISO, endISO);
 
   // Instant render from cache — no loading state when any day is cached
   const cached = computeRangeTotals(days);
-  if (cached.missing.length === days.length) showDashSkeleton();
-  else renderDashboardIfChanged(cached.dayTotals, cached.aggs, cached.singleDayData);
+  const rangeKey = `${startISO}..${endISO}`;
+  if (silent && _lastRangeSnapshot?.range === rangeKey) {
+    // Live update: keep the last full chart visible while fresh data is fetched
+    renderDashboard(_lastRangeSnapshot.dayTotals, _lastRangeSnapshot.aggs, false, _lastRangeSnapshot.singleDayData);
+  } else if (cached.missing.length === days.length) {
+    showDashSkeleton();
+  } else {
+    renderDashboardIfChanged(cached.dayTotals, cached.aggs, cached.singleDayData, rangeKey);
+  }
   if (cached.missing.length === 0) return;
 
   // Fetch only uncached days in parallel batches, then swap in the complete data
@@ -3021,17 +3031,25 @@ async function fetchRangeTotals(startISO, endISO){
   }
   if (reqId !== _rangeReqId) return;
   const fresh = computeRangeTotals(days);
-  renderDashboardIfChanged(fresh.dayTotals, fresh.aggs, fresh.singleDayData);
+  renderDashboardIfChanged(fresh.dayTotals, fresh.aggs, fresh.singleDayData, rangeKey);
+}
+
+// Re-render the dashboard for whatever date range is currently selected (live updates)
+function refreshDashboardRange({ silent = false } = {}){
+  const s = document.getElementById('dashStart')?.value;
+  const e = document.getElementById('dashEnd')?.value;
+  if (s && e) fetchRangeTotals(s, e, { silent });
 }
 
 // Only replay the draw-on animation when the plotted data actually changes
 let _lastChartKey = '';
-function renderDashboardIfChanged(dayTotals, aggs, singleDayData = null){
+function renderDashboardIfChanged(dayTotals, aggs, singleDayData = null, range = ''){
   const key = singleDayData
     ? `day:${dayTotals[0]?.date}:${JSON.stringify(singleDayData.in || {})}:${JSON.stringify(singleDayData.out || {})}`
     : dayTotals.map(d => `${d.date}:${d.in}:${d.out}:${d.gpay}`).join('|');
   const animate = key !== _lastChartKey;
   _lastChartKey = key;
+  _lastRangeSnapshot = { range, dayTotals, aggs, singleDayData };
   renderDashboard(dayTotals, aggs, animate, singleDayData);
 }
 
@@ -3554,7 +3572,8 @@ console.log(username || 'unknown user')
 // range currently shown on the dashboard, and re-point the listeners whenever
 // that range changes.
 let _rangeQueryRef = null;
-let _onRangeAdded = null, _onRangeChanged = null, _onRangeRemoved = null;
+let _onRangeAdded = null, _onRangeChanged = null, _onRangeRemoved = null, _onRangeReady = null;
+let _rangeListenersReady = false;
 
 function attachRangeListeners(startISO, endISO) {
   if (!startISO || !endISO) return;
@@ -3564,16 +3583,25 @@ function attachRangeListeners(startISO, endISO) {
     if (_onRangeAdded)   _rangeQueryRef.off('child_added', _onRangeAdded);
     if (_onRangeChanged) _rangeQueryRef.off('child_changed', _onRangeChanged);
     if (_onRangeRemoved) _rangeQueryRef.off('child_removed', _onRangeRemoved);
+    if (_onRangeReady)   _rangeQueryRef.off('value', _onRangeReady);
   }
 
+  _rangeListenersReady = false;
   _rangeQueryRef = db.ref(`/${username}`).orderByKey().startAt(startISO).endAt(endISO);
-  _onRangeAdded   = () => debouncedRefresh('added');
-  _onRangeChanged = () => debouncedRefresh('updated');
-  _onRangeRemoved = () => debouncedRefresh('deleted');
+  // child_added also fires for existing days on attach — ignore that initial burst
+  const onLiveChange = (snap) => {
+    if (!_rangeListenersReady) return;
+    debouncedRefresh(snap?.key);
+  };
+  _onRangeAdded   = onLiveChange;
+  _onRangeChanged = onLiveChange;
+  _onRangeRemoved = onLiveChange;
+  _onRangeReady   = () => { _rangeListenersReady = true; };
 
   _rangeQueryRef.on('child_added',   _onRangeAdded);
   _rangeQueryRef.on('child_changed', _onRangeChanged);
   _rangeQueryRef.on('child_removed', _onRangeRemoved);
+  _rangeQueryRef.once('value',       _onRangeReady);
 }
 // simple toast function
 function showToast(msg) {
@@ -3632,8 +3660,7 @@ function showTopToast(msg, bg='_') {
 
 // reload + toast
 function refreshDashboard(type) {
-  // loadForDate(selectDate.value);
-  document.getElementById("dashThisMonth").click();
+  refreshDashboardRange({ silent: true });
  type==='Deleted'?showToast(`${type}`):''
  
  
@@ -3662,15 +3689,14 @@ function debounce(func, wait) {
   };
 }
 
-// Debounced refresh function
-const debouncedRefresh = debounce((type) => {
-  console.log(`Debounced refresh: ${type}`);
-  
-  // ഇവിടെ മാത്രം UI അപ്ഡേറ്റ് ചെയ്യുക
-  if (type === 'Deleted') {
-    showToast('Item deleted');
-  }
-}, 1500); // 1.5 seconds delay
+// Debounced live refresh: invalidate every changed day's cache and redraw the chart
+const _pendingCacheInvalidations = new Set();
+const debouncedRefresh = debounce((changedDateISO) => {
+  if (changedDateISO) _pendingCacheInvalidations.add(changedDateISO);
+  _pendingCacheInvalidations.forEach(d => _invalidateCache(d));
+  _pendingCacheInvalidations.clear();
+  refreshDashboardRange({ silent: true });
+}, 250);
 
 
 // realtime watchers
