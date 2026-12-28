@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.4.2'
+    const VERSION_CODE = 'v2.4.3'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -2937,9 +2937,34 @@ function datesBetween(startISO, endISO){
   return arr;
 }
 
-// Fetch totals for a date range and render dashboard
-async function fetchRangeTotals(startISO, endISO){
-  // ── Show skeleton immediately while fetching ──
+// Build day totals from cached day data; list any days still needing a fetch
+function computeRangeTotals(days){
+  const dayTotals = [];
+  let aggIn=0, aggOut=0, aggG=0, ob=0;
+  const missing = [];
+  for (const d of days) {
+    const data = _loadFromCache(d);
+    if (!data) { missing.push(d); continue; }
+    let tin=0, tout=0, tg=0;
+    ['in','out'].forEach(type=>{
+      const group = data[type]||{};
+      Object.values(group).forEach(r=>{
+        const isOpeningBalance = String(r.name || '').trim().toLowerCase() === 'opening balance';
+        if (isOpeningBalance) {
+          ob += Number(r.amount || 0);
+          return;
+        }
+        if(type==='in') tin += Number(r.amount||0) + Number(r.gpay || 0); else tout += Number(r.amount||0);
+        if(r.gpay) tg += Number(r.gpay||0);
+      });
+    });
+    dayTotals.push({date:d,in:tin,out:tout,gpay:tg});
+    aggIn += tin; aggOut += tout; aggG += tg;
+  }
+  return { dayTotals, aggs: {aggIn, aggOut, aggG, ob}, missing };
+}
+
+function showDashSkeleton(){
   const dashSummaryEl = document.getElementById('dashSummary');
   const dashChartEl   = document.getElementById('dashChart');
   if (dashSummaryEl) {
@@ -2965,37 +2990,42 @@ async function fetchRangeTotals(startISO, endISO){
         </div>
       </div>`;
   }
+}
 
-  const days = datesBetween(startISO,endISO);
-  const dayTotals = [];
-  let aggIn=0, aggOut=0, aggG=0, ob=0;
-  for(const d of days){
-    const snap = await db.ref(dayRoot(d)).get();
-    const data = snap.val() || {};
-    let tin=0, tout=0, tg=0;
-    ['in','out'].forEach(type=>{
-      const group = data[type]||{};
-      Object.values(group).forEach(r=>{
-        const isOpeningBalance = String(r.name || '').trim().toLowerCase() === 'opening balance';
-        if (isOpeningBalance) {
-          ob += Number(r.amount || 0);
-          return;
-        }
-        if(type==='in') tin += Number(r.amount||0) + Number(r.gpay || 0); else tout += Number(r.amount||0);
-        if(r.gpay) tg += Number(r.gpay||0);
-      });
-    });
-    dayTotals.push({date:d,in:tin,out:tout,gpay:tg});
-    aggIn += tin; aggOut += tout; aggG += tg;
+// Fetch totals for a date range and render dashboard
+let _rangeReqId = 0;
+async function fetchRangeTotals(startISO, endISO){
+  const reqId = ++_rangeReqId;
+  const days = datesBetween(startISO, endISO);
+
+  // Instant render from cache — no loading state when any day is cached
+  const cached = computeRangeTotals(days);
+  if (cached.missing.length === days.length) showDashSkeleton();
+  else renderDashboard(cached.dayTotals, cached.aggs);
+  if (cached.missing.length === 0) return;
+
+  // Fetch only uncached days in parallel batches, then swap in the complete data
+  try {
+    for (let i = 0; i < cached.missing.length; i += 10) {
+      const batch = cached.missing.slice(i, i + 10);
+      const snaps = await Promise.all(
+        batch.map(d => db.ref(dayRoot(d)).get().then(s => ({ d, data: s.val() || {} })))
+      );
+      if (reqId !== _rangeReqId) return; // newer range selected
+      snaps.forEach(({ d, data }) => _saveToCache(d, data));
+    }
+  } catch (_) {
+    // Keep whatever cached data is already on screen
   }
-  renderDashboard(dayTotals, {aggIn, aggOut, aggG, ob});
+  if (reqId !== _rangeReqId) return;
+  const fresh = computeRangeTotals(days);
+  renderDashboard(fresh.dayTotals, fresh.aggs);
 }
 
 
 // Render small stats and mini SVG chart
 function renderDashboard(dayTotals, aggs){
   const dashSummary = document.getElementById('dashSummary');
-  const dashChart = document.getElementById('dashChart');
   let {aggIn, aggOut, aggG, ob} = aggs;
   // aggIn already excludes Opening Balance
   const net = aggIn - aggOut - aggG;
@@ -3028,7 +3058,6 @@ function renderDashboard(dayTotals, aggs){
   // prepare points for line chart (net per day)
   const nets = dayTotals.map(d=> (d.in - d.out));
   const labels = dayTotals.map(d=>d.date.slice(5)); // MM-DD
-  drawSparkline(dashChart, nets, labels);
   // mine
   const fullscreenChart=document.querySelector('.fullscreenChart')
 drawSparklineFullscreen(fullscreenChart, nets, labels)
