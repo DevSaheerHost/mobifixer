@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.5.0'
+    const VERSION_CODE = 'v2.6.0'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -2942,9 +2942,11 @@ function computeRangeTotals(days){
   const dayTotals = [];
   let aggIn=0, aggOut=0, aggG=0, ob=0;
   const missing = [];
+  let singleDayData = null;
   for (const d of days) {
     const data = _loadFromCache(d);
     if (!data) { missing.push(d); continue; }
+    if (days.length === 1) singleDayData = data;
     let tin=0, tout=0, tg=0;
     ['in','out'].forEach(type=>{
       const group = data[type]||{};
@@ -2961,7 +2963,7 @@ function computeRangeTotals(days){
     dayTotals.push({date:d,in:tin,out:tout,gpay:tg});
     aggIn += tin; aggOut += tout; aggG += tg;
   }
-  return { dayTotals, aggs: {aggIn, aggOut, aggG, ob}, missing };
+  return { dayTotals, aggs: {aggIn, aggOut, aggG, ob}, missing, singleDayData };
 }
 
 function showDashSkeleton(){
@@ -3001,7 +3003,7 @@ async function fetchRangeTotals(startISO, endISO){
   // Instant render from cache — no loading state when any day is cached
   const cached = computeRangeTotals(days);
   if (cached.missing.length === days.length) showDashSkeleton();
-  else renderDashboardIfChanged(cached.dayTotals, cached.aggs);
+  else renderDashboardIfChanged(cached.dayTotals, cached.aggs, cached.singleDayData);
   if (cached.missing.length === 0) return;
 
   // Fetch only uncached days in parallel batches, then swap in the complete data
@@ -3019,20 +3021,22 @@ async function fetchRangeTotals(startISO, endISO){
   }
   if (reqId !== _rangeReqId) return;
   const fresh = computeRangeTotals(days);
-  renderDashboardIfChanged(fresh.dayTotals, fresh.aggs);
+  renderDashboardIfChanged(fresh.dayTotals, fresh.aggs, fresh.singleDayData);
 }
 
 // Only replay the draw-on animation when the plotted data actually changes
 let _lastChartKey = '';
-function renderDashboardIfChanged(dayTotals, aggs){
-  const key = dayTotals.map(d => `${d.date}:${d.in}:${d.out}:${d.gpay}`).join('|');
+function renderDashboardIfChanged(dayTotals, aggs, singleDayData = null){
+  const key = singleDayData
+    ? `day:${dayTotals[0]?.date}:${JSON.stringify(singleDayData.in || {})}:${JSON.stringify(singleDayData.out || {})}`
+    : dayTotals.map(d => `${d.date}:${d.in}:${d.out}:${d.gpay}`).join('|');
   const animate = key !== _lastChartKey;
   _lastChartKey = key;
-  renderDashboard(dayTotals, aggs, animate);
+  renderDashboard(dayTotals, aggs, animate, singleDayData);
 }
 
 // Render small stats and mini SVG chart
-function renderDashboard(dayTotals, aggs, animate = false){
+function renderDashboard(dayTotals, aggs, animate = false, singleDayData = null){
   const dashSummary = document.getElementById('dashSummary');
   let {aggIn, aggOut, aggG, ob} = aggs;
   // aggIn already excludes Opening Balance
@@ -3082,13 +3086,17 @@ drawSparklineFullscreen(fullscreenChart, nets, labels, animate)
    $('.loader').classList.remove('off')
   }
 if (dayTotals.length > 0) {
-  drawSparkline(
-    chartEl,
-    dayTotals.map(d => d.in), // blue = income
-    dayTotals.map(d => d.out), // red = expense
-    dayTotals.map(d => d.date),
-    animate
-  );
+  if (singleDayData) {
+    drawDayTimeline(chartEl, singleDayData, dayTotals[0].date, animate);
+  } else {
+    drawSparkline(
+      chartEl,
+      dayTotals.map(d => d.in), // blue = income
+      dayTotals.map(d => d.out), // red = expense
+      dayTotals.map(d => d.date),
+      animate
+    );
+  }
 } else {
   chartEl.innerHTML = "<p style='text-align:center;color:#999;'>Not enough data to plot chart</p>";
 }
@@ -3146,6 +3154,105 @@ function animateSparkline(container, { duration = 700, dotDelay = 220, dotStagge
       { duration: 220, delay: dotDelay + idx * dotStagger, easing: 'ease-out', fill: 'backwards' }
     );
   });
+}
+
+const escapeChartText = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[ch]));
+
+// Cumulative IN / OUT timeline across a single day, plotted from each entry's ts
+function drawDayTimeline(container, data, dateISO, animate = false) {
+  const events = [];
+  ['in', 'out'].forEach(type => {
+    Object.values(data?.[type] || {}).forEach(r => {
+      if (String(r?.name || '').trim().toLowerCase() === 'opening balance') return;
+      const ts = Number(r?.ts) || 0;
+      const amount = Number(r?.amount || 0) + (type === 'in' ? Number(r?.gpay || 0) : 0);
+      if (!ts || amount <= 0) return;
+      events.push({ ts, type, amount, name: r.name });
+    });
+  });
+  events.sort((a, b) => a.ts - b.ts);
+
+  if (events.length === 0) {
+    container.innerHTML = "<p style='text-align:center;color:#999;'>No entries to plot for this day</p>";
+    return;
+  }
+
+  const rect = container.getBoundingClientRect();
+  const w = rect.width, pad = 10;
+  const h = rect.width * 0.45;
+  const top = pad, bottom = h - 35;
+
+  const dayStart = new Date(`${dateISO}T00:00:00`).getTime();
+  const dayEnd = dayStart + 24 * 3600000;
+  const winStart = Math.max(dayStart, events[0].ts - 30 * 60000);
+  const winEnd = Math.min(dayEnd, Math.max(events[events.length - 1].ts + 30 * 60000, winStart + 3600000));
+  const span = winEnd - winStart;
+
+  const points = [{ ts: winStart, in: 0, out: 0 }];
+  let cumIn = 0, cumOut = 0;
+  events.forEach(e => {
+    if (e.type === 'in') cumIn += e.amount; else cumOut += e.amount;
+    points.push({ ts: e.ts, in: cumIn, out: cumOut, event: e });
+  });
+  points.push({ ts: winEnd, in: cumIn, out: cumOut });
+
+  const max = Math.max(1, cumIn, cumOut);
+  const scaleX = ts => pad + ((ts - winStart) / span) * (w - 2 * pad);
+  const scaleY = v => bottom - (v / max) * (bottom - top);
+  const makePath = key => points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${scaleX(p.ts)} ${scaleY(p[key])}`).join(' ');
+
+  // Horizontal grid + local hour ticks
+  const gridLines = [];
+  for (let i = 0; i <= 4; i++) {
+    const y = top + (i * (bottom - top) / 4);
+    gridLines.push(`<line x1='${pad}' y1='${y}' x2='${w - pad}' y2='${y}' stroke='#ccc' stroke-width='1' stroke-dasharray='3,3'/>`);
+  }
+  const stepMs = span > 10 * 3600000 ? 3 * 3600000 : span > 6 * 3600000 ? 2 * 3600000 : 3600000;
+  const firstHourDate = new Date(winStart);
+  firstHourDate.setMinutes(0, 0, 0);
+  firstHourDate.setHours(firstHourDate.getHours() + 1);
+  for (let t = firstHourDate.getTime(); t <= winEnd; t += stepMs) {
+    const x = scaleX(t);
+    const hourLabel = new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', hour12: true });
+    gridLines.push(`
+      <line x1='${x}' y1='${top}' x2='${x}' y2='${bottom}' stroke='#ddd' stroke-width='1' stroke-dasharray='3,3'/>
+      <text x='${x}' y='${h - 10}' font-size='10' text-anchor='middle' fill='#666'>${hourLabel}</text>
+    `);
+  }
+
+  // Dots + values at each transaction's exact time
+  const dots = [];
+  points.forEach(p => {
+    if (!p.event) return;
+    const e = p.event;
+    const x = scaleX(p.ts);
+    const y = scaleY(e.type === 'in' ? p.in : p.out);
+    const color = e.type === 'in' ? '#0BA2FF' : '#FF4D4D';
+    const timeLabel = new Date(e.ts).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+    const tip = `${e.name || ''} • ${timeLabel} • ₹${e.amount}`;
+    const textWidth = String(e.amount).length * 6;
+    dots.push(`
+      <g class='chart-dot'>
+        <title>${escapeChartText(tip)}</title>
+        ${e.type === 'in' ? `<rect x='${x - textWidth/2 - 4}' y='${y - 17}' width='${textWidth + 8}' height='14' fill='#E8EAFF' rx='3'/>` : ''}
+        <circle cx='${x}' cy='${y}' r='3' fill='${color}'/>
+        <text x='${x}' y='${y - 6}' font-size='10' text-anchor='middle' fill='${color}'>${e.amount}</text>
+      </g>
+    `);
+  });
+
+  const strokeWidth = Math.max(1, Math.min(window.innerWidth / 200, 10));
+  container.innerHTML = `
+    <svg width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' xmlns='http://www.w3.org/2000/svg'>
+      ${gridLines.join('\n')}
+      <path class='chart-line' pathLength='1' d='${makePath('in')}' fill='none' stroke='#0BA2FF' stroke-width='${strokeWidth}' stroke-linejoin='round' stroke-linecap='round'/>
+      <path class='chart-line' pathLength='1' d='${makePath('out')}' fill='none' stroke='#FF4D4D' stroke-width='${strokeWidth}' stroke-linejoin='round' stroke-linecap='round'/>
+      ${dots.join('\n')}
+    </svg>
+  `;
+  if (animate) animateSparkline(container, { duration: 700, dotDelay: 220, dotStagger: 40 });
 }
 
 // Draw a simple SVG sparkline inside container
