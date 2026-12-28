@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.6.2'
+    const VERSION_CODE = 'v2.7.0'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -5326,7 +5326,7 @@ You have FOUR modes and you pick automatically per message:
 
 You KNOW who you're talking to and the shop's details — the CURRENT USER line and SHOP PROFILE are provided below with the data. If the user asks "what is my name" / "who am I", answer with their name from CURRENT USER. Use the SHOP PROFILE to answer questions about the shop name, owner, staff, phone, email, or how long they've been a member.
 
-Keep replies short and mobile-friendly. Reply in the user's language (Malayalam or English) to match how they wrote.
+Keep replies short and mobile-friendly. Reply in the user's language (Malayalam or English, including Malayalam voice transcripts and Manglish) to match how they wrote or spoke.
 
 === ABOUT THIS APP & ITS DEVELOPER ===
 - This app (Mobifixer Cashbook, part of the Mobifixer suite) was created by **Saheer Babu**.
@@ -5692,6 +5692,99 @@ async function aiSendMessage(text) {
   }
 }
 
+// ---- Voice input for Ask AI (Web Speech API: ml-IN / en-IN) ----
+const AI_VOICE_LANG_KEY = 'CASHBOOK_AI_VOICE_LANG';
+let aiRecognition = null;
+let aiListening = false;
+let aiVoiceLang = (() => {
+  try { return localStorage.getItem(AI_VOICE_LANG_KEY) === 'en-IN' ? 'en-IN' : 'ml-IN'; }
+  catch (_) { return 'ml-IN'; }
+})();
+
+function aiVoiceSupported() {
+  return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+function aiSetVoiceLang(lang) {
+  aiVoiceLang = lang === 'en-IN' ? 'en-IN' : 'ml-IN';
+  try { localStorage.setItem(AI_VOICE_LANG_KEY, aiVoiceLang); } catch (_) {}
+  const isML = aiVoiceLang === 'ml-IN';
+  const pill = document.getElementById('aiLangToggle');
+  if (pill) {
+    pill.textContent = isML ? 'ML' : 'EN';
+    pill.title = isML ? 'Voice language: Malayalam (tap for English)' : 'Voice language: English (tap for Malayalam)';
+  }
+  const mic = document.getElementById('aiMicBtn');
+  if (mic) mic.title = `Speak (${isML ? 'Malayalam' : 'English'})`;
+  if (aiListening) aiStopListening();
+}
+
+function aiSetListeningUI(on) {
+  aiListening = on;
+  const btn = document.getElementById('aiMicBtn');
+  const input = document.getElementById('aiInput');
+  if (btn) {
+    btn.classList.toggle('listening', on);
+    btn.setAttribute('aria-label', on ? 'Stop listening' : 'Voice input');
+  }
+  if (input) input.placeholder = on ? 'Listening… speak now' : 'Ask about your cash, GPay, profit…';
+}
+
+function aiStopListening() {
+  if (aiRecognition) {
+    try { aiRecognition.stop(); } catch (_) {}
+  }
+  aiSetListeningUI(false);
+}
+
+function aiStartListening() {
+  if (!aiVoiceSupported()) {
+    showTopToast('Voice input not supported here — use your keyboard mic', 'warning');
+    return;
+  }
+  if (aiListening) { aiStopListening(); return; }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SR();
+  rec.lang = aiVoiceLang;
+  rec.continuous = false;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  aiRecognition = rec;
+
+  const input = document.getElementById('aiInput');
+  const baseText = (input?.value || '').trim();
+  let finalText = '';
+  aiSetListeningUI(true);
+
+  rec.onresult = (event) => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const txt = event.results[i][0]?.transcript || '';
+      if (event.results[i].isFinal) finalText += txt;
+      else interim += txt;
+    }
+    if (input) input.value = (baseText ? baseText + ' ' : '') + (finalText + interim).trim();
+  };
+  rec.onerror = (event) => {
+    const err = event.error || '';
+    const msg = (err === 'not-allowed' || err === 'service-not-allowed')
+      ? 'Mic permission denied — allow mic access in browser settings'
+      : err === 'no-speech' ? 'No speech heard — tap the mic and try again'
+      : err === 'network' ? 'Speech service needs internet — try again'
+      : 'Voice input failed — you can type instead';
+    showTopToast(msg, 'warning');
+    aiSetListeningUI(false);
+  };
+  rec.onend = () => {
+    aiSetListeningUI(false);
+    aiRecognition = null;
+    if (input && input.value.trim()) input.focus();
+  };
+  try { rec.start(); }
+  catch (_) { aiSetListeningUI(false); showTopToast('Could not start voice input', 'warning'); }
+}
+
 // ---- Wire up chat UI ----
 (function initAiChat() {
   aiLoadChat();
@@ -5714,6 +5807,13 @@ async function aiSendMessage(text) {
 
   const testBtn = document.getElementById('aiTestKeyBtn');
   if (testBtn) testBtn.addEventListener('click', aiTestKey);
+
+  aiSetVoiceLang(aiVoiceLang);
+  const micBtn = document.getElementById('aiMicBtn');
+  if (micBtn) micBtn.addEventListener('click', aiStartListening);
+  const langBtn = document.getElementById('aiLangToggle');
+  if (langBtn) langBtn.addEventListener('click', () =>
+    aiSetVoiceLang(aiVoiceLang === 'ml-IN' ? 'en-IN' : 'ml-IN'));
 
   // Copy a message (delegated, since the list re-renders). Copies the RAW source
   // text from aiMessages - not the rendered HTML.
@@ -5747,6 +5847,8 @@ async function aiSendMessage(text) {
       if (page.classList.contains('active')) {
         _aiLedgerAt = 0;           // force fresh ledger on next question
         aiRenderMessages();
+      } else if (aiListening) {
+        aiStopListening();
       }
     }).observe(page, { attributes: true, attributeFilter: ['class'] });
   }
