@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.4.1'
+    const VERSION_CODE = 'v2.4.2'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -2976,7 +2976,11 @@ async function fetchRangeTotals(startISO, endISO){
     ['in','out'].forEach(type=>{
       const group = data[type]||{};
       Object.values(group).forEach(r=>{
-      if(r.name.trim().toLowerCase()==='opening balance') ob+=Number(r.amount);
+        const isOpeningBalance = String(r.name || '').trim().toLowerCase() === 'opening balance';
+        if (isOpeningBalance) {
+          ob += Number(r.amount || 0);
+          return;
+        }
         if(type==='in') tin += Number(r.amount||0) + Number(r.gpay || 0); else tout += Number(r.amount||0);
         if(r.gpay) tg += Number(r.gpay||0);
       });
@@ -2993,9 +2997,8 @@ function renderDashboard(dayTotals, aggs){
   const dashSummary = document.getElementById('dashSummary');
   const dashChart = document.getElementById('dashChart');
   let {aggIn, aggOut, aggG, ob} = aggs;
-  const net = aggIn - aggOut - aggG - ob;
-  // to remove OB from In
-      aggIn = aggIn - ob ////////
+  // aggIn already excludes Opening Balance
+  const net = aggIn - aggOut - aggG;
   dashSummary.innerHTML = `
     <div class="dash-range-label">Range: ${dayTotals.length} day${dayTotals.length !== 1 ? 's' : ''}</div>
     <div class="dash-stats-grid">
