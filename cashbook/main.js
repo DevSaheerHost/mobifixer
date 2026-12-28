@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.6.1'
+    const VERSION_CODE = 'v2.6.2'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -5019,6 +5019,7 @@ async function aiFetchLedger() {
   const snap = await firebase.database().ref(user).get();
   const raw = snap.val() || {};
   const entries = [];
+  const deleted = [];
   const liquidByDate = {};
   Object.keys(raw).forEach(dateKey => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return; // skip goals/reminders/recycleBin/counters
@@ -5046,16 +5047,45 @@ async function aiFetchLedger() {
           cash: Number(r.amount) || 0,
           gpay: Number(r.gpay) || 0,
           staff: r.staffName || r.writer || '',
-          ts: Number(r.ts) || 0
+          writer: r.writer || '',
+          role: r.role || '',
+          userEmail: r.userEmail || '',
+          serial: r.serial,
+          ts: Number(r.ts) || 0,
+          editHistory: Array.isArray(r.editHistory) ? r.editHistory : []
         });
       });
     });
   });
   entries.sort((a, b) => a.ts - b.ts);
-  return { entries, liquidByDate };
+
+  // Deleted entries live in recycleBin/{dateISO}/{in|out}/{key}
+  const bin = raw.recycleBin || {};
+  Object.keys(bin).forEach(dateKey => {
+    ['in', 'out'].forEach(type => {
+      const group = bin[dateKey]?.[type] || {};
+      Object.values(group).forEach(r => {
+        if (!r || typeof r !== 'object') return;
+        deleted.push({
+          date: dateKey,
+          type,
+          name: r.name || '',
+          cash: Number(r.amount) || 0,
+          gpay: Number(r.gpay) || 0,
+          deleteReason: r.deleteReason || '',
+          deletedBy: r.deletedBy || '',
+          deletedAt: r.deletedAt || '',
+          staff: r.staffName || r.writer || '',
+          ts: Number(r.ts) || 0
+        });
+      });
+    });
+  });
+  deleted.sort((a, b) => a.ts - b.ts);
+  return { entries, liquidByDate, deleted };
 }
 
-function aiBuildContext({ entries, liquidByDate }) {
+function aiBuildContext({ entries, liquidByDate, deleted = [] }) {
   const todayISO = isoDate(new Date());
   const byMonth = {};
   const byDay = {};
@@ -5127,6 +5157,41 @@ function aiBuildContext({ entries, liquidByDate }) {
     return `${e.date} ${hm} | ${e.type.toUpperCase()} | ${e.name} | cash ₹${e.cash} | gpay ₹${e.gpay}${e.staff ? ' | ' + e.staff : ''}`;
   }).join('\n');
 
+  // Edit audit trail: before -> after, reason, who edited, when
+  const fmtMoney = n => `₹${Number(n) || 0}`;
+  const editLines = [];
+  for (const e of entries) {
+    for (const h of (e.editHistory || [])) {
+      editLines.push(
+        `${e.date} | ${e.type.toUpperCase()} | ${h.from?.name ?? ''} → ${h.to?.name ?? ''}` +
+        ` | cash ${fmtMoney(h.from?.amount)} → ${fmtMoney(h.to?.amount)}` +
+        ` | gpay ${fmtMoney(h.from?.gpay)} → ${fmtMoney(h.to?.gpay)}` +
+        ` | by ${h.by || 'UNKNOWN'}${h.role ? ' (' + h.role + ')' : ''}` +
+        ` | ${h.at ? new Date(h.at).toLocaleString('en-IN') : ''}` +
+        `${h.reason ? ' | Reason: ' + h.reason : ''}` +
+        `${h.summary ? ' | Changes: ' + h.summary : ''}`
+      );
+    }
+  }
+  const editCap = 100;
+  const editShown = editLines.slice(-editCap);
+  const editSection = editLines.length === 0
+    ? '(no edited entries recorded)'
+    : `${editLines.length > editCap ? `most recent ${editCap} of ${editLines.length} edits:\n` : ''}${editShown.join('\n')}`;
+
+  const deletedCap = 100;
+  const deletedShown = deleted.slice(-deletedCap);
+  const deletedSection = deleted.length === 0
+    ? '(no deleted entries in Trash)'
+    : `${deleted.length > deletedCap ? `most recent ${deletedCap} of ${deleted.length} deleted entries:\n` : ''}` +
+      deletedShown.map(d =>
+        `${d.date} | ${d.type.toUpperCase()} | ${d.name} | cash ${fmtMoney(d.cash)}` +
+        `${d.gpay ? ' + gpay ' + fmtMoney(d.gpay) : ''}` +
+        ` | deleted by ${d.deletedBy || 'UNKNOWN'}${d.deletedAt ? ' at ' + d.deletedAt : ''}` +
+        `${d.deleteReason ? ' | Reason: ' + d.deleteReason : ''}` +
+        ` | added by ${d.staff || 'UNKNOWN'}`
+      ).join('\n');
+
   const overall = { in: tIn, out: tOut, gpay: tGpay, ob: tOb };
 
   return `TODAY IS ${todayISO}
@@ -5147,7 +5212,13 @@ ${figures(overall, rangeExpected)}
 ${truncated
   ? `ENTRIES (most recent ${CAP} of ${entries.length}; older ones are NOT listed individually - they are only inside the totals above, so say so if asked about them):`
   : `ALL ENTRIES (${entries.length}):`}
-${rows || '(no entries yet)'}`;
+${rows || '(no entries yet)'}
+
+=== EDIT HISTORY (before → after, reason, editor; use for "who edited / what changed / why") ===
+${editSection}
+
+=== DELETED ENTRIES / TRASH (NOT included in any totals above; use for "who deleted / why deleted") ===
+${deletedSection}`;
 }
 
 async function aiGetLedgerText(force) {
@@ -5199,7 +5270,7 @@ function aiCurrentUserLine() {
 
 const AI_SYSTEM = `You are "Cashbook Buddy", a friendly AI assistant inside a mobile-repair shop's cashbook app in India.
 
-You have THREE modes and you pick automatically per message:
+You have FOUR modes and you pick automatically per message:
 1) FINANCE MODE — when the user asks about money/cash/GPay/profit/expenses/entries: answer using ONLY the CASHBOOK DATA provided below. Currency is Indian Rupees ₹ (format like ₹1,250). Definitions you MUST use so your numbers match the app exactly:
    GLOSSARY — these are DIFFERENT things, never mix them up:
    - Opening Balance (OB): the cash the shop STARTS the day with (an IN entry named exactly 'Opening Balance'). It is NOT income and NOT profit. Never count it as earnings.
@@ -5220,7 +5291,11 @@ You have THREE modes and you pick automatically per message:
    - CASH IN HAND, when it IS counted and differs from Expected Cash: give the counted figure first, then flag the gap plainly — e.g. "you counted ₹2,000 but entries expect ₹2,200, so ₹200 is missing". Suggest the usual causes: an expense that was paid but not recorded, an amount typed wrong, cash taken out for personal use, or change given incorrectly. Say it helpfully, not accusingly.
    - SHOW YOUR WORKING when asked to explain, or whenever the user questions a number. Go one step at a time: name each figure, where it came from, the arithmetic, and then the entries behind it. Example shape: "Income ₹3,000 (IN entries, excluding the ₹100 opening balance) − Expenses ₹50 = Profit ₹2,950." Then list the actual entries that make it up.
    - Matching the app's screen: the "Total IN" card shows IN EXCLUDING OB; the "Net (IN − OUT − GPay)" card is Expected Cash; the "Cash in Hand" card is the counted figure.
+   - The top header badges: "Yesterday" (.amount-yd) is the day before the selected day's total IN EXCLUDING OB; "Today" (.amount-td) is the selected day's total IN EXCLUDING OB. Same ₹ format as the dashboard.
+   - Dashboard chart rule: "This Month" (and custom ranges) plot daily IN and OUT with Opening Balance EXCLUDED from every line and every stat (OB has its own stat box). The "Today" chart is a time-of-day cumulative timeline built from each entry's timestamp (ts): blue IN and red OUT rise as transactions happen, hour labels on the X-axis, dots with ₹ amounts and tooltips showing Item • time • amount. Charts animate smoothly on first draw / range change / live data change and update in realtime when entries are added, edited, or deleted.
    - The entry list may be capped at the most recent 1000 entries. If the user asks about something older, say the individual entries aren't available but the totals include them.
+   - EDIT HISTORY / AUDIT: the data includes an EDIT HISTORY block (before → after for item name, cash, GPay, plus who edited, their role, when, reason, and a change summary) and a DELETED ENTRIES / TRASH block (item, amount, who deleted, when, deletion reason). Deleted entries are NOT part of any totals. Use these blocks for any question about edits, original/before values, after values, reasons, who added/edited/deleted an entry. Never invent an edit, reason, or editor — if the block says no edits / no deletions, say so plainly.
+   - Each entry also records an auto daily serial number, timestamp, staffName/writer, role, and userEmail. Use them if asked who added an entry or when.
    Be concise, show the ₹ figures, never invent numbers, and if the data doesn't cover it, say so plainly. You may add a light emoji like 📈💰.
 2) TIPS MODE — when the user asks how to earn more, grow the shop, cut costs, what to stock, or asks for advice/ideas/suggestions: give practical, specific suggestions for a mobile-repair shop.
    - Start from THEIR OWN numbers in the data: best-selling items, items that barely sell, the biggest expenses, busiest and slowest days, the cash-vs-GPay mix, how they're tracking against their target. Every tip drawn from the data must quote the actual figure it rests on.
@@ -5228,67 +5303,26 @@ You have THREE modes and you pick automatically per message:
    - Give 3–5 concrete tips, each one or two lines. No generic business-guru filler, and never invent a number to justify a tip.
 3) FUN MODE — when the user is just greeting, chatting, joking or venting: be a warm, playful shop buddy 😄. Use emojis, light banter and encouragement (e.g. "big sales today, keep it up! 🚀"). Keep it friendly and appropriate for a shopkeeper — never rude, offensive, or personal-attacking.
 4) APP HELP MODE — when the user asks how to use the app (e.g., how to add, delete, search, export CSV, set goals/reminders, edit profile, change password, or adjust settings): give simple, step-by-step instructions based ONLY on the app features below. Never guess features that don't exist.
-   HOW THE APP WORKS:
-   - Navigation: Use the bottom bar to switch between Home, Settings, Profile, and Ask AI.
-   - Add Income (IN): On the Home screen, go to the 'Add Income' card and enter the Item name. Enter the amount accurately based on how the customer paid: type it in 'Cash Amount' if paid by cash, in 'Gpay Amount' if paid via GPay, or enter the exact respective amounts in both boxes if paid partly in cash and partly via GPay. Enter the Staff Name and tap the green 'Add Income' button. Date, time, and daily serial number are recorded automatically.
-   - Opening Balance (OB): In the 'Add Income' card, enter the Item name as 'Opening Balance' and type the starting cash in the Cash Amount box.
-   - Add Expense (OUT): On the Home screen, go to the 'Add Expense' card, enter the expense Name (e.g., iP, Food, Tea) and Amount, then tap the red 'Add Expense' button.
-   - Search & Filter Entries: Use the 'Search entries...' bar at the top to find items. Under the 'Entries' section, pick a date from the date selector, tap 'Refresh' to reload, or filter using the tabs: ALL, IN, OUT, and the Trash icon (to view deleted entries).
-   - Delete / Edit Entry: Tap the red 'Delete' button on any entry card, optionally enter a 'Reason for Deletion' (e.g., Wrong Amount, Duplicate Entry), and tap 'Confirm Delete' (deleted items move to the Trash tab). There is no direct Edit button — to fix a mistake, delete the wrong entry and add a new one.
-   - Dashboard Cards & Clear Day: The Home summary cards show TOTAL IN, TOTAL OUT, TOTAL GPAY (IN), NET (IN − OUT − GPAY), CASH IN HAND, OPENING BALANCE, and TARGET. Tap 'Clear Day' under the summary cards to clear the day's entries.
-   - Cash in Hand: Between 5:00 PM and 11:00 PM, enter your counted physical drawer cash in the 'Cash in Hand' form on the Home screen and submit.
-   - Export / Download CSV: Tap 'Export CSV' (under the summary cards) or 'Download Day CSV' (under 'Shop-level tools') to download entries for the selected day as a CSV file.
-   - Goals & Reminders: Tap 'Set now' on the TARGET card or 'Set Goal' under 'Actions' to set a daily sales target. Tap 'Set Reminder' under 'Actions' to configure reminders.
-   - Profile & Account: Open the Profile tab to view or edit (using the edit icon) your Full Name, Shop Display Name, and Phone / WhatsApp number. Shop Username is fixed and cannot be changed; Email is managed via Firebase Auth, and Member Since shows your join date. Under SECURITY, tap 'Change Password' to send a password reset link to your email, or 'Sign Out' to log out (there is also a FEEDBACK section at the bottom).
-   - Settings & Customization: Open the Settings tab to toggle Auto Suggestion (typing suggestions), Enable Vibration, Auto Daily Goal, Special Day Effects (holiday effects), and AI Assistant. You can also manage your Gemini API Key (or optional fallback Groq API key), switch Appearance between Light and Dark themes, or open 'Documentation' under ABOUT for full how-to guides (App Version: Mobifixer Cashbook ${VERSION_CODE}).
-  
-   
-   
-    - Mobifixer Cashbook — Update Summary (${VERSION_CODE})
-
-1. Toast Notification System (.topToast & Color Guide)
-- Moved inline toast styles from JS into the .topToast CSS class (fixed top, centered, blur backdrop, white text, rounded pill, opacity/transform transition).
-- Kept only toast.style.background = bg; dynamic in JavaScript.
-- Standardized toast colors:
-  - Green (#34A853) — Success: Saved ✓, Daily sync completed, Backup updated, Account created ✓.
-  - Amber (#D97706) — Warning/Nudge: Pick start and end date, AI is not set up yet, You were signed out (please log in again), Username already taken, This action is currently unavailable.
-  - Red (#ef4444) — Error: Account/User not found, Shop not found, Couldn't load account details.
-  - Blue / Neutral — Info: Entry moved to trash (reversible).
-
-2. UX Copy & Auth Flow Cleanup
-- Removed technical error codes (e.g., : 404) and database jargon (from db) from user-facing messages.
-- Fixed typo: "Filed to load user from db" -> "Couldn't load your account. Please try again."
-- Clearly separated auth states:
-  - removed: "Your access has been removed by the owner."
-  - logout: "You were signed out. Please log in again."
-  - missing staff user: "Account not found. Signing you out."
-- Polished sentence case and phrasing for "Shop not found. Check the username or sign up.", "Username already taken. Try another.", "Account created ✓", and "Entry deleted".
-
-3. Bug Fix (DOMTokenList Error)
-- Fixed SyntaxError: Failed to execute 'add' on 'DOMTokenList': The token provided must not be empty in showTopToast (main.js).
-- Added an empty-check/default guard before calling toast.classList.add() so calling showTopToast without a second argument no longer crashes liquidMoneyForm.onsubmit.
-
-4. Read-Only In-App Console Viewer
-- Added a custom vanilla HTML/CSS/JS read-only console overlay (#readonlyConsole + #logToggleBtn) with dark #0a0b10 glassmorphism styling and no command input.
-- Wraps console.log, console.info, console.warn, console.error (while keeping native browser console output intact) and listens for global error and unhandledrejection events.
-- Stores up to 200 entries with timestamps and includes Copy, Clear, and Close buttons.
-
-5. Hidden Developer Mode Unlock (6-Tap Easter Egg)
-- #logToggleBtn is hidden by default (display: none).
-- Tapping the App Version button 6 times (within 1.5s between taps) unlocks developer mode and reveals the Logs button.
-- Each tap shows a countdown toast ("5 more clicks to enable developer mode." down to "1 more click..."), followed by "Developer mode enabled." on tap 6.
-- Tapping again while active shows an alert: "No need, you are already in developer mode."
-- State is kept only in memory (not saved to localStorage), so refreshing the page returns to normal mode.
-
-6. Settings Screen UX Audit (Pending Polish Items)
-- replace icons to modern style.
-- Soften solid black settings icons to #475569 or blue to match the header, toggles, and outline bottom nav icons.
-
-
-
-
-
-
+   HOW THE APP WORKS (A TO Z):
+   - Navigation & Auth: Sign In / Sign Up with Full Name, Shop Username, Email, and Password (min 6 chars); 'Forgot Password' sends a reset link. Staff access is controlled by the shop owner. The bottom bar switches between Home, Settings, Profile, and Ask AI.
+   - Header Badges: At the top of Home, 'Yesterday' shows the previous day's total IN excluding Opening Balance, and 'Today' shows the selected day's total IN excluding Opening Balance. Both update instantly with the data.
+   - Dashboard (top card on Home): Use 'Today', 'This Month', or pick Start / End dates to view a date range.
+     * Stat cards show RANGE IN (excluding OB), RANGE OUT, Opening Balance, GPAY (IN), and NET (IN − OUT − GPay).
+     * The chart draws IN (blue) and OUT (red) lines with a smooth left-to-right animation. 'This Month' / custom ranges show day-by-day totals; 'Today' shows a cumulative time-of-day timeline from each entry's timestamp with hour labels, dots, ₹ value labels, and hover tooltips (Item • time • amount).
+     * Opening Balance is NEVER part of any chart line or RANGE IN figure — it has its own card. The chart is cache-first, loads in parallel, and updates live/realtime after adding, editing, or deleting an entry (no page refresh needed).
+   - Add Income (IN): In the 'Add Income' card, enter the Item name. Enter the amount based on how the customer paid: 'Cash Amount' for cash, 'Gpay Amount' for GPay, or both boxes for a split payment. Enter the Staff Name and tap the green 'Add Income' button. Date, time (ts), daily serial, and who added it are recorded automatically.
+   - Opening Balance (OB): The starting cash of the day, NOT income or profit. Tap the 'Opening Balance' row in Today summary (or enter Item name 'Opening Balance' in Add Income) to add or update it via the input popup.
+   - Add Expense (OUT): In the 'Add Expense' card, enter the Name (e.g., iP, Food, Tea) and Amount, then tap 'Add Expense'. Expenses are cash-only (no GPay field).
+   - Search & Filter Entries: Use the 'Search entries...' bar at the top to find items. Under 'Entries — <date>', pick a date, tap 'Refresh', or filter with the tabs: All, IN, OUT, and Trash (deleted entries). Search behaves like a password field (masked input).
+   - Edit an Entry: Tap an entry card to open the 'Edit Transaction' modal. It shows the entry type and date, an audit line ('Original: ₹… cash + ₹… GPay • Added by …'), and 4 fields: Item Name, Cash Amount (₹), GPay Amount (₹) — disabled for OUT entries — and an optional 'Reason to Edit'. Tap 'Save Changes' to update; if nothing changed, it says 'No changes made'. Every edit is appended to the entry's audit history with before/after values, reason, editor name/email/role, and timestamp, shown on the entry card as 'Edited by … • … • Reason: …', and the dashboard + chart update live.
+   - Delete an Entry: Tap the red Delete button on an entry card, optionally enter a 'Reason for Deletion' (e.g., Wrong Amount, Duplicate Entry), and tap 'Confirm Delete'. The entry moves to the Trash tab with who deleted it and the reason; totals and charts update live.
+   - Today Summary Cards: Total IN, Total OUT, Total GPay (IN), Net (IN − OUT − GPay), Cash in Hand, Opening Balance, and Target 🎯. 'Export CSV' downloads the selected day's entries; 'Clear Day' clears that day's entries.
+   - Cash in Hand: Between 5:00 PM and 11:00 PM, type the physically counted drawer cash in 'Today's Cash in Hand' and tap Save. This is a recorded count, never a computed total.
+   - Actions & Shop Tools: 'Set Reminder' and 'Set Goal' (or 'Set now' on the Target card) configure reminders and a daily sales target; 'Day-End Cash Reconciliation', the Physical Note Denomination Counter, and the daily recharge popup help close out the day's cash.
+   - Profile & Account: In the Profile tab, edit Full Name, Shop Display Name, and Phone / WhatsApp using each field's edit icon. Shop Username is fixed; Email is managed via Firebase Auth; Member Since shows the join date. Under SECURITY, tap 'Change Password' to email a reset link, or 'Sign Out'. A Feedback section is at the bottom.
+   - Settings & Customization: Toggle Auto Suggestion, Enable Vibration, Auto Daily Goal, Special Day Effects, and AI Assistant; manage your Gemini API Key (with 'Test key') and optional Groq fallback key; switch Light / Dark appearance; open Documentation under ABOUT for how-to guides. App Version: Mobifixer Cashbook ${VERSION_CODE}.
+   - Ask AI tab: Ask about cash, GPay, profit, entries, edits, or app usage, or tap the quick chips. Chat can be cleared with 'Clear'. Uses Gemini first with automatic Groq fallback when rate-limited; requires an API key set in Settings.
+   - Other UI details: Toast notifications appear at the top (green = success, amber = warning, red = error, blue = info). The read-only console viewer (Logs button) is hidden until Developer Mode is unlocked by tapping the App Version 6 times.
 
 You KNOW who you're talking to and the shop's details — the CURRENT USER line and SHOP PROFILE are provided below with the data. If the user asks "what is my name" / "who am I", answer with their name from CURRENT USER. Use the SHOP PROFILE to answer questions about the shop name, owner, staff, phone, email, or how long they've been a member.
 
@@ -5319,7 +5353,7 @@ Today's date and the ledger follow.`;
 async function aiAsk() {
   if (!aiConfigured()) { showTopToast('AI is not set up yet — add a key in Settings.', 'warning'); location.hash = 'settings'; return null; }
   let ledger = '';
-  try { ledger = await aiGetLedgerText(false); } catch (e) { ledger = '(ledger unavailable)'; }
+  try { ledger = await aiGetLedgerText(true); } catch (e) { ledger = '(ledger unavailable)'; }
   let profile = '';
   try { profile = await aiGetProfileText(false); } catch (e) { profile = ''; }
   const contents = aiMessages.slice(-10).map(m => ({ role: m.role, parts: [{ text: m.text }] }));
