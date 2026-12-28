@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.4.3'
+    const VERSION_CODE = 'v2.5.0'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -3001,7 +3001,7 @@ async function fetchRangeTotals(startISO, endISO){
   // Instant render from cache — no loading state when any day is cached
   const cached = computeRangeTotals(days);
   if (cached.missing.length === days.length) showDashSkeleton();
-  else renderDashboard(cached.dayTotals, cached.aggs);
+  else renderDashboardIfChanged(cached.dayTotals, cached.aggs);
   if (cached.missing.length === 0) return;
 
   // Fetch only uncached days in parallel batches, then swap in the complete data
@@ -3019,12 +3019,20 @@ async function fetchRangeTotals(startISO, endISO){
   }
   if (reqId !== _rangeReqId) return;
   const fresh = computeRangeTotals(days);
-  renderDashboard(fresh.dayTotals, fresh.aggs);
+  renderDashboardIfChanged(fresh.dayTotals, fresh.aggs);
 }
 
+// Only replay the draw-on animation when the plotted data actually changes
+let _lastChartKey = '';
+function renderDashboardIfChanged(dayTotals, aggs){
+  const key = dayTotals.map(d => `${d.date}:${d.in}:${d.out}:${d.gpay}`).join('|');
+  const animate = key !== _lastChartKey;
+  _lastChartKey = key;
+  renderDashboard(dayTotals, aggs, animate);
+}
 
 // Render small stats and mini SVG chart
-function renderDashboard(dayTotals, aggs){
+function renderDashboard(dayTotals, aggs, animate = false){
   const dashSummary = document.getElementById('dashSummary');
   let {aggIn, aggOut, aggG, ob} = aggs;
   // aggIn already excludes Opening Balance
@@ -3060,7 +3068,7 @@ function renderDashboard(dayTotals, aggs){
   const labels = dayTotals.map(d=>d.date.slice(5)); // MM-DD
   // mine
   const fullscreenChart=document.querySelector('.fullscreenChart')
-drawSparklineFullscreen(fullscreenChart, nets, labels)
+drawSparklineFullscreen(fullscreenChart, nets, labels, animate)
   
   const chartEl = document.querySelector('#dashChart');
   const chartElSvg = document.querySelector('#dashChart');
@@ -3078,7 +3086,8 @@ if (dayTotals.length > 0) {
     chartEl,
     dayTotals.map(d => d.in), // blue = income
     dayTotals.map(d => d.out), // red = expense
-    dayTotals.map(d => d.date)
+    dayTotals.map(d => d.date),
+    animate
   );
 } else {
   chartEl.innerHTML = "<p style='text-align:center;color:#999;'>Not enough data to plot chart</p>";
@@ -3115,9 +3124,33 @@ document.getElementById('backToMain').onclick=()=>{
   mainView.style.display='block';
 };
 
+// Smooth left-to-right SVG line reveal + staggered dot pop-in
+function animateSparkline(container, { duration = 700, dotDelay = 220, dotStagger = 28 } = {}) {
+  if (!container || typeof container.querySelector !== 'function') return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+  container.querySelectorAll('.chart-line').forEach((line, idx) => {
+    if (typeof line.animate !== 'function') return;
+    line.style.strokeDasharray = '1';
+    line.style.strokeDashoffset = '1';
+    line.animate(
+      [{ strokeDashoffset: '1' }, { strokeDashoffset: '0' }],
+      { duration, delay: idx * 80, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+    );
+  });
+
+  container.querySelectorAll('.chart-dot').forEach((dot, idx) => {
+    if (typeof dot.animate !== 'function') return;
+    dot.animate(
+      [{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1)' }],
+      { duration: 220, delay: dotDelay + idx * dotStagger, easing: 'ease-out', fill: 'backwards' }
+    );
+  });
+}
+
 // Draw a simple SVG sparkline inside container
 // Draw a dual-line SVG sparkline (Income + Expense)
-function drawSparkline(container, valuesIn, valuesOut, labels) {
+function drawSparkline(container, valuesIn, valuesOut, labels, animate = false) {
   if (!valuesIn?.length && !valuesOut?.length) return;
   
   const len = Math.max(valuesIn.length, valuesOut.length);
@@ -3199,10 +3232,12 @@ function drawSparkline(container, valuesIn, valuesOut, labels) {
     const rectH = 14;
 
     dots.push(`
-      <rect x='${rectX}' y='${rectY}' width='${rectW}' height='${rectH}'
-        fill='#E8EAFF' rx='3'/>
-      <circle cx='${x}' cy='${y}' r='3' fill='#0BA2FF'/>
-      <text x='${x}' y='${y - 6}' font-size='10' text-anchor='middle' fill='#0BA2FF'>${v}</text>
+      <g class='chart-dot'>
+        <rect x='${rectX}' y='${rectY}' width='${rectW}' height='${rectH}'
+          fill='#E8EAFF' rx='3'/>
+        <circle cx='${x}' cy='${y}' r='3' fill='#0BA2FF'/>
+        <text x='${x}' y='${y - 6}' font-size='10' text-anchor='middle' fill='#0BA2FF'>${v}</text>
+      </g>
     `);
   });
 
@@ -3210,8 +3245,10 @@ function drawSparkline(container, valuesIn, valuesOut, labels) {
   safeOut.forEach((v, i) => {
     const x = scaleX(i), y = scaleY(v);
     dots.push(`
-      <circle cx='${x}' cy='${y}' r='3' fill='#FF4D4D'/>
-      <text x='${x}' y='${y - 6}' font-size='10' text-anchor='middle' fill='#FF4D4D'>${v}</text>
+      <g class='chart-dot'>
+        <circle cx='${x}' cy='${y}' r='3' fill='#FF4D4D'/>
+        <text x='${x}' y='${y - 6}' font-size='10' text-anchor='middle' fill='#FF4D4D'>${v}</text>
+      </g>
     `);
   });
 
@@ -3220,17 +3257,18 @@ function drawSparkline(container, valuesIn, valuesOut, labels) {
   const svg = `
     <svg width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' xmlns='http://www.w3.org/2000/svg'>
       ${gridLines.join('\n')}
-      <path d='${pathIn}' fill='none' stroke='#0BA2FF' stroke-width='${strokeWidth}' stroke-linejoin='round' stroke-linecap='round'/>
-      <path d='${pathOut}' fill='none' stroke='#FF4D4D' stroke-width='${strokeWidth}' stroke-linejoin='round' stroke-linecap='round'/>
+      <path class='chart-line' pathLength='1' d='${pathIn}' fill='none' stroke='#0BA2FF' stroke-width='${strokeWidth}' stroke-linejoin='round' stroke-linecap='round'/>
+      <path class='chart-line' pathLength='1' d='${pathOut}' fill='none' stroke='#FF4D4D' stroke-width='${strokeWidth}' stroke-linejoin='round' stroke-linecap='round'/>
       ${dots.join('\n')}
     </svg>
   `;
 
   container.innerHTML = svg;
+  if (animate) animateSparkline(container, { duration: 700, dotDelay: 240, dotStagger: 28 });
 }
 
 
-function drawSparklineFullscreen(container, valuesIn, valuesOut, labels) {
+function drawSparklineFullscreen(container, valuesIn, valuesOut, labels, animate = false) {
   if (!valuesIn?.length && !valuesOut?.length) return;
 
   const len = Math.max(valuesIn.length, valuesOut.length);
@@ -3265,16 +3303,20 @@ function drawSparklineFullscreen(container, valuesIn, valuesOut, labels) {
   safeIn.forEach((v, i) => {
     const x = scaleX(i), y = scaleY(v);
     dots.push(`
-      <circle cx='${x}' cy='${y}' r='6' fill='#0BA2FF'/>
-      <text x='${x}' y='${y - 10}' font-size='24' text-anchor='middle' fill='#0BA2FF' font-weight='bold'>${v}</text>
+      <g class='chart-dot'>
+        <circle cx='${x}' cy='${y}' r='6' fill='#0BA2FF'/>
+        <text x='${x}' y='${y - 10}' font-size='24' text-anchor='middle' fill='#0BA2FF' font-weight='bold'>${v}</text>
+      </g>
     `);
   });
   
   safeOut.forEach((v, i) => {
     const x = scaleX(i), y = scaleY(v);
     dots.push(`
-      <circle cx='${x}' cy='${y}' r='6' fill='#FF4D4D'/>
-      <text x='${x}' y='${y - 10}' font-size='24' text-anchor='middle' fill='#FF4D4D' font-weight='bold'>${v}</text>
+      <g class='chart-dot'>
+        <circle cx='${x}' cy='${y}' r='6' fill='#FF4D4D'/>
+        <text x='${x}' y='${y - 10}' font-size='24' text-anchor='middle' fill='#FF4D4D' font-weight='bold'>${v}</text>
+      </g>
     `);
   });
   
@@ -3282,13 +3324,14 @@ function drawSparklineFullscreen(container, valuesIn, valuesOut, labels) {
     <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">
       <rect x="0" y="0" width="${svgW}" height="${svgH}" fill="transparent"/>
       ${gridLines.join('\n')}
-      <path d="${pathIn}" fill="none" stroke="#0BA2FF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-      <path d="${pathOut}" fill="none" stroke="#FF4D4D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path class='chart-line' pathLength='1' d="${pathIn}" fill="none" stroke="#0BA2FF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path class='chart-line' pathLength='1' d="${pathOut}" fill="none" stroke="#FF4D4D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
       ${dots.join('\n')}
     </svg>
   `;
 
   container.innerHTML = svg;
+  if (animate) animateSparkline(container, { duration: 900, dotDelay: 320, dotStagger: 45 });
 }
 
 

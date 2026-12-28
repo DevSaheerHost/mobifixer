@@ -4120,3 +4120,9 @@ input.rc-modal-input {
   font-weight: 500;
   
 }
+
+/* Chart draw-on animation: keep dot transforms centered on each point */
+.chart-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
