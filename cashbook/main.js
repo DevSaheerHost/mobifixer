@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.7.0'
+    const VERSION_CODE = 'v2.7.1'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -5694,8 +5694,16 @@ async function aiSendMessage(text) {
 
 // ---- Voice input for Ask AI (Web Speech API: ml-IN / en-IN) ----
 const AI_VOICE_LANG_KEY = 'CASHBOOK_AI_VOICE_LANG';
+const AI_VOICE_SILENCE_MS = 2500; // pause longer than this finishes recording
+const AI_VOICE_MAX_MS = 45000;    // safety cap for one dictation
 let aiRecognition = null;
 let aiListening = false;
+let aiSilenceTimer = null;
+let aiMaxTimer = null;
+let aiVoiceBaseText = '';
+let aiVoiceFinalText = '';
+let aiVoiceInterimText = '';
+let aiRestartCount = 0;
 let aiVoiceLang = (() => {
   try { return localStorage.getItem(AI_VOICE_LANG_KEY) === 'en-IN' ? 'en-IN' : 'ml-IN'; }
   catch (_) { return 'ml-IN'; }
@@ -5703,6 +5711,16 @@ let aiVoiceLang = (() => {
 
 function aiVoiceSupported() {
   return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+function aiClearVoiceTimers() {
+  if (aiSilenceTimer) { clearTimeout(aiSilenceTimer); aiSilenceTimer = null; }
+  if (aiMaxTimer) { clearTimeout(aiMaxTimer); aiMaxTimer = null; }
+}
+
+function aiArmSilenceTimer() {
+  if (aiSilenceTimer) clearTimeout(aiSilenceTimer);
+  aiSilenceTimer = setTimeout(() => aiStopListening(), AI_VOICE_SILENCE_MS);
 }
 
 function aiSetVoiceLang(lang) {
@@ -5727,14 +5745,84 @@ function aiSetListeningUI(on) {
     btn.classList.toggle('listening', on);
     btn.setAttribute('aria-label', on ? 'Stop listening' : 'Voice input');
   }
-  if (input) input.placeholder = on ? 'Listening… speak now' : 'Ask about your cash, GPay, profit…';
+  if (input) input.placeholder = on ? 'Listening… pause to finish' : 'Ask about your cash, GPay, profit…';
 }
 
 function aiStopListening() {
-  if (aiRecognition) {
-    try { aiRecognition.stop(); } catch (_) {}
-  }
+  aiClearVoiceTimers();
   aiSetListeningUI(false);
+  if (aiRecognition) {
+    const rec = aiRecognition;
+    aiRecognition = null;
+    rec.onend = null; // prevent auto-restart on an intentional stop
+    try { rec.stop(); } catch (_) {}
+  }
+  const input = document.getElementById('aiInput');
+  if (input && input.value.trim()) input.focus();
+}
+
+function aiBeginRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SR();
+  rec.lang = aiVoiceLang;
+  rec.continuous = true;   // keep listening through natural pauses mid-sentence
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  aiRecognition = rec;
+  const input = document.getElementById('aiInput');
+  const finalSeen = new Set();
+
+  rec.onresult = (event) => {
+    let instanceFinal = '';
+    let interim = '';
+    for (let i = 0; i < event.results.length; i++) {
+      const res = event.results[i];
+      const txt = (res[0]?.transcript || '').trim();
+      if (res.isFinal) {
+        if (!finalSeen.has(i)) { finalSeen.add(i); instanceFinal += (instanceFinal ? ' ' : '') + txt; }
+      } else {
+        interim += (interim ? ' ' : '') + txt;
+      }
+    }
+    if (instanceFinal) aiVoiceFinalText += (aiVoiceFinalText ? ' ' : '') + instanceFinal;
+    aiVoiceInterimText = interim;
+    if (input) {
+      const said = (aiVoiceFinalText + (aiVoiceFinalText && interim ? ' ' : '') + interim).trim();
+      input.value = (aiVoiceBaseText ? aiVoiceBaseText + ' ' : '') + said;
+    }
+    aiRestartCount = 0; // real speech arrived, so any browser cutoff is recoverable
+    if (instanceFinal || interim) aiArmSilenceTimer();
+  };
+  rec.onerror = (event) => {
+    const err = event.error || '';
+    if (err === 'aborted' && !aiListening) return;
+    const msg = (err === 'not-allowed' || err === 'service-not-allowed')
+      ? 'Mic permission denied — allow mic access in browser settings'
+      : err === 'no-speech' ? 'No speech heard — tap the mic and try again'
+      : err === 'network' ? 'Speech service needs internet — try again'
+      : 'Voice input failed — you can type instead';
+    showTopToast(msg, 'warning');
+    aiStopListening();
+  };
+  rec.onend = () => {
+    if (aiRecognition !== rec) return;
+    aiRecognition = null;
+    // Some mobile browsers ignore continuous=true and stop on any pause — reopen
+    // automatically until our own silence timer decides the sentence is finished.
+    if (aiListening && aiRestartCount < 4) {
+      aiRestartCount++;
+      if (aiVoiceInterimText) {
+        aiVoiceFinalText += (aiVoiceFinalText ? ' ' : '') + aiVoiceInterimText;
+        aiVoiceInterimText = '';
+        if (input) input.value = (aiVoiceBaseText ? aiVoiceBaseText + ' ' : '') + aiVoiceFinalText;
+      }
+      setTimeout(() => { if (aiListening) aiBeginRecognition(); }, 120);
+    } else if (aiListening) {
+      aiStopListening();
+    }
+  };
+  try { rec.start(); }
+  catch (_) { aiStopListening(); showTopToast('Could not start voice input', 'warning'); }
 }
 
 function aiStartListening() {
@@ -5744,45 +5832,15 @@ function aiStartListening() {
   }
   if (aiListening) { aiStopListening(); return; }
 
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const rec = new SR();
-  rec.lang = aiVoiceLang;
-  rec.continuous = false;
-  rec.interimResults = true;
-  rec.maxAlternatives = 1;
-  aiRecognition = rec;
-
   const input = document.getElementById('aiInput');
-  const baseText = (input?.value || '').trim();
-  let finalText = '';
+  aiVoiceBaseText = (input?.value || '').trim();
+  aiVoiceFinalText = '';
+  aiVoiceInterimText = '';
+  aiRestartCount = 0;
+  aiClearVoiceTimers();
+  aiMaxTimer = setTimeout(() => aiStopListening(), AI_VOICE_MAX_MS);
   aiSetListeningUI(true);
-
-  rec.onresult = (event) => {
-    let interim = '';
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const txt = event.results[i][0]?.transcript || '';
-      if (event.results[i].isFinal) finalText += txt;
-      else interim += txt;
-    }
-    if (input) input.value = (baseText ? baseText + ' ' : '') + (finalText + interim).trim();
-  };
-  rec.onerror = (event) => {
-    const err = event.error || '';
-    const msg = (err === 'not-allowed' || err === 'service-not-allowed')
-      ? 'Mic permission denied — allow mic access in browser settings'
-      : err === 'no-speech' ? 'No speech heard — tap the mic and try again'
-      : err === 'network' ? 'Speech service needs internet — try again'
-      : 'Voice input failed — you can type instead';
-    showTopToast(msg, 'warning');
-    aiSetListeningUI(false);
-  };
-  rec.onend = () => {
-    aiSetListeningUI(false);
-    aiRecognition = null;
-    if (input && input.value.trim()) input.focus();
-  };
-  try { rec.start(); }
-  catch (_) { aiSetListeningUI(false); showTopToast('Could not start voice input', 'warning'); }
+  aiBeginRecognition();
 }
 
 // ---- Wire up chat UI ----
