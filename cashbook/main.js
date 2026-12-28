@@ -1340,6 +1340,7 @@ function filterData(data, searchValue) {
       globalDate = dateISO
       currentDate = dateISO;
       currentDateLabel.textContent = dateISO;
+      renderYesterdayTotal(dateISO);
 
       // ── SPEED: Show cached data instantly (zero network wait) ──
       const cached = _loadFromCache(dateISO);
@@ -1511,6 +1512,37 @@ function renderLiquid(liquid) {
 }
 
 
+
+// Yesterday's total IN (excluding Opening Balance) for the header badge
+async function renderYesterdayTotal(dateISO) {
+  const el = $('.amount-yd');
+  if (!el || !dateISO || !username) return;
+
+  const d = new Date(dateISO);
+  d.setDate(d.getDate() - 1);
+  const yesterdayISO = isoDate(d);
+
+  const formatTotal = (data) => {
+    let totalIn = 0;
+    Object.values(data?.in || {}).forEach((r) => {
+      if (String(r?.name || '').trim().toLowerCase() === 'opening balance') return;
+      totalIn += Number(r?.amount || 0) + Number(r?.gpay || 0);
+    });
+    return totalIn > 0 ? `₹ ${totalIn.toLocaleString()}` : '₹0.00';
+  };
+
+  const cached = _loadFromCache(yesterdayISO);
+  if (cached) el.textContent = formatTotal(cached);
+
+  try {
+    const snap = await db.ref(dayRoot(yesterdayISO)).get();
+    const yData = snap.val() || {};
+    _saveToCache(yesterdayISO, yData);
+    el.textContent = formatTotal(yData);
+  } catch (_) {
+    if (!cached) el.textContent = '₹0.00';
+  }
+}
 
 // Updated renderEntries function with target support
 // The summary card's heading, so filtered totals can say what they describe.
