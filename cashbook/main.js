@@ -5986,8 +5986,13 @@ function aiTtsEnabled() { return aiTtsOn; }
 function aiSpeechClean(text) {
   return String(text || '')
     .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ')
     .replace(/[*_`#>|]/g, '')
+    .replace(/₹\s*([0-9][0-9,]*)/g, 'rupees $1')
     .replace(/₹\s*/g, 'rupees ')
+    // Strip emoji/pictographs/keycaps so TTS doesn't read emoji names.
+    .replace(/[#*0-9]\uFE0F?\u20E3/gu, ' ')
+    .replace(/(\p{Extended_Pictographic}(\uFE0F|\uFE0E|\u200D(\p{Extended_Pictographic}|\p{Emoji_Presentation}|\p{Emoji_Component}|\uFE0F|\uFE0E))*|\p{Emoji_Presentation})/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
