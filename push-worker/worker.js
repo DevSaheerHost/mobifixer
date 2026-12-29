@@ -1,16 +1,20 @@
 /**
- * Mobifixer reminder push sender.
+ * Mobifixer push sender.
+ *
+ * Two jobs share one cron:
+ *   1. Service app reminders from shops/{shop}/reminders in PROJECT_ID.
+ *   2. Cashbook staff-edit alerts from users/{shop}/pushQueue in the separate
+ *      Cashbook Firebase project (CASHBOOK_PROJECT_ID).
  *
  * FCM does not schedule anything, so something has to wake at the due time,
  * find what is due and send it. That is this Worker, on a cron trigger.
  *
- * It reads reminders straight from the Realtime Database — the same node the
- * app writes — so there is no second copy to keep in sync.
- *
  * Secrets (never in this repo):
- *   FIREBASE_SERVICE_ACCOUNT  the service account JSON, as one string
+ *   FIREBASE_SERVICE_ACCOUNT   the service app's service account JSON
+ *   CASHBOOK_SERVICE_ACCOUNT   optional; the Cashbook project's service account
  * Vars (wrangler.toml):
  *   PROJECT_ID, DATABASE_URL
+ *   CASHBOOK_PROJECT_ID, CASHBOOK_DATABASE_URL
  */
 
 const SCOPES = [
@@ -37,18 +41,38 @@ const pemToArrayBuffer = (pem) => {
 // invocation is the tightest limit and RSA signing is the only real CPU this
 // Worker does, so it is worth not repeating.
 //
-// Cached in a module global: a Worker isolate is reused across invocations
-// often, but not guaranteed, so this is an optimisation and never a
-// requirement. Refreshed a minute early to avoid racing the expiry.
-let tokenCache = { token: null, expiresAt: 0 };
+// Cached in a module map keyed by the service account's client_email, because
+// two projects (service app + Cashbook) each mint their own token. Cached in a
+// module global: a Worker isolate is reused across invocations often, but not
+// guaranteed, so this is an optimisation and never a requirement. Refreshed a
+// minute early to avoid racing the expiry.
+const tokenCaches = new Map();
 
-export function _resetTokenCache() { tokenCache = { token: null, expiresAt: 0 }; }
+export function _resetTokenCache() { tokenCaches.clear(); }
 
 export async function getCachedAccessToken(sa, fetchImpl = fetch, now = Date.now()) {
-  if (tokenCache.token && now < tokenCache.expiresAt) return tokenCache.token;
+  const cacheKey = (sa && (sa.client_email || sa.project_id)) || 'default';
+  const cached = tokenCaches.get(cacheKey);
+  if (cached && cached.token && now < cached.expiresAt) return cached.token;
   const token = await getAccessToken(sa, fetchImpl);
-  tokenCache = { token, expiresAt: now + 55 * 60 * 1000 };
+  tokenCaches.set(cacheKey, { token, expiresAt: now + 55 * 60 * 1000 });
   return token;
+}
+
+// Parse without quoting the credential back into logs or errors. A secret set
+// from a multi-line file with `wrangler secret put` is truncated to one line,
+// and raw JSON.parse's SyntaxError can echo the beginning of the key.
+function parseServiceAccount(raw, envName) {
+  if (!raw) throw new Error(`${envName} is not set`);
+  let sa;
+  try { sa = JSON.parse(raw); }
+  catch { throw new Error(
+    `${envName} is not valid JSON (${String(raw).length} chars` +
+    ' - truncated? set it with `wrangler secret put NAME < key.json`)'); }
+  if (!sa.client_email || !sa.private_key) {
+    throw new Error(`${envName} is missing client_email or private_key`);
+  }
+  return sa;
 }
 
 /** Exchange the service account for a short-lived Google OAuth token. */
@@ -150,22 +174,8 @@ const dbDelete = async (env, path, token) => {
   });
 };
 
-export async function sweep(env, now = Date.now()) {
-  // Parsed by hand rather than with a bare JSON.parse, because the one way
-  // this has actually failed - a secret set from a multi-line file with
-  // `wrangler secret put`, which reads a single line - produces a SyntaxError
-  // whose message quotes the start of the input. Say what is wrong instead of
-  // echoing any part of the credential into the log.
-  const raw = env.FIREBASE_SERVICE_ACCOUNT;
-  if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT is not set');
-  let sa;
-  try { sa = JSON.parse(raw); }
-  catch { throw new Error(
-    `FIREBASE_SERVICE_ACCOUNT is not valid JSON (${String(raw).length} chars` +
-    ' - truncated? set it with `wrangler secret put NAME < key.json`)'); }
-  if (!sa.client_email || !sa.private_key) {
-    throw new Error('FIREBASE_SERVICE_ACCOUNT is missing client_email or private_key');
-  }
+export async function sweepReminders(env, now = Date.now()) {
+  const sa = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT, 'FIREBASE_SERVICE_ACCOUNT');
   const access = await getCachedAccessToken(sa, fetch, now);
   const sent = { shops: 0, due: 0, pushes: 0, pruned: 0 };
 
@@ -212,6 +222,120 @@ export async function sweep(env, now = Date.now()) {
   return sent;
 }
 
+// ── Cashbook staff-edit alerts ───────────────────────────────────────────
+// Cashbook lives in its own Firebase project (recat-auth-test). Owner devices
+// register tokens at users/<shop>/pushTokens/<device>, and a staff edit
+// appends a small note at users/<shop>/pushQueue/<id>. Both live under the
+// existing /users/<shop> node so current database rules keep allowing them.
+// This worker sends
+// those notes and clears them, reusing the same one-minute cron.
+
+const CASHBOOK_DEFAULT_PROJECT = 'recat-auth-test';
+const CASHBOOK_DEFAULT_DATABASE = 'https://recat-auth-test-default-rtdb.firebaseio.com';
+
+export function selectCashbookNotifications(queue) {
+  return Object.entries(queue || {})
+    .filter(([, n]) => n && typeof n === 'object')
+    .map(([id, n]) => ({ ...n, id }))
+    .sort((a, b) => Number(a.at || 0) - Number(b.at || 0));
+}
+
+/** Data-only FCM payload for a staff edit; cashbook/sw.js draws it. */
+export function buildCashbookMessage(token, shop, note) {
+  const editor = String((note && note.editor) || 'Staff').trim() || 'Staff';
+  const type = String((note && note.entryType) || '').toUpperCase();
+  const date = String((note && note.dateISO) || '');
+  const changes = String((note && note.changes) || '').trim();
+  const reason = String((note && note.reason) || '').trim();
+
+  const head = [type, date].filter(Boolean).join(' ');
+  const body = [
+    head,
+    changes,
+    reason ? `Reason: ${reason}` : '',
+  ].filter(Boolean).join(' • ') || `Entry edited by ${editor}`;
+
+  const rawTag = `cashbook-edit-${shop}-${note?.dateISO || 'day'}-${note?.entryType || 'entry'}-${note?.entryKey || note?.id || note?.at || 'edit'}`;
+  const tag = rawTag.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 120);
+
+  return {
+    message: {
+      token,
+      data: {
+        title: `Cashbook edit by ${editor}`,
+        body: body.slice(0, 240),
+        tag,
+        hash: '#home',
+        shop: String(shop || ''),
+        kind: 'cashbook-edit',
+      },
+      webpush: { headers: { Urgency: 'high', TTL: '3600' } },
+    },
+  };
+}
+
+/**
+ * Send queued Cashbook edit alerts to each shop's owner devices.
+ * The service account must be for the Cashbook Firebase project.
+ */
+export async function sweepCashbook(env, now = Date.now()) {
+  const sa = parseServiceAccount(env.CASHBOOK_SERVICE_ACCOUNT, 'CASHBOOK_SERVICE_ACCOUNT');
+  const projectId = env.CASHBOOK_PROJECT_ID || CASHBOOK_DEFAULT_PROJECT;
+  const databaseUrl = String(env.CASHBOOK_DATABASE_URL || CASHBOOK_DEFAULT_DATABASE).replace(/\/+$/, '');
+  const cbEnv = { ...env, DATABASE_URL: databaseUrl };
+  const access = await getCachedAccessToken(sa, fetch, now);
+  const sent = { shops: 0, queued: 0, pushes: 0, pruned: 0 };
+
+  // Shallow shop list first, then the queue per user record. The queue and
+  // tokens live under /users/<shop>, the path the app already writes to.
+  const shops = await dbGet(cbEnv, 'users', access, '?shallow=true');
+  for (const shop of Object.keys(shops || {})) {
+    sent.shops++;
+    const queue = await dbGet(cbEnv, `users/${shop}/pushQueue`, access);
+    const notes = selectCashbookNotifications(queue);
+    if (!notes.length) continue;
+    sent.queued += notes.length;
+
+    const tokens = (await dbGet(cbEnv, `users/${shop}/pushTokens`, access)) || {};
+    // Only owner devices are eligible; staff sessions never register a token.
+    let owners = Object.entries(tokens).filter(([, t]) => t && t.token && t.role === 'owner');
+
+    for (const note of notes) {
+      for (const [id, t] of owners) {
+        const res = await fetch(
+          `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
+          {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${access}`, 'content-type': 'application/json' },
+            body: JSON.stringify(buildCashbookMessage(t.token, shop, note)),
+          }
+        );
+        if (res.ok) { sent.pushes++; continue; }
+        const text = await res.text();
+        if (isDeadToken(res.status, text)) {
+          await dbDelete(cbEnv, `users/${shop}/pushTokens/${id}`, access);
+          sent.pruned++;
+          owners = owners.filter(([ownerId]) => ownerId !== id);
+        } else {
+          console.log(`fcm cashbook ${res.status} for ${shop}/${note.id}: ${text.slice(0, 160)}`);
+        }
+      }
+      // Clear the note whether or not a token was reachable: an owner can
+      // always see the edit in the entry's history, and a note that never
+      // clears would be retried (and eventually spam) forever.
+      await dbDelete(cbEnv, `users/${shop}/pushQueue/${note.id}`, access);
+    }
+  }
+  return sent;
+}
+
+export async function sweep(env, now = Date.now()) {
+  const reminders = await sweepReminders(env, now);
+  if (!env.CASHBOOK_SERVICE_ACCOUNT) return reminders;
+  const cashbook = await sweepCashbook(env, now);
+  return { ...reminders, cashbook };
+}
+
 export default {
   async scheduled(_event, env, ctx) {
     // The .catch matters: without it a rejected sweep is an unhandled rejection
@@ -250,22 +374,55 @@ export default {
         projectId: env.PROJECT_ID || null,
       };
       const raw = env.FIREBASE_SERVICE_ACCOUNT;
-      if (!raw) return Response.json(out);
-      out.serviceAccountLength = String(raw).length;
-      let sa;
-      try { sa = JSON.parse(raw); out.serviceAccount = 'parsed'; }
-      catch { out.serviceAccount = 'not-json (truncated? `wrangler secret put` reads one line)';
-              return Response.json(out); }
-      out.hasClientEmail = !!sa.client_email;
-      out.hasPrivateKey = !!sa.private_key;
-      out.saProject = sa.project_id || null;
-      if (!sa.client_email || !sa.private_key) {
-        out.serviceAccount = 'incomplete';
-        return Response.json(out);
+      if (raw) {
+        out.serviceAccountLength = String(raw).length;
+        let sa;
+        try { sa = JSON.parse(raw); out.serviceAccount = 'parsed'; }
+        catch {
+          out.serviceAccount = 'not-json (truncated? `wrangler secret put` reads one line)';
+        }
+        if (out.serviceAccount === 'parsed') {
+          out.hasClientEmail = !!sa.client_email;
+          out.hasPrivateKey = !!sa.private_key;
+          out.saProject = sa.project_id || null;
+          if (!sa.client_email || !sa.private_key) {
+            out.serviceAccount = 'incomplete';
+          } else {
+            try { out.canMintToken = !!(await getAccessToken(sa)); }
+            catch (e) { out.tokenError = String(e && e.message || e).slice(0, 200); }
+          }
+        }
       }
-      try { out.canMintToken = !!(await getAccessToken(sa)); }
-      catch (e) { out.tokenError = String(e && e.message || e).slice(0, 200); }
-      out.ok = out.canMintToken;
+
+      const cb = {
+        configured: !!env.CASHBOOK_SERVICE_ACCOUNT,
+        serviceAccount: 'missing',
+        canMintToken: false,
+        projectId: env.CASHBOOK_PROJECT_ID || CASHBOOK_DEFAULT_PROJECT,
+        databaseUrl: !!env.CASHBOOK_DATABASE_URL,
+      };
+      const cbRaw = env.CASHBOOK_SERVICE_ACCOUNT;
+      if (cbRaw) {
+        cb.serviceAccountLength = String(cbRaw).length;
+        let cbSa;
+        try { cbSa = JSON.parse(cbRaw); cb.serviceAccount = 'parsed'; }
+        catch {
+          cb.serviceAccount = 'not-json (truncated? `wrangler secret put` reads one line)';
+        }
+        if (cb.serviceAccount === 'parsed') {
+          cb.hasClientEmail = !!cbSa.client_email;
+          cb.hasPrivateKey = !!cbSa.private_key;
+          cb.saProject = cbSa.project_id || null;
+          if (!cbSa.client_email || !cbSa.private_key) {
+            cb.serviceAccount = 'incomplete';
+          } else {
+            try { cb.canMintToken = !!(await getAccessToken(cbSa)); }
+            catch (e) { cb.tokenError = String(e && e.message || e).slice(0, 200); }
+          }
+        }
+      }
+      out.cashbook = cb;
+      out.ok = out.canMintToken && (!cb.configured || cb.canMintToken);
       return Response.json(out);
     }
     if (url.pathname === '/run' && url.searchParams.get('key') === env.RUN_KEY && env.RUN_KEY) {

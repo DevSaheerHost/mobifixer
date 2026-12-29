@@ -1,11 +1,14 @@
 # Mobifixer push sender
 
-Sends job reminders to phones while the app is closed.
+Sends two kinds of push while the app is closed:
+
+1. **Service app job reminders** from project `c24o-c038b`.
+2. **Cashbook staff-edit alerts** from project `recat-auth-test` — when a staff member edits
+   an entry, the shop owner's registered phones get a notification. Owner edits stay quiet.
 
 FCM does not schedule anything — something has to wake at the due time, find what is due and
-send it. That is this Worker, on a one-minute cron. It reads reminders from the same Realtime
-Database node the app writes (`shops/{shop}/reminders/{sn}`), so there is no second copy to
-keep in sync.
+send it. That is this Worker, on a one-minute cron. It reads each app's Realtime Database
+directly, so there is no second copy to keep in sync.
 
 Cloudflare's free tier covers this: cron triggers are included and no card is required.
 
@@ -13,24 +16,42 @@ Cloudflare's free tier covers this: cron triggers are included and no card is re
 
 ## Setup
 
-### 1. Get the public VAPID key
+### 1. Get the public VAPID keys
 
-Firebase console → **Project settings** → **Cloud Messaging** → *Web Push certificates* →
-**Generate key pair**. Copy the key (it starts `B…`).
-
-Paste it into `main.js`:
+**Service app (`c24o-c038b`):** Firebase console → **Project settings** → **Cloud Messaging**
+→ *Web Push certificates* → **Generate key pair**. Copy the key (it starts `B…`) into `main.js`:
 
 ```js
 const PUSH_VAPID_KEY = 'BPaste-your-key-here';
 ```
 
-This one is **public by design** and safe to commit. Until it is set, the app skips push
-entirely and behaves exactly as before.
+**Cashbook (`recat-auth-test`):** open the **Cashbook** Firebase project (not the service app
+project!) → **Project settings** → **Cloud Messaging** → *Web Push certificates* →
+**Generate key pair**. Paste that key into `cashbook/main.js`:
 
-### 2. Create a service account key
+```js
+const CASHBOOK_PUSH_VAPID_KEY = 'BPaste-the-cashbook-key-here';
+```
 
-Firebase console → **Project settings** → **Service accounts** → **Generate new private key**.
-A JSON file downloads.
+Both keys are **public by design** and safe to commit. Until they are set, that app skips push
+entirely and behaves exactly as before. The Cashbook settings toggle stays disabled with a
+"Push notifications are not configured yet" hint until its key is present.
+
+The Cashbook page and its service worker (`cashbook/sw.js`) use **relative paths**, so the
+same code works from both hosts:
+
+- `https://mobifixer.vercel.app/cashbook/`
+- `https://devsaheerhost.github.io/mobifixer/cashbook/`
+
+No host-specific config is needed.
+
+### 2. Create service account keys
+
+**Service app (`c24o-c038b`):** Firebase console → **Project settings** → **Service accounts**
+→ **Generate new private key**. A JSON file downloads.
+
+**Cashbook (`recat-auth-test`):** in the **Cashbook** Firebase project, do the same
+(**Service accounts** → **Generate new private key**) and keep that JSON separate.
 
 **Do not commit it, and do not paste it into a chat, an issue, or a message.** It grants read
 and write access to the whole project — every shop's customers, phone numbers and amounts — and
@@ -42,6 +63,7 @@ If it is ever exposed, treat it as compromised immediately:
 2. Delete the exposed key id — this invalidates it at once, even for someone who already copied it
 3. **Add key → Create new key → JSON**
 4. `wrangler secret put FIREBASE_SERVICE_ACCOUNT` with the new one
+   (or `CASHBOOK_SERVICE_ACCOUNT` for the Cashbook project)
 
 `scripts/check.mjs` fails the build if a PEM private key or a service-account JSON is ever
 committed, but it cannot help with a key pasted somewhere else — rotation is the only fix.
@@ -59,6 +81,9 @@ npx wrangler deploy
 # the file you actually downloaded.
 npx wrangler secret put FIREBASE_SERVICE_ACCOUNT < ~/Downloads/your-service-account.json
 
+# Cashbook project's own service account, same pipe-from-file rule.
+npx wrangler secret put CASHBOOK_SERVICE_ACCOUNT < ~/Downloads/your-cashbook-service-account.json
+
 # Short and single line, so typing this one at the prompt is fine.
 # It enables the manual /run check below.
 npx wrangler secret put RUN_KEY
@@ -71,17 +96,22 @@ curl https://mobifixer-push.<your-subdomain>.workers.dev/health          # -> ok
 curl "https://mobifixer-push.<your-subdomain>.workers.dev/run?key=YOUR_RUN_KEY"
 ```
 
+`/health` now reports both projects under `cashbook` as well (parsed secret, token minting).
 `/run` returns the sweep's own counts, so it says what actually happened:
 
 | Response | Meaning |
 |---|---|
-| `{"shops":9,"due":0,"pushes":0,"pruned":0}` | Working. Nothing was due this minute. |
+| `{"shops":9,"due":0,"pushes":0,"pruned":0}` | Service reminders working. Nothing was due this minute. |
+| `{"shops":9,...,"cashbook":{"shops":0,"queued":0,"pushes":0,"pruned":0}}` | Both apps swept; no Cashbook edit alerts queued. |
 | `404` | `RUN_KEY` is unset or the `key=` does not match. |
-| `500 SyntaxError … JSON` | `FIREBASE_SERVICE_ACCOUNT` is truncated — it was pasted, not piped. |
+| `500 SyntaxError … JSON` | A service account secret is truncated — it was pasted, not piped. |
 | `500 oauth 400 …` | The JSON parsed but Google rejected the key: wrong project, or already revoked. |
-| `{"shops":0,…}` | The credential cannot read `shops` — check the service account has Realtime Database access. |
+| `{"shops":0,…}` | The credential cannot read `shops` / `users` — check the service account has Realtime Database access. |
 
-Then the real test: set a reminder two minutes out, **lock the phone**, and wait.
+Then the real tests:
+- Service: set a reminder two minutes out, **lock the phone**, and wait.
+- Cashbook: sign in as owner on a phone, enable **Staff Edit Alerts** in Settings, then edit an
+  entry from a staff login and wait for the push.
 
 ---
 
@@ -98,6 +128,25 @@ Then the real test: set a reminder two minutes out, **lock the phone**, and wait
 Messages are **data-only** on purpose. With a `notification` payload FCM's own service worker
 draws the notification and the icon, badge and tag would be out of our hands.
 
+## How a Cashbook staff-edit alert travels
+
+1. The owner opens **Settings → Staff Edit Alerts** and turns it on. The browser registers
+   `cashbook/sw.js` (relative scope, works on both hosts), asks for notification permission,
+   gets an FCM token for the Cashbook project, and stores it at
+   `users/{shop}/pushTokens/{deviceId}` with `role: "owner"`.
+2. A staff member edits an entry. `updateTransaction()` already knows the editor's role.
+   Only when `role === "staff"` (owner edits do not) it appends a small note to
+   `users/{shop}/pushQueue/{id}` with editor, date, entry type, changes and reason.
+3. Each minute the Worker reads `users?shallow=true`, checks each shop's `pushQueue`, and sends
+   a data-only FCM message to that shop's `pushTokens` rows where `role === "owner"`.
+4. `cashbook/sw.js` receives the `push` event and draws the notification; tapping it opens or
+   focuses that Cashbook host and goes to `#home`.
+5. The queue note is cleared and dead tokens are pruned.
+
+Both `pushTokens` and `pushQueue` live under the existing `/users/{shop}` node so the current
+Cashbook rules / permissions continue to allow the app to write them. Signing out (or a staff
+login on the same device) removes that device's token.
+
 ## Notes
 
 - **Dead tokens are pruned.** When FCM reports a token as unregistered, that row is deleted, so
@@ -106,7 +155,9 @@ draws the notification and the icon, badge and tag would be out of our hands.
   the shop next opens the app, and a reminder that retried forever would become spam.
 - **Cost: nothing, and no card.** Cloudflare's free plan includes cron triggers. One run a
   minute is 1,440 invocations a day against a 100,000/day allowance. An idle run makes
-  `2 + (number of shops)` subrequests — 11 at nine shops, against a 50-per-invocation limit.
+  `2 + (number of shops)` subrequests for the service app; once Cashbook push is configured it
+  adds `1 + (number of users)` for the Cashbook queue checks (12 at eleven shops/users, so ~23
+  total at nine shops), still under the 50-per-invocation limit.
   FCM itself is free and unlimited on every Firebase plan, and the Realtime Database reads
   here are a few hundred bytes a minute. Nothing in this design needs a paid tier.
 - **Watch this as the shop list grows.** The per-shop reminder read is what scales: past
@@ -119,7 +170,10 @@ draws the notification and the icon, badge and tag would be out of our hands.
 - **Accuracy.** A one-minute cron means a reminder lands within about a minute of its time.
   Cloudflare schedules crons on a best-effort basis, so treat that as "within a minute or
   two", not to the second.
-- **Security.** `FIREBASE_SERVICE_ACCOUNT` is a Cloudflare secret, never in this repo. If it
-  ever leaks, revoke that key in the Firebase console and generate a new one. Note that the
-  database currently has **no security rules**, so push tokens — and all customer data — are
-  world-readable; that is tracked separately in `firebase/SECURITY-AUDIT.md`.
+- **Security.** `FIREBASE_SERVICE_ACCOUNT` and `CASHBOOK_SERVICE_ACCOUNT` are Cloudflare
+  secrets, never in this repo. If either leaks, revoke that key in the matching Firebase
+  console and generate a new one. Note that the databases currently have **no enforced
+  security rules**, so push tokens — and all customer data — may be readable; that is tracked
+  separately in `firebase/SECURITY-AUDIT.md`. Also remember owner-vs-staff is a client-side
+  display role in Cashbook (staff share the owner's login), so the alert is an audit
+  convenience, not a tamper-proof security control.

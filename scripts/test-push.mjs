@@ -12,7 +12,10 @@
  *
  *   node scripts/test-push.mjs
  */
-import worker, { selectDue, buildMessage, isDeadToken, getCachedAccessToken, _resetTokenCache, sweep } from '../push-worker/worker.js';
+import worker, {
+  selectDue, buildMessage, isDeadToken, getCachedAccessToken, _resetTokenCache, sweep,
+  selectCashbookNotifications, buildCashbookMessage, sweepCashbook
+} from '../push-worker/worker.js';
 import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
@@ -374,6 +377,111 @@ console.log('\nThe secret scanner still catches a real key');
     } finally { try { unlinkSync(probe); } catch {} }
     ck(`scripts/check.mjs still refuses ${what}`, refused, why);
   }
+}
+
+console.log('\nCashbook staff-edit alerts');
+{
+  const q = selectCashbookNotifications({
+    b: { editor: 'A', at: 2 },
+    a: { editor: 'B', at: 1 },
+    bad: null,
+  });
+  ck('queued edits are picked up oldest first with their id',
+     q.length === 2 && q[0].id === 'a' && q[1].id === 'b', JSON.stringify(q));
+  ck('empty/missing queue is safe',
+     selectCashbookNotifications(null).length === 0 && selectCashbookNotifications({}).length === 0);
+
+  const note = {
+    editor: 'Arun',
+    dateISO: '2026-12-29',
+    entryType: 'in',
+    entryKey: 'k-1',
+    changes: 'Cash: ₹500 → ₹450',
+    reason: 'wrong amount',
+    at: NOW,
+  };
+  const m = buildCashbookMessage('cb-token', 'demoshop', note).message;
+  ck('cashbook push is data-only', !m.notification && !!m.data);
+  ck('cashbook title names the staff editor', /Arun/.test(m.data.title), m.data.title);
+  ck('cashbook body has type, date, change and reason',
+     /IN/.test(m.data.body) && /2026-12-29/.test(m.data.body) &&
+     /500/.test(m.data.body) && /wrong amount/.test(m.data.body), m.data.body);
+  ck('every cashbook data value is a string',
+     Object.values(m.data).every(v => typeof v === 'string'), JSON.stringify(m.data));
+  ck('cashbook tag is safe for a notification tag',
+     /^cashbook-edit-demoshop-2026-12-29-in-k-1$/.test(m.data.tag), m.data.tag);
+  const sparse = buildCashbookMessage('t', 's', { editor: '', entryKey: 'weird/key' }).message;
+  ck('cashbook message copes with missing fields and odd keys',
+     sparse.data.title.length > 0 && sparse.data.body.length > 0 &&
+     !/[^a-zA-Z0-9_-]/.test(sparse.data.tag), JSON.stringify(sparse.data));
+
+  let missing = null;
+  try { await sweepCashbook({}); } catch (e) { missing = e; }
+  ck('cashbook sweep names its own secret when missing',
+     /CASHBOOK_SERVICE_ACCOUNT is not set/.test(missing?.message || ''), missing?.message);
+
+  const cbCode = readFileSync('cashbook/sw.js', 'utf8');
+  const listeners = {};
+  const shown = [];
+  const opened = [];
+  const fakeSelf = {
+    addEventListener: (t, fn) => { listeners[t] = fn; },
+    registration: {
+      scope: 'https://mobifixer.vercel.app/cashbook/',
+      showNotification: (title, opts) => { shown.push({ title, opts }); return Promise.resolve(); },
+    },
+    clients: {
+      matchAll: async () => [],
+      openWindow: async (url) => { opened.push(url); },
+    },
+  };
+  new Function('self', 'clients', cbCode)(fakeSelf, fakeSelf.clients);
+  ck('cashbook sw handles push', typeof listeners.push === 'function');
+  ck('cashbook sw handles notification click', typeof listeners.notificationclick === 'function');
+  listeners.push({
+    data: { json: () => ({ data: { title: 'Cashbook edit by Arun', body: 'IN • Cash', tag: 'x', hash: '#home' } }) },
+    waitUntil: () => {},
+  });
+  ck('cashbook sw draws the pushed title/body',
+     shown[0]?.title === 'Cashbook edit by Arun' && /Cash/.test(shown[0]?.opts.body || ''),
+     JSON.stringify(shown[0]));
+  ck('cashbook sw uses a cashbook-relative icon',
+     shown[0]?.opts.icon === './assets/icons/icon.png', shown[0]?.opts.icon);
+
+  await listeners.notificationclick({
+    notification: { close: () => {}, data: { hash: '#home' } },
+    waitUntil: (p) => p,
+  });
+  ck('clicking opens the cashbook scope on either host',
+     opened[0] === 'https://mobifixer.vercel.app/cashbook/#home', opened[0]);
+
+  const main = readFileSync('cashbook/main.js', 'utf8');
+  const compact = main.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
+  ck('cashbook registers its own service worker relatively',
+     /serviceWorker\.register\('\.\/sw\.js'\)/.test(compact));
+  ck('cashbook stores owner push tokens in its project',
+     /users\/\$\{username\}\/pushTokens\/\$\{cashbookPushDeviceId\(\)\}/.test(compact));
+  ck('cashbook marks registered devices as owner only',
+     /role:\s*'owner'/.test(compact));
+  ck('staff edits queue a notification after the entry update',
+     /itemRef\.update[\s\S]{0,500}queueCashbookEditNotification/.test(compact));
+  ck('owner edits do not queue a notification',
+     /editorRole === 'staff'[\s\S]{0,200}queueCashbookEditNotification/.test(compact));
+  ck('cashbook queues under the same shop node the worker reads',
+     /users\/\$\{username\}\/pushQueue/.test(compact) &&
+     /users\/\$\{shop\}\/pushQueue/.test(readFileSync('push-worker/worker.js', 'utf8')));
+  ck('sign-out removes the device token (both sign-out paths)',
+     (compact.match(/unregisterCashbookPush\(\)/g) || []).length >= 4,
+     String((compact.match(/unregisterCashbookPush\(\)/g) || []).length));
+  ck('edit alert toggle exists in settings for owners',
+     /id="editAlerts"/.test(readFileSync('cashbook/index.html', 'utf8')));
+
+  const wsrc = readFileSync('push-worker/worker.js', 'utf8');
+  ck('worker sends only to owner tokens in cashbook',
+     /t\.role === 'owner'/.test(wsrc));
+  ck('worker uses the cashbook project id for FCM', /projectId/.test(wsrc));
+  ck('worker clears queued cashbook notes after processing',
+     /dbDelete\(cbEnv, `users\/\$\{shop\}\/pushQueue\/\$\{note\.id\}`/.test(wsrc));
 }
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

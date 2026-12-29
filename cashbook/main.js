@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.8.4'
+    const VERSION_CODE = 'v2.9.0'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -114,6 +114,7 @@ function _invalidateCache(dateISO) {
       specialDayEffects: true,
       autoSetDailyGoal:false,
       enableAI:true,
+      editAlerts: false,
     };
     
     const addOpeningBalanceBtn = `<span class="add-ob-button" id='addObBtn'>Add OB</span>`
@@ -127,6 +128,14 @@ function _invalidateCache(dateISO) {
     appId: "1:974600242853:web:1bce6de6e6bb4512342f4c"
   };
     // ------------------------ END CONFIG --------------------
+
+// Public Web Push certificate for the Cashbook Firebase project (recat-auth-test).
+// Firebase console -> Project settings -> Cloud Messaging -> Web Push certificates.
+// This key is public by design and safe to commit. While it is empty the edit
+// alert toggle explains that push is not configured yet; nothing else changes.
+const CASHBOOK_PUSH_VAPID_KEY = 'BMJBxXZdIuQE-FyXpMOwdOhrYQttBcAbX8x8qk_obsArwWsBMhZsoYLLguZvII66OpQbAEasuv2AhidzbnSQWnE';
+const CASHBOOK_MESSAGING_SDK_URL =
+  'https://www.gstatic.com/firebasejs/9.22.2/firebase-messaging-compat.js';
 
 
 
@@ -955,6 +964,7 @@ Sign out</button>
          status: 'logout'
         }))()
             }
+       try { await unregisterCashbookPush(); } catch (_) {}
        auth.signOut();
        localStorage.clear()
      });
@@ -1014,7 +1024,11 @@ Sign out</button>
     
     const user = snap.val();
     handleStaffAccessControl(user);
-    
+
+    // Keep this device's push registration in step with the signed-in role:
+    // owners refresh their token, staff never keep an owner token behind.
+    initCashbookPushForSession();
+
     $('#dashThisMonth').click()
     // Realtime listeners are now attached range-scoped, inside the
     // dashboard Today/This Month/Load handlers (see attachRangeListeners
@@ -1121,6 +1135,7 @@ checkUserClickFeedback()
 let appSettings = loadSettings();
 let prevSettings = { ...appSettings }; 
 
+syncEditAlertsUI();
 
 const saveSettings = () => {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
@@ -1172,6 +1187,65 @@ document.querySelector('#autoGoal').onclick=(e)=>{
   appSettings.autoSetDailyGoal = e.target.checked;
   saveSettings()
 }
+
+document.querySelector('#editAlerts')?.addEventListener('change', async (e) => {
+  const toggle = e.target;
+  const wantOn = toggle.checked;
+
+  if (!isOwner) {
+    toggle.checked = false;
+    showTopToast('Only the shop owner can enable edit alerts.', 'warning');
+    return;
+  }
+
+  if (!wantOn) {
+    appSettings.editAlerts = false;
+    saveSettings();
+    await unregisterCashbookPush();
+    syncEditAlertsUI();
+    showTopToast('Staff edit alerts turned off on this device.', 'info');
+    return;
+  }
+
+  if (!CASHBOOK_PUSH_VAPID_KEY) {
+    toggle.checked = false;
+    showTopToast('Push notifications are not configured yet.', 'warning');
+    return;
+  }
+  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+    toggle.checked = false;
+    showTopToast('This browser does not support push notifications.', 'error');
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    toggle.checked = false;
+    showTopToast('Notifications are blocked. Allow them in browser settings and try again.', 'warning');
+    return;
+  }
+
+  toggle.disabled = true;
+  const result = await registerCashbookPush({ requestPermission: true });
+  toggle.disabled = false;
+
+  if (result !== 'ok') {
+    toggle.checked = false;
+    appSettings.editAlerts = false;
+    saveSettings();
+    const msg = result === 'not-granted'
+      ? 'Notification permission was not allowed.'
+      : result === 'unsupported'
+        ? 'This browser cannot deliver background notifications.'
+        : 'Could not enable push notifications. Please try again.';
+    showTopToast(msg, 'warning');
+    syncEditAlertsUI();
+    return;
+  }
+
+  appSettings.editAlerts = true;
+  saveSettings();
+  syncEditAlertsUI();
+  showTopToast('Edit alerts on — this device will notify you when staff edits entries.', 'info');
+});
 
 const vibrate = (pattern = 50) => {
   if (!appSettings.vibration) return;
@@ -1904,10 +1978,222 @@ async function updateTransaction(dateISO, type, key, oldData, newData) {
     editHistory: [...existingHistory, editEntry],
   });
 
+  // Staff edits notify the owner's registered devices; owner edits stay quiet.
+  if (editorRole === 'staff') {
+    void queueCashbookEditNotification({
+      dateISO,
+      type,
+      key,
+      oldData,
+      newData,
+      changes,
+      reason: editEntry.reason,
+      editorName,
+    });
+  }
+
   vibrate(15);
   showTopToast('Transaction updated', 'info');
   _invalidateCache(dateISO);
   loadForDate(dateISO);
+}
+
+// ── Staff edit push alerts (owner devices) ───────────────────────────────
+// The browser never talks to FCM's send API: it only registers its own token
+// and, on a staff edit, appends a small job to users/<shop>/pushQueue.
+// push-worker sweeps that queue and sends to the shop owner's tokens.
+function cashbookPushSupported() {
+  return 'Notification' in window &&
+    'serviceWorker' in navigator &&
+    'PushManager' in window;
+}
+
+function cashbookPushDeviceId() {
+  let id = localStorage.getItem('CASHBOOK_PUSH_DEVICE_ID');
+  if (!id) {
+    id = 'cbd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+    localStorage.setItem('CASHBOOK_PUSH_DEVICE_ID', id);
+  }
+  return id;
+}
+
+function syncEditAlertsUI() {
+  const field = document.querySelector('#editAlertsField');
+  const toggle = document.querySelector('#editAlerts');
+  const hint = document.querySelector('#editAlertsHint');
+  if (!field || !toggle) return;
+
+  if (!isOwner) {
+    field.style.display = 'none';
+    toggle.checked = false;
+    toggle.disabled = true;
+    return;
+  }
+  field.style.display = '';
+
+  const supported = cashbookPushSupported();
+  const configured = !!CASHBOOK_PUSH_VAPID_KEY;
+  const granted = supported && Notification.permission === 'granted';
+  const active = !!(appSettings.editAlerts && configured && granted);
+
+  toggle.checked = active;
+  toggle.disabled = !supported || !configured;
+
+  if (hint) {
+    if (!configured) hint.textContent = 'Push notifications are not configured yet';
+    else if (!supported) hint.textContent = 'Not supported on this browser';
+    else if (Notification.permission === 'denied') hint.textContent = 'Notifications are blocked in browser settings';
+    else if (active) hint.textContent = 'On — this device gets a push when staff edits an entry';
+    else hint.textContent = 'Push notification when staff edits an entry';
+  }
+}
+
+let _cashbookMessagingSdk = null;
+function loadCashbookMessagingSdk() {
+  if (window.firebase && typeof window.firebase.messaging === 'function') return Promise.resolve();
+  if (!_cashbookMessagingSdk) {
+    _cashbookMessagingSdk = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = CASHBOOK_MESSAGING_SDK_URL;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        _cashbookMessagingSdk = null;
+        reject(new Error('Could not load the messaging SDK'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return _cashbookMessagingSdk;
+}
+
+async function getCashbookServiceWorkerRegistration() {
+  const reg = await navigator.serviceWorker.register('./sw.js');
+  if (reg.active) return reg;
+
+  const worker = reg.installing || reg.waiting;
+  if (worker && worker.state !== 'activated') {
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      worker.addEventListener('statechange', () => { if (worker.state === 'activated') finish(); });
+      setTimeout(finish, 5000);
+      if (worker.state === 'activated') finish();
+    });
+  }
+  return reg;
+}
+
+async function registerCashbookPush({ requestPermission = false } = {}) {
+  if (!CASHBOOK_PUSH_VAPID_KEY) return 'not-configured';
+  if (!username) return 'no-shop';
+  if (!cashbookPushSupported()) return 'unsupported';
+  if (!isOwner) return 'not-owner';
+
+  if (Notification.permission !== 'granted') {
+    if (!requestPermission) return 'not-granted';
+    const permission = await Notification.requestPermission().catch(() => 'default');
+    if (permission !== 'granted') return 'not-granted';
+  }
+
+  try {
+    const reg = await getCashbookServiceWorkerRegistration();
+    await loadCashbookMessagingSdk();
+
+    if (typeof firebase.messaging.isSupported === 'function') {
+      // Compat returns a boolean synchronously; the modular SDK returns a
+      // Promise. Awaiting handles both.
+      const supported = await firebase.messaging.isSupported();
+      if (!supported) return 'unsupported';
+    }
+
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({
+      vapidKey: CASHBOOK_PUSH_VAPID_KEY,
+      serviceWorkerRegistration: reg,
+    });
+    if (!token) return 'no-token';
+
+    await db.ref(`users/${username}/pushTokens/${cashbookPushDeviceId()}`).set({
+      token,
+      role: 'owner',
+      author: fullname || 'Unknown',
+      ua: (navigator.userAgent || '').slice(0, 120),
+      updatedAt: Date.now(),
+    });
+    return 'ok';
+  } catch (err) {
+    console.warn('Cashbook push registration skipped:', err && err.message);
+    return 'error:' + ((err && err.message) || 'unknown');
+  }
+}
+
+async function unregisterCashbookPush() {
+  if (!username) return;
+  const deviceId = cashbookPushDeviceId(); // capture before localStorage may clear
+  try {
+    await db.ref(`users/${username}/pushTokens/${deviceId}`).remove();
+  } catch (_) {}
+
+  try {
+    if (window.firebase && typeof window.firebase.messaging === 'function') {
+      const supported = typeof firebase.messaging.isSupported === 'function'
+        ? await firebase.messaging.isSupported()
+        : false;
+      if (supported) {
+        const messaging = firebase.messaging();
+        if (typeof messaging.deleteToken === 'function') await messaging.deleteToken();
+      }
+    }
+  } catch (_) {}
+}
+
+function initCashbookPushForSession() {
+  syncEditAlertsUI();
+
+  if (!isOwner) {
+    // A shared device that is now signed in as staff must not keep receiving
+    // the owner's edit alerts.
+    void unregisterCashbookPush();
+    return;
+  }
+
+  if (!appSettings.editAlerts || !CASHBOOK_PUSH_VAPID_KEY) return;
+  if (!cashbookPushSupported() || Notification.permission !== 'granted') return;
+
+  registerCashbookPush().then((result) => {
+    if (result !== 'ok') console.warn('Cashbook push refresh:', result);
+    syncEditAlertsUI();
+  });
+}
+
+async function queueCashbookEditNotification({
+  dateISO,
+  type,
+  key,
+  oldData,
+  newData,
+  changes,
+  reason,
+  editorName,
+}) {
+  if (!username) return;
+  try {
+    await db.ref(`users/${username}/pushQueue`).push({
+      editor: editorName || 'Staff',
+      role: 'staff',
+      dateISO,
+      entryType: type,
+      entryKey: key,
+      entryName: newData.name || oldData.name || '',
+      changes: changes.join(', '),
+      reason: (reason || '').trim(),
+      at: Date.now(),
+    });
+  } catch (err) {
+    // Alerts are a bonus; an edit must still succeed if the queue write fails.
+    console.warn('Cashbook edit notification not queued:', err && err.message);
+  }
 }
 
 
@@ -3171,7 +3457,7 @@ function renderDashboard(dayTotals, aggs, animate = false, singleDayData = null)
   const labels = dayTotals.map(d=>d.date.slice(5)); // MM-DD
   // mine
   const fullscreenChart=document.querySelector('.fullscreenChart')
-drawSparklineFullscreen(fullscreenChart, nets, labels, animate)
+drawSparklineFullscreen(fullscreenChart, nets, [], labels, animate)
   
   const chartEl = document.querySelector('#dashChart');
   const chartElSvg = document.querySelector('#dashChart');
@@ -3358,10 +3644,11 @@ function drawDayTimeline(container, data, dateISO, animate = false) {
 // Draw a dual-line SVG sparkline (Income + Expense)
 function drawSparkline(container, valuesIn, valuesOut, labels, animate = false) {
   if (!valuesIn?.length && !valuesOut?.length) return;
-  
-  const len = Math.max(valuesIn.length, valuesOut.length);
-  const safeIn  = Array.from({length: len}, (_, i) => valuesIn[i]  ?? 0);
-  const safeOut = Array.from({length: len}, (_, i) => valuesOut[i] ?? 0);
+
+  const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const len = Math.max(valuesIn?.length || 0, valuesOut?.length || 0);
+  const safeIn  = Array.from({length: len}, (_, i) => num(valuesIn?.[i]));
+  const safeOut = Array.from({length: len}, (_, i) => num(valuesOut?.[i]));
 
   const rect = container.getBoundingClientRect();
   const w = rect.width, pad = 10;
@@ -3477,9 +3764,11 @@ function drawSparkline(container, valuesIn, valuesOut, labels, animate = false) 
 function drawSparklineFullscreen(container, valuesIn, valuesOut, labels, animate = false) {
   if (!valuesIn?.length && !valuesOut?.length) return;
 
-  const len = Math.max(valuesIn.length, valuesOut.length);
-  const safeIn = Array.from({ length: len }, (_, i) => valuesIn[i] ?? 0);
-  const safeOut = Array.from({ length: len }, (_, i) => valuesOut[i] ?? 0);
+  const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const len = Math.max(valuesIn?.length || 0, valuesOut?.length || 0);
+  const safeIn = Array.from({ length: len }, (_, i) => num(valuesIn?.[i]));
+  // valuesOut is optional: the fullscreen net chart has a single line.
+  const safeOut = Array.from({ length: valuesOut?.length || 0 }, (_, i) => num(valuesOut?.[i]));
 
   const svgW = window.innerHeight * 1.8; // landscape width
   const svgH = window.innerWidth * 0.9;  // proportional height
@@ -4999,7 +5288,8 @@ document.getElementById('profile')?.addEventListener('click', e => {
     // Override the overlay confirm button to call signOut
     const btn = document.getElementById('confirmBtn');   // ← was 'alertBtn'
     if (btn) {
-      btn.onclick = () => {
+      btn.onclick = async () => {
+  try { await unregisterCashbookPush(); } catch (_) {}
   firebase.auth().signOut()
     .then(() => {
       localStorage.clear();
@@ -5402,7 +5692,7 @@ You have FOUR modes and you pick automatically per message:
    - Cash in Hand: Between 5:00 PM and 11:00 PM, type the physically counted drawer cash in 'Today's Cash in Hand' and tap Save. This is a recorded count, never a computed total.
    - Actions & Shop Tools: 'Set Reminder' and 'Set Goal' (or 'Set now' on the Target card) configure reminders and a daily sales target; 'Day-End Cash Reconciliation', the Physical Note Denomination Counter, and the daily recharge popup help close out the day's cash.
    - Profile & Account: In the Profile tab, edit Full Name, Shop Display Name, and Phone / WhatsApp using each field's edit icon. Shop Username is fixed; Email is managed via Firebase Auth; Member Since shows the join date. Under SECURITY, tap 'Change Password' to email a reset link, or 'Sign Out'. A Feedback section is at the bottom.
-   - Settings & Customization: Toggle Auto Suggestion, Enable Vibration, Auto Daily Goal, Special Day Effects, and AI Assistant; manage your Gemini API Key (with 'Test key') and optional Groq fallback key; switch Light / Dark appearance; open Documentation under ABOUT for how-to guides. App Version: Mobifixer Cashbook ${VERSION_CODE}.
+   - Settings & Customization: Toggle Auto Suggestion, Enable Vibration, Auto Daily Goal, Special Day Effects, AI Assistant, and Staff Edit Alerts (owner only: push notification when a staff member edits an entry); manage your Gemini API Key (with 'Test key') and optional Groq fallback key; switch Light / Dark appearance; open Documentation under ABOUT for how-to guides. App Version: Mobifixer Cashbook ${VERSION_CODE}.
    - Ask AI tab: Ask by typing or using the mic (ML / EN language toggle; Malayalam or English voice dictation). Replies stream in word by word and can be stopped with the Stop button. Tap the speaker icon on any reply to read it aloud (opt-in via the top Read-aloud toggle, using a Malayalam or English voice). Tap quick chips for suggestions or 'Clear' to reset the chat. Uses Gemini first with automatic Groq fallback when rate-limited; requires an API key set in Settings.
    - Other UI details: Toast notifications appear at the top (green = success, amber = warning, red = error, blue = info). The read-only console viewer (Logs button) is hidden until Developer Mode is unlocked by tapping the App Version 6 times.
 

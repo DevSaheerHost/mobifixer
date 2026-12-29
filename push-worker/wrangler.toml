@@ -9,11 +9,18 @@ crons = ["* * * * *"]
 [vars]
 PROJECT_ID = "c24o-c038b"
 DATABASE_URL = "https://c24o-c038b-default-rtdb.firebaseio.com"
+# Cashbook uses its own Firebase project; the Worker reads its push queue/tokens
+# with CASHBOOK_SERVICE_ACCOUNT and sends through CASHBOOK_PROJECT_ID.
+CASHBOOK_PROJECT_ID = "recat-auth-test"
+CASHBOOK_DATABASE_URL = "https://recat-auth-test-default-rtdb.firebaseio.com"
 
 # Secrets are NOT set here — they would end up in git. Set them after deploy:
 #
 #   wrangler secret put FIREBASE_SERVICE_ACCOUNT < service-account.json
 #   wrangler secret put RUN_KEY                    (any random string; enables /run)
+#   wrangler secret put CASHBOOK_SERVICE_ACCOUNT < cashbook-service-account.json
+#     (service account from the Cashbook project, recat-auth-test; optional until
+#      staff-edit alerts are enabled, but required for those to send)
 #
 # Redirect the service account from the FILE. Do not paste it at the prompt:
 # the prompt reads a single line, and the key JSON is multi-line, so pasting
