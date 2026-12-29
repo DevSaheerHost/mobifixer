@@ -233,9 +233,9 @@ console.log('\nSearch finds a customer by the other number they gave');
   ck('and guards against records that have none',
      /!!item\.altNumber && String\(item\.altNumber\)/.test(main));
   ck('alongside sn, name, number and complaint',
-     /String\(item\.sn\)\.includes\(query\)/.test(main)
-       && /item\.number\.includes\(query\)/.test(main)
-       && /complaintText\.includes\(q\)/.test(main));
+     /String\(item\.sn(?:\s*\?\?\s*"")?\)\.includes\(query\)/.test(main)
+       && /String\(item\.number(?:\s*\?\?\s*"")?\)\.includes\(query\)/.test(main)
+       && /(?:String\(complaintText(?:\s*\?\?\s*"")?\)|complaintText)\.includes\(q\)/.test(main));
 }
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

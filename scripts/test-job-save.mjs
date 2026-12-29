@@ -743,7 +743,7 @@ console.log('\nThe day, and the index behind it');
 console.log('\nOdds and ends');
 {
   ck('the search finds a complaint, not just the device',
-     /complaintText\.includes\(q\)/.test(main));
+     /(?:String\(complaintText(?:\s*\?\?\s*"")?\)|complaintText)\.includes\(q\)/.test(main));
   ck('it looks in every device on the job',
      /item\.devices\.map\(d => d\?\.complaints \|\| ''\)/.test(main));
   ck('the empty priority-view shell is gone', !/priority-view/.test(html));
