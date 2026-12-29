@@ -2128,22 +2128,26 @@ body{padding-bottom:76px}
   color: var(--accent);
   border-radius: 5px;
   font-weight: 500;
+
+  -webkit-transform-origin: center;
+  transform-origin: center;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
   
   animation: showNavAmount 0.4s ease-out;
-  
-  p{
-    margin: 0;
-    padding: 0;
-    transition: all .2s ease;
-    
-  }
-  span{
-    font-weight: bold;
-    /* color: #646464; */
-  }
-  .day{
-    flex: 1;
-  }
+}
+.search-wrapper .detail .box p{
+  margin: 0;
+  padding: 0;
+  transition: all .2s ease;
+}
+.search-wrapper .detail .box span{
+  font-weight: bold;
+  /* color: #646464; */
+}
+.search-wrapper .detail .box .day{
+  flex: 1;
 }
 .search-wrapper .detail .box.yd{
   animation: showNavAmount 0.5s ease-out;
@@ -2165,9 +2169,9 @@ body{padding-bottom:76px}
 
 .search-wrapper.isSearchFocus{
   display: block;
-  .detail{
-    display: none;
-  }
+}
+.search-wrapper.isSearchFocus .detail{
+  display: none;
 }
 /* ── CARD POLISH ── */
 .card{
