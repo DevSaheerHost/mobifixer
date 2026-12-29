@@ -3684,6 +3684,43 @@ body.dark .ai-model .ai-bubble,
   50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
 }
 
+.ai-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  padding: 6px 10px;
+}
+.ai-header-btn.active {
+  background: rgba(11,162,255,0.16);
+  color: #0BA2FF;
+  border-color: rgba(11,162,255,0.45);
+}
+.ai-tts-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  padding: 2px 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.ai-tts-btn.speaking,
+.ai-tts-btn:hover { opacity: 1; color: #0BA2FF; }
+#aiStopBtn {
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
 .ai-test-key-btn {
   background: rgba(11,162,255,0.12);
   color: #0BA2FF;

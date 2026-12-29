@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.7.1'
+    const VERSION_CODE = 'v2.8.0'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -4999,7 +4999,8 @@ const AI_GROQ_MODELS = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
 // Gemini endpoint: direct with the user's own key, else via the proxy (no key in client).
 function aiGeminiUrl(subpath) {
   const uk = geminiUserKey();
-  if (uk) return `https://generativelanguage.googleapis.com/${subpath}?key=${encodeURIComponent(uk)}`;
+  const sep = subpath.includes('?') ? '&' : '?';
+  if (uk) return `https://generativelanguage.googleapis.com/${subpath}${sep}key=${encodeURIComponent(uk)}`;
   return `${AI_PROXY}/gemini/${subpath}`;
 }
 
@@ -5321,7 +5322,7 @@ You have FOUR modes and you pick automatically per message:
    - Actions & Shop Tools: 'Set Reminder' and 'Set Goal' (or 'Set now' on the Target card) configure reminders and a daily sales target; 'Day-End Cash Reconciliation', the Physical Note Denomination Counter, and the daily recharge popup help close out the day's cash.
    - Profile & Account: In the Profile tab, edit Full Name, Shop Display Name, and Phone / WhatsApp using each field's edit icon. Shop Username is fixed; Email is managed via Firebase Auth; Member Since shows the join date. Under SECURITY, tap 'Change Password' to email a reset link, or 'Sign Out'. A Feedback section is at the bottom.
    - Settings & Customization: Toggle Auto Suggestion, Enable Vibration, Auto Daily Goal, Special Day Effects, and AI Assistant; manage your Gemini API Key (with 'Test key') and optional Groq fallback key; switch Light / Dark appearance; open Documentation under ABOUT for how-to guides. App Version: Mobifixer Cashbook ${VERSION_CODE}.
-   - Ask AI tab: Ask about cash, GPay, profit, entries, edits, or app usage, or tap the quick chips. Chat can be cleared with 'Clear'. Uses Gemini first with automatic Groq fallback when rate-limited; requires an API key set in Settings.
+   - Ask AI tab: Ask by typing or using the mic (ML / EN language toggle; Malayalam or English voice dictation). Replies stream in word by word and can be stopped with the Stop button. Tap the speaker icon on any reply to read it aloud (opt-in via the top Read-aloud toggle, using a Malayalam or English voice). Tap quick chips for suggestions or 'Clear' to reset the chat. Uses Gemini first with automatic Groq fallback when rate-limited; requires an API key set in Settings.
    - Other UI details: Toast notifications appear at the top (green = success, amber = warning, red = error, blue = info). The read-only console viewer (Logs button) is hidden until Developer Mode is unlocked by tapping the App Version 6 times.
 
 You KNOW who you're talking to and the shop's details — the CURRENT USER line and SHOP PROFILE are provided below with the data. If the user asks "what is my name" / "who am I", answer with their name from CURRENT USER. Use the SHOP PROFILE to answer questions about the shop name, owner, staff, phone, email, or how long they've been a member.
@@ -5350,7 +5351,7 @@ DEVELOPER PROFILE — Saheer Babu (share only when the user wants to know more):
 
 Today's date and the ledger follow.`;
 
-async function aiAsk() {
+async function aiAsk(onChunk = null, signal = null) {
   if (!aiConfigured()) { showTopToast('AI is not set up yet — add a key in Settings.', 'warning'); location.hash = 'settings'; return null; }
   let ledger = '';
   try { ledger = await aiGetLedgerText(true); } catch (e) { ledger = '(ledger unavailable)'; }
@@ -5370,7 +5371,7 @@ async function aiAsk() {
   };
 
   try {
-    return await aiGenerate(body);                // primary: Gemini
+    return await aiGenerate(body, onChunk, signal); // primary: Gemini
   } catch (err) {
     // Gemini exhausted/unavailable → fall back to Groq (proxy or user's own key)
     const groqAvailable = !!AI_PROXY || !!groqUserKey();
@@ -5378,7 +5379,7 @@ async function aiAsk() {
       ['RESOURCE_EXHAUSTED', 'NOT_FOUND', 'EMPTY', 'UNKNOWN', 'HTTP_500', 'HTTP_503'].includes(err.aiStatus);
     if (groqAvailable && canFallback) {
       try {
-        return await aiGroqGenerate(systemText, aiMessages.slice(-10));  // fallback: Groq
+        return await aiGroqGenerate(systemText, aiMessages.slice(-10), onChunk, signal); // fallback: Groq
       } catch (gerr) {
         throw (aiRank(gerr) >= aiRank(err) ? gerr : err); // surface the more meaningful error
       }
@@ -5387,27 +5388,91 @@ async function aiAsk() {
   }
 }
 
+// Read an SSE stream, calling onData for each "data: ..." JSON payload.
+// Returns gotEvents so a proxy that ignores streaming can still be parsed as plain JSON.
+async function aiReadSSE(res, onData) {
+  if (!res.body || typeof res.body.getReader !== 'function') return { gotEvents: false, fullText: '' };
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '', raw = '', gotEvents = false;
+  const handleLine = (line) => {
+    if (!line.startsWith('data:')) return;
+    const payload = line.slice(5).trim();
+    if (!payload || payload === '[DONE]') return;
+    gotEvents = true;
+    try { onData(JSON.parse(payload)); } catch (_) {}
+  };
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      raw += chunk;
+      buffer += chunk;
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() || '';
+      lines.forEach(handleLine);
+    }
+    const tail = decoder.decode();
+    raw += tail;
+    buffer += tail;
+    if (buffer) handleLine(buffer);
+  } finally {
+    try { reader.releaseLock(); } catch (_) {}
+  }
+  return { gotEvents, fullText: raw };
+}
+
 // Low-level call with real-error surfacing, 429 backoff, model fallback + discovery.
-async function aiGenerate(body) {
+async function aiGenerate(body, onChunk = null, signal = null) {
   let bestErr = null;
   const consider = (e) => { if (!bestErr || aiRank(e) >= aiRank(bestErr)) bestErr = e; };
 
   const tryModel = async (model) => {
-    const url = aiGeminiUrl(`v1beta/models/${model}:generateContent`);
+    const url = aiGeminiUrl(`v1beta/models/${model}:${onChunk ? 'streamGenerateContent?alt=sse' : 'generateContent'}`);
     const backoffs = [0, 1500, 4000]; // initial try + 2 retries for transient 429s
     for (let attempt = 0; attempt < backoffs.length; attempt++) {
       if (backoffs[attempt]) await aiSleep(backoffs[attempt]);
+      if (onChunk) onChunk('', true);
       let res;
       try {
-        res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal
+        });
       } catch (netErr) {
+        if (netErr.name === 'AbortError') throw netErr;
         consider(new AiError(navigator.onLine ? 'NETWORK' : 'OFFLINE', netErr.message));
         return null;
       }
       if (res.ok) {
-        const data = await res.json();
-        const text = ((data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [])
-          .map(p => p.text || '').join('').trim();
+        let text = '';
+        if (onChunk && res.body?.getReader) {
+          let streamed = '';
+          const { gotEvents, fullText } = await aiReadSSE(res, (data) => {
+            const delta = ((data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [])
+              .map(p => p.text || '').join('');
+            if (delta) { streamed += delta; onChunk(delta, false); }
+          });
+          if (!gotEvents && fullText) {
+            // Proxy buffered/ignored streaming and returned plain JSON
+            try {
+              const d = JSON.parse(fullText);
+              text = ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [])
+                .map(p => p.text || '').join('').trim();
+              if (text) onChunk(text, false);
+            } catch (_) {}
+          } else {
+            text = streamed.trim();
+          }
+        } else {
+          const data = await res.json();
+          text = ((data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [])
+            .map(p => p.text || '').join('').trim();
+          if (onChunk && text) onChunk(text, false);
+        }
         if (!text) { consider(new AiError('EMPTY', 'Model returned an empty response.')); return null; }
         _aiWorkingModel = model;
         return text;
@@ -5442,7 +5507,7 @@ async function aiGenerate(body) {
 }
 
 // Groq fallback (OpenAI-compatible chat completions). Throws AiError on failure.
-async function aiGroqGenerate(systemText, messages) {
+async function aiGroqGenerate(systemText, messages, onChunk = null, signal = null) {
   const oaMsgs = [{ role: 'system', content: systemText }].concat(
     messages.map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.text }))
   );
@@ -5456,18 +5521,43 @@ async function aiGroqGenerate(systemText, messages) {
   for (const model of AI_GROQ_MODELS) {
     for (const wait of [0, 1500]) {           // initial try + 1 retry for transient 429
       if (wait) await aiSleep(wait);
+      if (onChunk) onChunk('', true);
       let res;
       try {
         res = await fetch(groqUrl, {
           method: 'POST',
           headers: groqHeaders,
-          body: JSON.stringify({ model, messages: oaMsgs, temperature: 0.5 })
+          body: JSON.stringify({ model, messages: oaMsgs, temperature: 0.5, stream: !!onChunk }),
+          signal
         });
-      } catch (netErr) { consider(new AiError(navigator.onLine ? 'NETWORK' : 'OFFLINE', netErr.message)); break; }
+      } catch (netErr) {
+        if (netErr.name === 'AbortError') throw netErr;
+        consider(new AiError(navigator.onLine ? 'NETWORK' : 'OFFLINE', netErr.message));
+        break;
+      }
 
       if (res.ok) {
-        const d = await res.json();
-        const text = ((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim();
+        let text = '';
+        if (onChunk && res.body?.getReader) {
+          let streamed = '';
+          const { gotEvents, fullText } = await aiReadSSE(res, (data) => {
+            const delta = (data.choices && data.choices[0] && data.choices[0].delta && data.choices[0].delta.content) || '';
+            if (delta) { streamed += delta; onChunk(delta, false); }
+          });
+          if (!gotEvents && fullText) {
+            try {
+              const d = JSON.parse(fullText);
+              text = ((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim();
+              if (text) onChunk(text, false);
+            } catch (_) {}
+          } else {
+            text = streamed.trim();
+          }
+        } else {
+          const d = await res.json();
+          text = ((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim();
+          if (onChunk && text) onChunk(text, false);
+        }
         if (!text) { consider(new AiError('EMPTY', 'Groq returned an empty response.')); break; }
         return text;
       }
@@ -5632,6 +5722,9 @@ function aiRenderMessages() {
                 `<div class="ai-text">${aiFormat(m.text)}</div>` +
                 `<div class="ai-meta">` +
                   `<button class="ai-copy" data-i="${i}" title="Copy" aria-label="Copy message">${AI_COPY_ICON}</button>` +
+                  (m.role === 'model'
+                    ? `<button class="ai-tts-btn${aiSpeakingIndex === i ? ' speaking' : ''}" data-tts="${i}" title="Read aloud" aria-label="Read aloud">${AI_TTS_ICON}</button>`
+                    : '') +
                   (m.ts ? `<span class="ai-time">${aiTimeLabel(m.ts)}</span>` : '') +
                 `</div>` +
               `</div></div>`;
@@ -5668,17 +5761,49 @@ async function aiSendMessage(text) {
   aiSaveChat();
 
   const typing = aiShowTyping();
-  const sendBtn = document.getElementById('aiSend');
-  if (sendBtn) sendBtn.disabled = true;
+  const controller = new AbortController();
+  aiAbortController = controller;
+  aiSetGenerating(true);
+  let streamText = '';
+  let streaming = false;
+  const onChunk = (delta, reset) => {
+    if (reset) {
+      streamText = '';
+      if (typing) {
+        typing.classList.remove('ai-typing');
+        typing.innerHTML = '<div class="ai-bubble"><div class="ai-text"></div></div>';
+        streaming = true;
+      }
+      return;
+    }
+    if (!delta) return;
+    streamText += delta;
+    const target = typing?.querySelector('.ai-text');
+    if (target) {
+      target.innerHTML = aiFormat(streamText);
+      const box = document.getElementById('aiMessages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+  };
   try {
-    const reply = await aiAsk();
+    const reply = await aiAsk(onChunk, controller.signal);
     if (typing) typing.remove();
     if (reply == null) return;               // no key (already handled)
-    aiMessages.push({ role: 'model', text: reply, ts: Date.now() });
+    const finalText = (streaming && streamText.trim()) ? streamText.trim() : reply;
+    aiMessages.push({ role: 'model', text: finalText, ts: Date.now() });
     aiRenderMessages();
     aiSaveChat();
+    if (aiTtsEnabled()) aiSpeakText(finalText);
   } catch (err) {
     if (typing) typing.remove();
+    if (err.name === 'AbortError' || controller.signal.aborted) {
+      if (streamText.trim()) {
+        aiMessages.push({ role: 'model', text: streamText.trim(), ts: Date.now() });
+        aiRenderMessages();
+        aiSaveChat();
+      }
+      return;
+    }
     const status = err.aiStatus || err.message || 'UNKNOWN';
     const guide = aiGuidance(status);
     const raw = err.aiMessage ? `\n\n_${status}: ${err.aiMessage}_` : (guide ? '' : `\n\n_${status}_`);
@@ -5688,7 +5813,8 @@ async function aiSendMessage(text) {
     aiSaveChat();
     showTopToast(guide ? status.replace(/_/g, ' ').toLowerCase() : 'AI error — see chat', 'error');
   } finally {
-    if (sendBtn) sendBtn.disabled = false;
+    aiAbortController = null;
+    aiSetGenerating(false);
   }
 }
 
@@ -5843,6 +5969,87 @@ function aiStartListening() {
   aiBeginRecognition();
 }
 
+// ---- Read-aloud for AI replies (Web Speech Synthesis) ----
+const AI_TTS_KEY = 'CASHBOOK_AI_TTS';
+const AI_TTS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+let aiTtsOn = (() => {
+  try { return localStorage.getItem(AI_TTS_KEY) === '1'; } catch (_) { return false; }
+})();
+let aiSpeakingIndex = -1;
+let aiAbortController = null;
+
+function aiTtsAvailable() {
+  return typeof window !== 'undefined' && 'speechSynthesis' in window;
+}
+function aiTtsEnabled() { return aiTtsOn; }
+
+function aiSpeechClean(text) {
+  return String(text || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/[*_`#>|]/g, '')
+    .replace(/₹\s*/g, 'rupees ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function aiPickVoice(text) {
+  if (!aiTtsAvailable()) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (/[\u0D00-\u0D7F]/.test(text)) return voices.find(v => /^ml(-|_)/i.test(v.lang)) || null;
+  return voices.find(v => /^en-IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
+}
+
+function aiStopSpeaking() {
+  if (aiTtsAvailable()) window.speechSynthesis.cancel();
+  aiSpeakingIndex = -1;
+  document.querySelectorAll('.ai-tts-btn.speaking').forEach(b => b.classList.remove('speaking'));
+}
+
+function aiSpeakText(text, btn = null) {
+  if (!aiTtsAvailable()) { showTopToast('Read-aloud not supported in this browser', 'warning'); return; }
+  aiStopSpeaking();
+  const clean = aiSpeechClean(text);
+  if (!clean) return;
+  const isMalayalam = /[\u0D00-\u0D7F]/.test(clean);
+  const voice = aiPickVoice(clean);
+  if (isMalayalam && !voice) {
+    showTopToast('Malayalam voice not installed — add it in phone settings', 'warning');
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance(clean);
+  if (voice) utter.voice = voice;
+  utter.lang = voice?.lang || (isMalayalam ? 'ml-IN' : 'en-IN');
+  utter.rate = 1;
+  if (btn) {
+    btn.classList.add('speaking');
+    aiSpeakingIndex = Number(btn.dataset.tts);
+    utter.onend = utter.onerror = () => aiStopSpeaking();
+  }
+  window.speechSynthesis.speak(utter);
+}
+
+function aiSetTts(on) {
+  aiTtsOn = !!on;
+  try { localStorage.setItem(AI_TTS_KEY, aiTtsOn ? '1' : '0'); } catch (_) {}
+  const btn = document.getElementById('aiTtsToggle');
+  if (btn) {
+    btn.classList.toggle('active', aiTtsOn);
+    btn.title = aiTtsOn ? 'Read aloud: ON (tap to turn off)' : 'Read aloud: OFF (tap to turn on)';
+    btn.setAttribute('aria-pressed', String(aiTtsOn));
+  }
+  if (!aiTtsOn) aiStopSpeaking();
+}
+
+function aiSetGenerating(on) {
+  const sendBtn = document.getElementById('aiSend');
+  const stopBtn = document.getElementById('aiStopBtn');
+  if (sendBtn) sendBtn.style.display = on ? 'none' : '';
+  if (stopBtn) stopBtn.style.display = on ? 'flex' : 'none';
+}
+function aiStopGeneration() {
+  if (aiAbortController) aiAbortController.abort();
+}
+
 // ---- Wire up chat UI ----
 (function initAiChat() {
   aiLoadChat();
@@ -5873,10 +6080,23 @@ function aiStartListening() {
   if (langBtn) langBtn.addEventListener('click', () =>
     aiSetVoiceLang(aiVoiceLang === 'ml-IN' ? 'en-IN' : 'ml-IN'));
 
-  // Copy a message (delegated, since the list re-renders). Copies the RAW source
+  aiSetTts(aiTtsOn);
+  const ttsToggle = document.getElementById('aiTtsToggle');
+  if (ttsToggle) ttsToggle.addEventListener('click', () => aiSetTts(!aiTtsOn));
+  const stopBtn = document.getElementById('aiStopBtn');
+  if (stopBtn) stopBtn.addEventListener('click', aiStopGeneration);
+
+  // Copy / read-aloud (delegated, since the list re-renders). Copies the RAW source
   // text from aiMessages - not the rendered HTML.
   const msgBox = document.getElementById('aiMessages');
   if (msgBox) msgBox.addEventListener('click', async (e) => {
+    const ttsBtn = e.target.closest('.ai-tts-btn');
+    if (ttsBtn) {
+      const idx = Number(ttsBtn.dataset.tts);
+      if (aiSpeakingIndex === idx) aiStopSpeaking();
+      else aiSpeakText(aiMessages[idx]?.text || '', ttsBtn);
+      return;
+    }
     const btn = e.target.closest('.ai-copy');
     if (!btn) return;
     const msg = aiMessages[Number(btn.dataset.i)];
@@ -5905,8 +6125,10 @@ function aiStartListening() {
       if (page.classList.contains('active')) {
         _aiLedgerAt = 0;           // force fresh ledger on next question
         aiRenderMessages();
-      } else if (aiListening) {
-        aiStopListening();
+      } else {
+        if (aiListening) aiStopListening();
+        aiStopSpeaking();
+        aiStopGeneration();
       }
     }).observe(page, { attributes: true, attributeFilter: ['class'] });
   }

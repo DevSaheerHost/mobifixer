@@ -85,7 +85,7 @@
     "Firebase secure backup and sync",
     "Login via Email authentication"
   ],
-  "softwareVersion": "2.7.1",
+  "softwareVersion": "2.8.0",
   "keywords": "Mobifixer Cashbook, mobile service shop cashbook, GPay tracker, shop expense manager, daily income record, Firebase business app, Kerala tech project, Mobifixer, Saheer Babu"
 }
 </script>
@@ -715,7 +715,7 @@
             <div class="field-label">App Version</div>
             <div class="field-hint">Mobifixer Cashbook</div>
           </div>
-          <span class="field-locked-badge" style="background:#EEF2FF;color:#6A5ACD" id="app_version_ele">v2.7.1</span>
+          <span class="field-locked-badge" style="background:#EEF2FF;color:#6A5ACD" id="app_version_ele">v2.8.0</span>
         </div>
       </div>
 
@@ -884,7 +884,12 @@
         <i class="fa-solid fa-arrow-left"></i>
         <span style="font-weight:600;font-size:16px">✨ Ask Cashbook</span>
       </span>
-      <button id="aiClearChat" class="ai-clear-btn" title="Clear chat">Clear</button>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="aiTtsToggle" class="ai-clear-btn ai-header-btn" title="Read aloud: OFF (tap to turn on)" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button id="aiClearChat" class="ai-clear-btn" title="Clear chat">Clear</button>
+      </div>
     </div>
 
     <div class="ai-chat-wrap">
@@ -906,6 +911,9 @@
         <input type="text" id="aiInput" placeholder="Ask about your cash, GPay, profit…" autocomplete="off"/>
         <button type="submit" id="aiSend" aria-label="Send">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+        <button type="button" id="aiStopBtn" aria-label="Stop generating" title="Stop" style="display:none">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
         </button>
       </form>
     </div>
