@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.8.0'
+    const VERSION_CODE = 'v2.8.1'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -192,7 +192,7 @@ function formatDT(ts){ const d=new Date(ts); return `${d.toLocaleString()}`; }
 const handleInvalidAuthState = ()=>{
   localStorage.removeItem('CASHBOOK_USER_NAME')
   localStorage.removeItem('CASHBOOK_FULLNAME')
-  showToast('Session Timeout : 401');
+  // showToast('Session Timeout : 401');
   authView.style.display = 'block';
   mainView.style.display = 'none';
   if($('.dboard'))$('.dboard').style.display='none';
@@ -2384,9 +2384,9 @@ $('.loader').classList.remove('off')
       
   } catch(e){
   const obAmount = $('#obAmount')?.value
-  showPopUpBox({
-    text: `Couldn't add opening balance${obAmount? ` of ₹${obAmount}`:''}. Please try again.` ,
-    status: 'negative'
+  askUserPermission({
+    title: `Couldn't add opening Balance!.` ,
+    desc: `Couldn't add opening balance${obAmount? ` of ₹${obAmount}`:''}. Please try again.`
   })
       submitBtn.textContent='Add OB'
       submitBtn.disabled=false
@@ -3834,7 +3834,7 @@ if (shouldRunToday()) {
   showTopToast("Daily sync completed");
 }
 
-syncCashbook();
+if(username)syncCashbook();else showTopToast("Welcome back!")
 
 
 
