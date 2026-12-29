@@ -1328,6 +1328,19 @@ function filterData(data, searchValue) {
   };
 }
 
+// Restartable tap animation for the ALL / IN / OUT / Trash filter chips.
+function animateFilterChip(el) {
+  if (!el) return;
+  el.classList.remove('chip-animate');
+  void el.offsetWidth; // force reflow so repeated taps replay the animation
+  el.classList.add('chip-animate');
+  clearTimeout(el._chipAnimTimer);
+  el._chipAnimTimer = setTimeout(() => {
+    el.classList.remove('chip-animate');
+    delete el._chipAnimTimer;
+  }, 650);
+}
+
 
     // Key path per day
     function dayRoot(dateISO){ return `${username}/${dateISO}`; }
@@ -1391,13 +1404,17 @@ buttons.forEach(btn => {
     
   vibrate(10); // short, crisp, non-annoying
 
+    const clicked = e.currentTarget || e.target.closest('#in, #out, #all, #bin');
+    if (!clicked) return;
+
     buttons.forEach(b => b.classList.remove("active"));
-    e.target.classList.add("active");
+    clicked.classList.add("active");
+    animateFilterChip(clicked);
 document.querySelector('#today_summery_card').style.display='block'
-    if (e.target.id === 'in') renderType('in', data);
-    if (e.target.id === 'out') renderType('out', data);
-    if (e.target.id === 'all') renderEntries(data);
-    if (e.target.id === 'bin') {
+    if (clicked.id === 'in') renderType('in', data);
+    if (clicked.id === 'out') renderType('out', data);
+    if (clicked.id === 'all') renderEntries(data);
+    if (clicked.id === 'bin') {
       
       function dayRoot(dateISO){ return `${username}/recycleBin/${dateISO}`; }
       

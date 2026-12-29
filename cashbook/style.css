@@ -2275,19 +2275,68 @@ display: none;}
   margin:12px 0;
 }
 .filterchips > span{
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   text-transform: capitalize;
   padding: .5rem !important;
   font-size: 14px !important;
-  transition:background 0.15s,color 0.15s,box-shadow 0.15s;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.16s ease;
   border-radius: 100px;
   flex:1;
   gap: 1rem;
   text-align: center;
   font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
+}
+.filterchips > span:hover{
+  transform: translateY(-1px);
+}
+.filterchips > span:active{
+  transform: scale(0.95);
+}
+.filterchips > span::after{
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.filterchips > span.chip-animate{
+  animation: filterChipPop 0.42s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.filterchips > span.chip-animate::after{
+  animation: filterChipRipple 0.55s ease-out;
+}
+@keyframes filterChipPop{
+  0% { transform: scale(1); }
+  35% { transform: scale(0.92); }
+  65% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes filterChipRipple{
+  0% { width: 0; height: 0; opacity: 0.35; }
+  100% { width: 220%; height: 500%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce){
+  .filterchips > span,
+  .filterchips > span.chip-animate,
+  .filterchips > span.chip-animate::after{
+    animation: none;
+    transition: none;
+    transform: none;
+  }
 }
 .filterchips trash{
   pointer-events: none;
