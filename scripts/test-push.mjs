@@ -16,7 +16,7 @@ import worker, {
   selectDue, buildMessage, isDeadToken, getCachedAccessToken, _resetTokenCache, sweep,
   selectCashbookNotifications, buildCashbookMessage, sweepCashbook
 } from '../push-worker/worker.js';
-import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, unlinkSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 let pass = 0, fail = 0;
@@ -447,6 +447,11 @@ console.log('\nCashbook staff-edit alerts');
      JSON.stringify(shown[0]));
   ck('cashbook sw uses a cashbook-relative icon',
      shown[0]?.opts.icon === './assets/icons/icon.png', shown[0]?.opts.icon);
+  ck('cashbook sw uses a dedicated notification small icon',
+     shown[0]?.opts.badge === './assets/icons/badge.png', shown[0]?.opts.badge);
+  ck('cashbook notification badge asset exists and is small',
+     statSync('cashbook/assets/icons/badge.png').size > 0 &&
+     statSync('cashbook/assets/icons/badge.png').size < 50000);
 
   await listeners.notificationclick({
     notification: { close: () => {}, data: { hash: '#home' } },

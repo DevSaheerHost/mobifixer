@@ -26,7 +26,7 @@ self.addEventListener("push", (event) => {
     tag,
     renotify: true,
     icon: "./assets/icons/icon.png",
-    badge: "./assets/icons/icon.png",
+    badge: "./assets/icons/badge.png",
     data: { hash: d.hash || "#home" }
   };
   event.waitUntil(self.registration.showNotification(title, options));
