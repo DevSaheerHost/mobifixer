@@ -1,994 +1,1611 @@
 <!doctype html>
 
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-  <title>Mobifixer Cashbook</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <meta name="title" content="Mobifixer Cashbook — Smart Daily Cash & GPay Tracker for Mobile Service Shops">
-<meta name="description" content="Mobifixer Cashbook helps mobile service shops manage daily income, expenses, and GPay transactions with automatic date-time logs, daily summaries, and live dashboard 📈📉.">
-<meta name="keywords" content="Mobifixer, Cashbook, Mobile Service Shop, Daily Accounts, Cash In, Cash Out, GPay Tracker, Expense Manager, Income Tracker, Shop Management, Firebase App, Malayalam, Kerala, Phone Repair Shop, Business Ledger, Sales Record, Daily Summary, Dashboard">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mobifixer Cashbook</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <meta
+      name="title"
+      content="Mobifixer Cashbook — Smart Daily Cash & GPay Tracker for Mobile Service Shops"
+    />
+    <meta
+      name="description"
+      content="Mobifixer Cashbook helps mobile service shops manage daily income, expenses, and GPay transactions with automatic date-time logs, daily summaries, and live dashboard 📈📉."
+    />
+    <meta
+      name="keywords"
+      content="Mobifixer, Cashbook, Mobile Service Shop, Daily Accounts, Cash In, Cash Out, GPay Tracker, Expense Manager, Income Tracker, Shop Management, Firebase App, Malayalam, Kerala, Phone Repair Shop, Business Ledger, Sales Record, Daily Summary, Dashboard"
+    />
 
+    <!-- 🧭 Meta Information -->
+    <meta name="author" content="Saheer Babu" />
+    <meta name="robots" content="index, follow" />
+    <meta name="revisit-after" content="7 days" />
+    <meta name="language" content="en" />
+    <meta name="distribution" content="global" />
+    <meta name="theme-color" content="#0BA2FF" />
 
-<!-- 🧭 Meta Information -->
-<meta name="author" content="Saheer Babu">
-<meta name="robots" content="index, follow">
-<meta name="revisit-after" content="7 days">
-<meta name="language" content="en">
-<meta name="distribution" content="global">
-<meta name="theme-color" content="#0BA2FF">
+    <!-- 📱 Mobile Meta -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mobifixer Cashbook" />
+    <meta name="application-name" content="Mobifixer Cashbook" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
+    <!-- 🧑‍💻 Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://devsaheerhost.github.io/mobifixer/cashbook/"
+    />
+    <meta
+      property="og:title"
+      content="Mobifixer Cashbook — Smart Daily Cash & GPay Tracker for Mobile Service Shops"
+    />
+    <meta
+      property="og:description"
+      content="A modern web-based cash management system for mobile service shops. Record income, expenses, and GPay with auto date, time & live dashboard."
+    />
+    <meta
+      property="og:image"
+      content="https://devsaheerhost.github.io/mobifixer/assets/og-banner.png"
+    />
+    <meta property="og:site_name" content="Mobifixer Cashbook" />
+    <meta property="og:locale" content="en_IN" />
 
+    <!-- 🕊️ Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:url"
+      content="https://devsaheerhost.github.io/mobifixer/cashbook/"
+    />
+    <meta
+      name="twitter:title"
+      content="Mobifixer Cashbook — Smart Daily Cash & GPay Tracker"
+    />
+    <meta
+      name="twitter:description"
+      content="Track cash flow & GPay transactions easily with real-time dashboard and Firebase backup."
+    />
+    <meta
+      name="twitter:image"
+      content="https://devsaheerhost.github.io/mobifixer/assets/og-banner.png"
+    />
 
+    <!-- 🧩 Canonical URL -->
+    <link
+      rel="canonical"
+      href="https://devsaheerhost.github.io/mobifixer/cashbook/"
+    />
 
-<!-- 📱 Mobile Meta -->
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mobifixer Cashbook">
-<meta name="application-name" content="Mobifixer Cashbook">
-<meta name="format-detection" content="telephone=no">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <!-- ⚙️ Favicons -->
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./assets/icons/icon.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./assets/icons/icon.png"
+    />
 
-<!-- 🧑‍💻 Open Graph / Facebook -->
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://devsaheerhost.github.io/mobifixer/cashbook/">
-<meta property="og:title" content="Mobifixer Cashbook — Smart Daily Cash & GPay Tracker for Mobile Service Shops">
-<meta property="og:description" content="A modern web-based cash management system for mobile service shops. Record income, expenses, and GPay with auto date, time & live dashboard.">
-<meta property="og:image" content="https://devsaheerhost.github.io/mobifixer/assets/og-banner.png">
-<meta property="og:site_name" content="Mobifixer Cashbook">
-<meta property="og:locale" content="en_IN">
+    <!-- 🧾 App Schema (SoftwareApplication) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Mobifixer Cashbook",
+        "alternateName": "Mobifixer Shop Cashbook",
+        "operatingSystem": "Web, Android",
+        "applicationCategory": "BusinessApplication, FinanceApplication",
+        "applicationSubCategory": "Cash Management, Expense Tracker",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        },
+        "description": "Mobifixer Cashbook helps mobile service shops manage daily income, expenses, and GPay transactions with auto date-time entry, real-time dashboard, and Firebase backup.",
+        "url": "https://devsaheerhost.github.io/mobifixer/cashbook/",
+        "creator": {
+          "@type": "Person",
+          "name": "Saheer Babu",
+          "jobTitle": "Mobile Technician & Web Developer",
+          "url": "https://saheerbabu.vercel.app/"
+        },
+        "screenshot": "https://devsaheerhost.github.io/mobifixer/cashbook/assets/preview/cash_amount_gpay_amount_list_preview.jpg",
+        "featureList": [
+          "Daily cash in/out record with auto date & time",
+          "GPay linked transaction tracking",
+          "Opening & closing balance calculation",
+          "Dashboard analytics 📈📉",
+          "Firebase secure backup and sync",
+          "Login via Email authentication"
+        ],
+        "softwareVersion": "2.8.1",
+        "keywords": "Mobifixer Cashbook, mobile service shop cashbook, GPay tracker, shop expense manager, daily income record, Firebase business app, Kerala tech project, Mobifixer, Saheer Babu"
+      }
+    </script>
 
-<!-- 🕊️ Twitter -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:url" content="https://devsaheerhost.github.io/mobifixer/cashbook/">
-<meta name="twitter:title" content="Mobifixer Cashbook — Smart Daily Cash & GPay Tracker">
-<meta name="twitter:description" content="Track cash flow & GPay transactions easily with real-time dashboard and Firebase backup.">
-<meta name="twitter:image" content="https://devsaheerhost.github.io/mobifixer/assets/og-banner.png">
+    <!-- ⚡ Progressive Web App (Optional) -->
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon.png" />
 
-<!-- 🧩 Canonical URL -->
-<link rel="canonical" href="https://devsaheerhost.github.io/mobifixer/cashbook/">
-
-<!-- ⚙️ Favicons -->
-<link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/icon.png">
-<link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/icon.png">
-
-<!-- 🧾 App Schema (SoftwareApplication) -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Mobifixer Cashbook",
-  "alternateName": "Mobifixer Shop Cashbook",
-  "operatingSystem": "Web, Android",
-  "applicationCategory": "BusinessApplication, FinanceApplication",
-  "applicationSubCategory": "Cash Management, Expense Tracker",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "INR"
-  },
-  "description": "Mobifixer Cashbook helps mobile service shops manage daily income, expenses, and GPay transactions with auto date-time entry, real-time dashboard, and Firebase backup.",
-  "url": "https://devsaheerhost.github.io/mobifixer/cashbook/",
-  "creator": {
-    "@type": "Person",
-    "name": "Saheer Babu",
-    "jobTitle": "Mobile Technician & Web Developer",
-    "url": "https://saheerbabu.vercel.app/"
-  },
-  "screenshot": "https://devsaheerhost.github.io/mobifixer/cashbook/assets/preview/cash_amount_gpay_amount_list_preview.jpg",
-  "featureList": [
-    "Daily cash in/out record with auto date & time",
-    "GPay linked transaction tracking",
-    "Opening & closing balance calculation",
-    "Dashboard analytics 📈📉",
-    "Firebase secure backup and sync",
-    "Login via Email authentication"
-  ],
-  "softwareVersion": "2.8.1",
-  "keywords": "Mobifixer Cashbook, mobile service shop cashbook, GPay tracker, shop expense manager, daily income record, Firebase business app, Kerala tech project, Mobifixer, Saheer Babu"
-}
-</script>
-
-<!-- ⚡ Progressive Web App (Optional) -->
-  <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="./assets/icons/icon.png">
-
-  
-  <link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
-/>
-<link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./dark-theme.css">
-<link rel="stylesheet" href="./dj-keyframes.css">
-<link rel="stylesheet" href="./blender.css">
-<link rel="stylesheet" href="./dayEndPage.css">
-</head>
-<body class="">
-
-  <div class="nav hidden">
-    <div class="brand"><span class="brand-icon">💳</span> Cash Book</div>
-    <div id="userArea"></div>
-  </div>  
-  <div class="search-wrapper">
-    <div class="detail">
-      <div class="box yd">
-        <p class="day"><i class="fa-regular fa-clock"></i> Yesterday :</p> <span class="amount-yd">₹ <small><i>0.00</i></small></span>
-      </div>
-      <div class="box">
-        <p class="day"> <i class="fa-solid fa-bolt"></i> Today :</p> <span class="amount-td">_</span>
-      </div>
-
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./dark-theme.css" />
+    <link rel="stylesheet" href="./dj-keyframes.css" />
+    <link rel="stylesheet" href="./blender.css" />
+    <link rel="stylesheet" href="./dayEndPage.css" />
+  </head>
+  <body class="">
+    <div class="nav hidden">
+      <div class="brand"><span class="brand-icon">💳</span> Cash Book</div>
+      <div id="userArea"></div>
     </div>
-    <input 
-    type="search" 
-    name="search" 
-    id="search" 
-    placeholder="Search entries…"
-    autocomplete="one-time-code"
-    role="searchbox">
-  </div>
-  <main class="page active home" id="home">
-  <div class="container" id="app">
-      
-    <!-- login view -->
-    <div id="authView" class="card login-box" style="display:none">
-
-      <!-- Mode tabs -->
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tabLogin">Sign In</button>
-        <button class="auth-tab" id="tabSignup">Sign Up</button>
-      </div>
-
-      <div class="loginInputBox" style="display:flex;gap:10px;margin-top:14px;flex-direction:column;">
-
-        <!-- Signup-only block -->
-        <div id="signupOnlyFields" class="hidden">
-          <div class="auth-info-box">
-            👋 Creating a new shop account. You'll be the owner.
-          </div>
-          <p class="small auth-field-label">Your Full Name</p>
-          <input type="text" name="fullname" id="fullname" placeholder="e.g. Saheer Babu" autocomplete="name"/>
-          <p class="small auth-field-label" style="margin-top:6px;">Shop Username</p>
-          <input type="text" name="username" id="username" placeholder="e.g. mobifixer (no spaces)" autocomplete="off"/>
+    <div class="search-wrapper">
+      <div class="detail">
+        <div class="box yd">
+          <p class="day"><i class="fa-regular fa-clock"></i> Yesterday :</p>
+          <span class="amount-yd"
+            >₹ <small><i>0.00</i></small></span
+          >
         </div>
-
-        <!-- Login-only block -->
-        <div id="loginOnlyFields">
-          <p class="small auth-field-label">Your Name <span class="auth-hint">(used for role detection)</span></p>
-          <input type="text" id="fullname_login" name="fullname_login" placeholder="Your Full Name" autocomplete="name"/>
-          <p class="small auth-field-label" style="margin-top:6px;">Shop Username</p>
-          <input type="text" id="username_login" name="username_login" placeholder="Shop Username" autocomplete="off"/>
+        <div class="box">
+          <p class="day"><i class="fa-solid fa-bolt"></i> Today :</p>
+          <span class="amount-td">_</span>
         </div>
-
-        <!-- Common fields -->
-        <p class="small auth-field-label" style="margin-top:2px;">Email</p>
-        <input type="email" id="email" placeholder="your@email.com" autocomplete="email"/>
-        <p class="small auth-field-label">Password</p>
-        <input type="password" id="password" placeholder="Password (min 6 chars)" autocomplete="current-password"/>
-
-        <button id="signInBtn" style="margin-top:4px;">Sign In</button>
-
-        <!-- Forgot Password (login mode only) -->
-        <button id="forgotPasswordBtn" class="forgot-btn" type="button">
-          Forgot Password?
-        </button>
-
       </div>
+      <input
+        type="search"
+        name="search"
+        id="search"
+        placeholder="Search entries…"
+        autocomplete="one-time-code"
+        role="searchbox"
+      />
     </div>
-    
-    
-    <!-- main app -->
-<div id="mainView" style="display:none">
-  <div class="grid">
-    <div>
-      
-      
-      <div class="card" id="obCard">
-        <h3>Opening Balance</h3>
-        <form id="obForm" style="margin-top: 20px;">
-          <input type="number" name="obAmount" id="obAmount" placeholder="OB Amount" />
-          <button type="submit" style="margin-left: 10px;">Add OB</button>
-        </form>
-        <p class="small muted">Visible only from 5 PM to 11 PM. Adding the opening balance will remove this box automatically. </p>
-      </div>
-      
-      
-      
-      
-      <div class="card entryIn">
-        <h3>Add Income</h3>
-        <form id="entryFormIn" class="row">
-
-          <input id="desc" placeholder="Item" style="flex:1; min-width: 100%;"  />
-          <div class="suggestion-container" id="suggestionBox">
-            <span class="suggest suggestion">
-              Combo
-            </span>
-            <span class="suggest suggestion">Battery</span>
-            <span class="suggest suggestion">Charger</span>
+    <main class="page active home" id="home">
+      <div class="container" id="app">
+        <!-- login view -->
+        <div id="authView" class="card login-box" style="display: none">
+          <!-- Mode tabs -->
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tabLogin">Sign In</button>
+            <button class="auth-tab" id="tabSignup">Sign Up</button>
           </div>
-          <input id="amount" placeholder="Cash Amount" type="number"  />
-          <input id="gpAmount" placeholder="GPay Amount" type="number" style="width: 80px;" />
 
-          
-          <input type="text" name="staff" id="staff" placeholder="Staff Name">
-          
-          <label style="display:none;align-items:center;gap:6px"><input type="checkbox" id="isGpay" /> 
-          <i class="fa-brands fa-google-pay gpay big"></i>
-          </label>
-          <button type="submit" id="addBtn">
-          Add Income
-          </button>
-        </form>
-        <div style="margin-top:10px" class="small muted">Auto date/time recorded. Serial number auto increments per-day.</div>
-      </div>
-      
-      
-            <div class="card entryOut">
-        <h3>Add Expense</h3>
-        <form id="entryFormOut" class="row">
+          <div
+            class="loginInputBox"
+            style="
+              display: flex;
+              gap: 10px;
+              margin-top: 14px;
+              flex-direction: column;
+            "
+          >
+            <!-- Signup-only block -->
+            <div id="signupOnlyFields" class="hidden">
+              <div class="auth-info-box">
+                👋 Creating a new shop account. You'll be the owner.
+              </div>
+              <p class="small auth-field-label">Your Full Name</p>
+              <input
+                type="text"
+                name="fullname"
+                id="fullname"
+                placeholder="e.g. Saheer Babu"
+                autocomplete="name"
+              />
+              <p class="small auth-field-label" style="margin-top: 6px">
+                Shop Username
+              </p>
+              <input
+                type="text"
+                name="username"
+                id="username"
+                placeholder="e.g. mobifixer (no spaces)"
+                autocomplete="off"
+              />
+            </div>
 
-          <input id="desc" placeholder="Name: e.g. iPhone 6s battery replacement" style="flex:1; min-width: 30%" />
-          <input id="amount" placeholder="Amount" type="number" style="width: 80px;" />
-          
-          <button type="submit" id="addBtn">Add Expense</button>
-        </form>
-        <div style="margin-top:10px" class="small muted">Auto date/time recorded. Serial number auto increments per-day.</div>
-      </div>
+            <!-- Login-only block -->
+            <div id="loginOnlyFields">
+              <p class="small auth-field-label">
+                Your Name
+                <span class="auth-hint">(used for role detection)</span>
+              </p>
+              <input
+                type="text"
+                id="fullname_login"
+                name="fullname_login"
+                placeholder="Your Full Name"
+                autocomplete="name"
+              />
+              <p class="small auth-field-label" style="margin-top: 6px">
+                Shop Username
+              </p>
+              <input
+                type="text"
+                id="username_login"
+                name="username_login"
+                placeholder="Shop Username"
+                autocomplete="off"
+              />
+            </div>
 
-      <div style="margin-top:23px" class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <h3>Entries — <span id="currentDateLabel"></span></h3>
-          <div class="filter">
-            <input type="date" id="selectDate" />
-            <button id="reloadBtn" class="link">Refresh</button>
+            <!-- Common fields -->
+            <p class="small auth-field-label" style="margin-top: 2px">Email</p>
+            <input
+              type="email"
+              id="email"
+              placeholder="your@email.com"
+              autocomplete="email"
+            />
+            <p class="small auth-field-label">Password</p>
+            <input
+              type="password"
+              id="password"
+              placeholder="Password (min 6 chars)"
+              autocomplete="current-password"
+            />
+
+            <button id="signInBtn" style="margin-top: 4px">Sign In</button>
+
+            <!-- Forgot Password (login mode only) -->
+            <button id="forgotPasswordBtn" class="forgot-btn" type="button">
+              Forgot Password?
+            </button>
           </div>
         </div>
-        
-        <div class="filterchips" id="underDevelopment">
-          
-          <span class="all" id="all">All</span>
-          <span class="in" id="in">IN</span>
-          <span class="out" id="out">OUT</span>
-          <span class="bin" id="bin">
-            <i class="fa-solid fa-trash-arrow-up" style="pointer-events: none;"></i>
-            <trash>Trash</trash>
 
-          </span>
-        </div>
+        <!-- main app -->
+        <div id="mainView" style="display: none">
+          <div class="grid">
+            <div>
+              <div class="card" id="obCard">
+                <h3>Opening Balance</h3>
+                <form id="obForm" style="margin-top: 20px">
+                  <input
+                    type="number"
+                    name="obAmount"
+                    id="obAmount"
+                    placeholder="OB Amount"
+                  />
+                  <button type="submit" style="margin-left: 10px">
+                    Add OB
+                  </button>
+                </form>
+                <p class="small muted">
+                  Visible only from 5 PM to 11 PM. Adding the opening balance
+                  will remove this box automatically.
+                </p>
+              </div>
 
-<div id="parrent">
-  <div class="entries" id="entriesList" style="margin-top:23px">
-    <!-- Skeleton loaders — shown until real data arrives -->
-    <div class="skel-entry"><div class="skel-left-bar"></div><div class="skel-meta"><div class="skel-line w70"></div><div class="skel-line w45 thin"></div></div><div class="skel-amount"><div class="skel-line w50"></div><div class="skel-line w30 thin"></div></div></div>
-    <div class="skel-entry"><div class="skel-left-bar"></div><div class="skel-meta"><div class="skel-line w55"></div><div class="skel-line w35 thin"></div></div><div class="skel-amount"><div class="skel-line w45"></div><div class="skel-line w25 thin"></div></div></div>
-    <div class="skel-entry"><div class="skel-left-bar"></div><div class="skel-meta"><div class="skel-line w80"></div><div class="skel-line w50 thin"></div></div><div class="skel-amount"><div class="skel-line w55"></div><div class="skel-line w30 thin"></div></div></div>
-    <div class="skel-entry"><div class="skel-left-bar"></div><div class="skel-meta"><div class="skel-line w60"></div><div class="skel-line w40 thin"></div></div><div class="skel-amount"><div class="skel-line w50"></div><div class="skel-line w28 thin"></div></div></div>
-    <div class="skel-entry"><div class="skel-left-bar"></div><div class="skel-meta"><div class="skel-line w75"></div><div class="skel-line w45 thin"></div></div><div class="skel-amount"><div class="skel-line w40"></div></div></div>
-  </div>
-</div>
-        
-      </div>
-    </div>
+              <div class="card entryIn">
+                <h3>Add Income</h3>
+                <form id="entryFormIn" class="row">
+                  <input
+                    id="desc"
+                    placeholder="Item"
+                    style="flex: 1; min-width: 100%"
+                  />
+                  <div class="suggestion-container" id="suggestionBox">
+                    <span class="suggest suggestion"> Combo </span>
+                    <span class="suggest suggestion">Battery</span>
+                    <span class="suggest suggestion">Charger</span>
+                  </div>
+                  <input id="amount" placeholder="Cash Amount" type="number" />
+                  <input
+                    id="gpAmount"
+                    placeholder="GPay Amount"
+                    type="number"
+                    style="width: 80px"
+                  />
 
-    <aside>
-      <div class="card" id="today_summery_card">
-        <h3>Today summary</h3>
-        <!-- Skeleton grid — fades out when real totals arrive -->
-        <div class="skel-totals" id="skelTotals">
-          <div class="skel-stat"><div class="skel-line w55 thin"></div><div class="skel-line w70" style="margin-top:6px;height:22px;border-radius:6px"></div></div>
-          <div class="skel-stat"><div class="skel-line w55 thin"></div><div class="skel-line w70" style="margin-top:6px;height:22px;border-radius:6px"></div></div>
-          <div class="skel-stat"><div class="skel-line w55 thin"></div><div class="skel-line w70" style="margin-top:6px;height:22px;border-radius:6px"></div></div>
-          <div class="skel-stat"><div class="skel-line w55 thin"></div><div class="skel-line w70" style="margin-top:6px;height:22px;border-radius:6px"></div></div>
-        </div>
-        <div class="totals" id="realTotals" style="display:none">
-          <div class="tot-row"><div class="small">Total IN</div><div id="totalIn">₹0</div></div>
-          <div class="tot-row hidden"><div class="small">without Opening Balance</div><div id="noOb">₹0</div></div>
+                  <input
+                    type="text"
+                    name="staff"
+                    id="staff"
+                    placeholder="Staff Name"
+                  />
 
-          <div class="tot-row"><div class="small">Total OUT</div><div id="totalOut">₹0</div></div>
-          <div class="tot-row"><div class="small">Total GPay (IN)</div><div id="totalGpay">₹0</div></div>
-          <div class="tot-row"><div class="small">Net (IN - OUT - GPay)</div><div id="netBal">₹0</div></div>
-          
-          
-          
-          
-                    <div class="tot-row" id="liqMonyContainer">
-                      <div class="small">
-                        Cash in Hand
+                  <label style="display: none; align-items: center; gap: 6px"
+                    ><input type="checkbox" id="isGpay" />
+                    <i class="fa-brands fa-google-pay gpay big"></i>
+                  </label>
+                  <button type="submit" id="addBtn">Add Income</button>
+                </form>
+                <div style="margin-top: 10px" class="small muted">
+                  Auto date/time recorded. Serial number auto increments
+                  per-day.
+                </div>
+              </div>
+
+              <div class="card entryOut">
+                <h3>Add Expense</h3>
+                <form id="entryFormOut" class="row">
+                  <input
+                    id="desc"
+                    placeholder="Name: e.g. iPhone 6s battery replacement"
+                    style="flex: 1; min-width: 30%"
+                  />
+                  <input
+                    id="amount"
+                    placeholder="Amount"
+                    type="number"
+                    style="width: 80px"
+                  />
+
+                  <button type="submit" id="addBtn">Add Expense</button>
+                </form>
+                <div style="margin-top: 10px" class="small muted">
+                  Auto date/time recorded. Serial number auto increments
+                  per-day.
+                </div>
+              </div>
+
+              <div style="margin-top: 23px" class="card">
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                >
+                  <h3>Entries — <span id="currentDateLabel"></span></h3>
+                  <div class="filter">
+                    <input type="date" id="selectDate" />
+                    <button id="reloadBtn" class="link">Refresh</button>
+                  </div>
+                </div>
+
+                <div class="filterchips" id="underDevelopment">
+                  <span class="all" id="all">All</span>
+                  <span class="in" id="in">IN</span>
+                  <span class="out" id="out">OUT</span>
+                  <span class="bin" id="bin">
+                    <i
+                      class="fa-solid fa-trash-arrow-up"
+                      style="pointer-events: none"
+                    ></i>
+                    <trash>Trash</trash>
+                  </span>
+                </div>
+
+                <div id="parrent">
+                  <div
+                    class="entries"
+                    id="entriesList"
+                    style="margin-top: 23px"
+                  >
+                    <!-- Skeleton loaders — shown until real data arrives -->
+                    <div class="skel-entry">
+                      <div class="skel-left-bar"></div>
+                      <div class="skel-meta">
+                        <div class="skel-line w70"></div>
+                        <div class="skel-line w45 thin"></div>
                       </div>
-                      <div id="liquidMoneyLabel">
-                        —
+                      <div class="skel-amount">
+                        <div class="skel-line w50"></div>
+                        <div class="skel-line w30 thin"></div>
                       </div>
                     </div>
-                    
-          <div class="tot-row" id="obRow">
-            <div class="small">
-              Opening Balance
-            </div>
-            <div id="todayOB" style="color:var(--accent);">
-              0
-            </div>
-          </div>
-          
-          <div class="tot-row">
-              <div class="small">Target 🎯</div>
-                <div id="target">
-                  <a style="color:#09a0ff;" onclick="document.querySelector('#setGoal').click()">Set now</a>
+                    <div class="skel-entry">
+                      <div class="skel-left-bar"></div>
+                      <div class="skel-meta">
+                        <div class="skel-line w55"></div>
+                        <div class="skel-line w35 thin"></div>
+                      </div>
+                      <div class="skel-amount">
+                        <div class="skel-line w45"></div>
+                        <div class="skel-line w25 thin"></div>
+                      </div>
+                    </div>
+                    <div class="skel-entry">
+                      <div class="skel-left-bar"></div>
+                      <div class="skel-meta">
+                        <div class="skel-line w80"></div>
+                        <div class="skel-line w50 thin"></div>
+                      </div>
+                      <div class="skel-amount">
+                        <div class="skel-line w55"></div>
+                        <div class="skel-line w30 thin"></div>
+                      </div>
+                    </div>
+                    <div class="skel-entry">
+                      <div class="skel-left-bar"></div>
+                      <div class="skel-meta">
+                        <div class="skel-line w60"></div>
+                        <div class="skel-line w40 thin"></div>
+                      </div>
+                      <div class="skel-amount">
+                        <div class="skel-line w50"></div>
+                        <div class="skel-line w28 thin"></div>
+                      </div>
+                    </div>
+                    <div class="skel-entry">
+                      <div class="skel-left-bar"></div>
+                      <div class="skel-meta">
+                        <div class="skel-line w75"></div>
+                        <div class="skel-line w45 thin"></div>
+                      </div>
+                      <div class="skel-amount">
+                        <div class="skel-line w40"></div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
+              </div>
+            </div>
+
+            <aside>
+              <div class="card" id="today_summery_card">
+                <h3>Today summary</h3>
+                <!-- Skeleton grid — fades out when real totals arrive -->
+                <div class="skel-totals" id="skelTotals">
+                  <div class="skel-stat">
+                    <div class="skel-line w55 thin"></div>
+                    <div
+                      class="skel-line w70"
+                      style="margin-top: 6px; height: 22px; border-radius: 6px"
+                    ></div>
+                  </div>
+                  <div class="skel-stat">
+                    <div class="skel-line w55 thin"></div>
+                    <div
+                      class="skel-line w70"
+                      style="margin-top: 6px; height: 22px; border-radius: 6px"
+                    ></div>
+                  </div>
+                  <div class="skel-stat">
+                    <div class="skel-line w55 thin"></div>
+                    <div
+                      class="skel-line w70"
+                      style="margin-top: 6px; height: 22px; border-radius: 6px"
+                    ></div>
+                  </div>
+                  <div class="skel-stat">
+                    <div class="skel-line w55 thin"></div>
+                    <div
+                      class="skel-line w70"
+                      style="margin-top: 6px; height: 22px; border-radius: 6px"
+                    ></div>
+                  </div>
+                </div>
+                <div class="totals" id="realTotals" style="display: none">
+                  <div class="tot-row">
+                    <div class="small">Total IN</div>
+                    <div id="totalIn">₹0</div>
+                  </div>
+                  <div class="tot-row hidden">
+                    <div class="small">without Opening Balance</div>
+                    <div id="noOb">₹0</div>
+                  </div>
+
+                  <div class="tot-row">
+                    <div class="small">Total OUT</div>
+                    <div id="totalOut">₹0</div>
+                  </div>
+                  <div class="tot-row">
+                    <div class="small">Total GPay (IN)</div>
+                    <div id="totalGpay">₹0</div>
+                  </div>
+                  <div class="tot-row">
+                    <div class="small">Net (IN - OUT - GPay)</div>
+                    <div id="netBal">₹0</div>
+                  </div>
+
+                  <div class="tot-row" id="liqMonyContainer">
+                    <div class="small">Cash in Hand</div>
+                    <div id="liquidMoneyLabel">—</div>
+                  </div>
+
+                  <div class="tot-row" id="obRow">
+                    <div class="small">Opening Balance</div>
+                    <div id="todayOB" style="color: var(--accent)">0</div>
+                  </div>
+
+                  <div class="tot-row">
+                    <div class="small">Target 🎯</div>
+                    <div id="target">
+                      <a
+                        style="color: #09a0ff"
+                        onclick="document.querySelector('#setGoal').click()"
+                        >Set now</a
+                      >
+                    </div>
+                  </div>
+                </div>
+                <!-- end #realTotals -->
+                <div style="margin-top: 23px; display: flex; gap: 8px">
+                  <button id="exportCSV">
+                    <i class="fa-solid fa-arrow-down"></i> Export CSV
+                  </button>
+                  <button id="clearDay">
+                    <i class="fa-solid fa-broom"></i> Clear Day
+                  </button>
+                </div>
+              </div>
+
+              <div class="card" id="liquidCard" style="margin-top: 23px">
+                <h3 style="color: #6a5acd">Today’s Cash in Hand</h3>
+
+                <form id="liquidMoneyForm" style="margin-top: 20px">
+                  <input
+                    type="number"
+                    id="liqAmount"
+                    placeholder="Enter amount (₹)"
+                    required
+                  />
+                  <button style="margin-left: 10px">Save</button>
+                </form>
+
+                <p class="small muted">
+                  Available only from 5:00 PM to 11:00 PM.
+                </p>
+              </div>
+
+              <div class="card" style="margin-top: 23px">
+                <div
+                  class="dash-chart"
+                  style="margin-top: 10px; width: 100%; overflow-x: auto"
+                >
+                  <h3>Actions</h3>
+
+                  <p>You can set Reminder and Daily Goal too</p>
+
+                  <div style="margin-top: 8px; display: flex; gap: 8px">
+                    <button id="setReminder">
+                      <i class="fa-solid fa-bullhorn"></i> Set Reminder
+                    </button>
+                    <button id="setGoal">
+                      <i class="fa-solid fa-bullseye"></i> Set Goal
+                    </button>
+                  </div>
+
+                  <button
+                    class="day-end-btn"
+                    id="dayEndCashBtn"
+                    data-link="dayEnd"
+                  >
+                    <i class="fa-solid fa-cash-register"></i> Day-End Cash
+                    Reconciliation
+                  </button>
+                </div>
+              </div>
+            </aside>
+
+            <!--- We cal add cards here toooo -->
           </div>
-        </div><!-- end #realTotals -->
-        <div style="margin-top:23px;display:flex;gap:8px">
-          <button id="exportCSV"><i class="fa-solid fa-arrow-down"></i> Export CSV</button>
-          <button id="clearDay"><i class="fa-solid fa-broom"></i> Clear Day</button>
         </div>
-      </div>
 
-
-
-
- <div class="card" id="liquidCard" style="margin-top:23px">
-  <h3 style="color:#6A5ACD">Today’s Cash in Hand</h3>
-
-  <form id="liquidMoneyForm" style="margin-top:20px">
-    <input 
-      type="number" 
-      id="liqAmount" 
-      placeholder="Enter amount (₹)" 
-      required
-    />
-    <button style="margin-left:10px">Save</button>
-  </form>
-
-  <p class="small muted">
-    Available only from 5:00 PM to 11:00 PM.
-  </p>
-</div>
-
-
-
-
-      
-      
-      
-      
-      <div class="card" style="margin-top:23px">
-  <div class="dash-chart" style="margin-top:10px; width:100%; overflow-x:auto;">
-    <h3>Actions</h3>
-    
-    <p>You can set Reminder and Daily Goal too</p>
-    
-    <div style="margin-top:8px;display:flex;gap:8px">
-      <button id="setReminder"><i class="fa-solid fa-bullhorn"></i> Set Reminder</button>
-      <button id="setGoal"><i class="fa-solid fa-bullseye"></i> Set Goal</button>
-    </div>
-    
-    <button class="day-end-btn" id="dayEndCashBtn" data-link="dayEnd"> <i class="fa-solid fa-cash-register"></i> Day-End Cash Reconciliation</button>
-  </div>
-</div>
-
-
-
-
-
-
-
-
-
-
-
-    </aside>
-    
-    <!--- We cal add cards here toooo -->
-  </div>
-</div>
-
-<div id="chartView" style="display: none;">
-  
-<div class="chartViewContainer" id="chartViewooold">
-    <div class="fullscreenChart">
-      
-    </div>
-  <div class="chartScrollWrapper">
-    <div id="fullChart"></div>
-
-  </div>
-
-</div>
-  <div style="text-align:center;margin:20px 0;">
-    <button id="backToMain" style="
-      background:#0BA2FF;
-      color:#fff;
-      border:none;
-      padding:10px 20px;
-      border-radius:8px;
-      font-size:16px;
-    " class="chartBackBtn"><i class="fa-solid fa-arrow-left"></i></button>
-  </div>
-<!-- <div class="fullscreenChart" id="chartFull" >
+        <div id="chartView" style="display: none">
+          <div class="chartViewContainer" id="chartViewooold">
+            <div class="fullscreenChart"></div>
+            <div class="chartScrollWrapper">
+              <div id="fullChart"></div>
+            </div>
+          </div>
+          <div style="text-align: center; margin: 20px 0">
+            <button
+              id="backToMain"
+              style="
+                background: #0ba2ff;
+                color: #fff;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 8px;
+                font-size: 16px;
+              "
+              class="chartBackBtn"
+            >
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+          </div>
+          <!-- <div class="fullscreenChart" id="chartFull" >
   <button class="backBtn" id="closeChart">←</button>
 
 </div> -->
-</div>
-  </div> 
-  </main>
-  
-  <main class="day_end_page page" id="dayEnd">
-    <div class="nav">
-      <span onclick="history.back()" style="display:flex;gap:0.75rem;align-items:center;cursor:pointer">
-        <i class="fa-solid fa-arrow-left"></i>
-        <span style="font-weight:600;font-size:16px">Day-End Cash Reconciliation
+        </div>
+      </div>
+    </main>
+
+    <main class="day_end_page page" id="dayEnd">
+      <div class="nav">
+        <span
+          onclick="history.back()"
+          style="
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            cursor: pointer;
+          "
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          <span style="font-weight: 600; font-size: 16px"
+            >Day-End Cash Reconciliation
+          </span>
         </span>
-      </span>
-    </div>
-    
-    <div class="body">
-      
-      <!-- Expected Cash Card -->
-    <section class="card expected-card">
-      <div class="expected-label">Expected Cash in Drawer</div>
-      <div class="expected-amount" id="expectedCashDisplay">₹3,550</div>
-      <div class="formula-pill" id="formulaDisplay">
-        Opening (₹0.00) + Cash In (₹0.00) − Cash Out (₹0.00)
-      </div>
-      <div class="expected-meta">Available from 5:00 PM - 11:00 PM • Closing Tally</div>
-    </section>
-
-    <!-- Denomination Counter Card -->
-    <section class="card">
-      <h2 class="section-title">Physical Note Denomination Counter</h2>
-
-      <div class="denom-grid">
-        <div class="denom-item">
-          <label class="denom-label" for="n500">
-            <span class="note-badge n-500">₹</span> ₹500
-          </label>
-          <div class="denom-row">
-            <input type="number" min="0" inputmode="numeric" id="n500" class="denom-input" data-value="500" value="0" />
-            <span class="denom-calc">× ₹500 = <strong id="sub500">₹0.00</strong></span>
-          </div>
-        </div>
-
-        <div class="denom-item">
-          <label class="denom-label" for="n200">
-            <span class="note-badge n-200">₹</span> ₹200
-          </label>
-          <div class="denom-row">
-            <input type="number" min="0" inputmode="numeric" id="n200" class="denom-input" data-value="200" value="0" />
-            <span class="denom-calc">× ₹200 = <strong id="sub200">₹0</strong></span>
-          </div>
-        </div>
-
-        <div class="denom-item">
-          <label class="denom-label" for="n100">
-            <span class="note-badge n-100">₹</span> ₹100
-          </label>
-          <div class="denom-row">
-            <input type="number" min="0" inputmode="numeric" id="n100" class="denom-input" data-value="100" value="0" />
-            <span class="denom-calc">× ₹100 = <strong id="sub100">₹0</strong></span>
-          </div>
-        </div>
-
-        <div class="denom-item">
-          <label class="denom-label" for="n50">
-            <span class="note-badge n-50">₹</span> ₹50
-          </label>
-          <div class="denom-row">
-            <input type="number" min="0" inputmode="numeric" id="n50" class="denom-input" data-value="50" value="0" />
-            <span class="denom-calc">× ₹50 = <strong id="sub50">₹50</strong></span>
-          </div>
-        </div>
-
-        <div class="denom-item">
-          <label class="denom-label" for="n20">
-            <span class="note-badge n-20">₹</span> ₹20
-          </label>
-          <div class="denom-row">
-            <input type="number" min="0" inputmode="numeric" id="n20" class="denom-input" data-value="20" value="0" />
-            <span class="denom-calc">× ₹20 = <strong id="sub20">₹0</strong></span>
-          </div>
-        </div>
-
-        <div class="denom-item">
-          <label class="denom-label" for="n10">
-            <span class="note-badge n-10">₹</span> ₹10
-          </label>
-          <div class="denom-row">
-            <input type="number" min="0" inputmode="numeric" id="n10" class="denom-input" data-value="10" value="0" />
-            <span class="denom-calc">× ₹10 = <strong id="sub10">₹0</strong></span>
-          </div>
-        </div>
-
-        <div class="denom-item" style="grid-column: span 2;">
-          <label class="denom-label" for="coins">Coins / ₹5</label>
-          <div class="denom-row">
-            <input type="number" min="0" inputmode="numeric" id="coins" class="denom-input" data-value="1" value="0" />
-            <span class="denom-calc">= <strong id="subCoins">₹0</strong></span>
-          </div>
-        </div>
-        
-        <div class="denom-item" style="grid-column: span 2;">
-          <label class="denom-label" for="rc">Recharge</label>
-          <div class="denom-row">
-            <input type="number" min="0" inputmode="numeric" id="rc" class="denom-input" data-value="1" value="0" disabled/>
-            <span class="denom-calc"><strong id="subRc"></strong></span>
-          </div>
-        </div>
       </div>
 
-      <!-- Summary Box -->
-      <div class="summary-box" id="summaryBox">
-        <div class="summary-total">Total Counted: <span id="totalCountedDisplay">₹3,550</span></div>
-        <div class="summary-expected">Expected Cash: <strong id="summaryExpectedDisplay">₹3,550</strong></div>
+      <div class="body">
+        <!-- Expected Cash Card -->
+        <section class="card expected-card">
+          <div class="expected-label">Expected Cash in Drawer</div>
+          <div class="expected-amount" id="expectedCashDisplay">₹3,550</div>
+          <div class="formula-pill" id="formulaDisplay">
+            Opening (₹0.00) + Cash In (₹0.00) − Cash Out (₹0.00)
+          </div>
+          <div class="expected-meta">
+            Available from 5:00 PM - 11:00 PM • Closing Tally
+          </div>
+        </section>
 
-        <div class="variance-row">
-          <div class="variance-text" id="varianceText">Variance / Difference: ₹0 (Perfect Tally!)</div>
-          <span class="status-badge" id="statusBadge">✓ Matched</span>
+        <!-- Denomination Counter Card -->
+        <section class="card">
+          <h2 class="section-title">Physical Note Denomination Counter</h2>
+
+          <div class="denom-grid">
+            <div class="denom-item">
+              <label class="denom-label" for="n500">
+                <span class="note-badge n-500">₹</span> ₹500
+              </label>
+              <div class="denom-row">
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  id="n500"
+                  class="denom-input"
+                  data-value="500"
+                  value="0"
+                />
+                <span class="denom-calc"
+                  >× ₹500 = <strong id="sub500">₹0.00</strong></span
+                >
+              </div>
+            </div>
+
+            <div class="denom-item">
+              <label class="denom-label" for="n200">
+                <span class="note-badge n-200">₹</span> ₹200
+              </label>
+              <div class="denom-row">
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  id="n200"
+                  class="denom-input"
+                  data-value="200"
+                  value="0"
+                />
+                <span class="denom-calc"
+                  >× ₹200 = <strong id="sub200">₹0</strong></span
+                >
+              </div>
+            </div>
+
+            <div class="denom-item">
+              <label class="denom-label" for="n100">
+                <span class="note-badge n-100">₹</span> ₹100
+              </label>
+              <div class="denom-row">
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  id="n100"
+                  class="denom-input"
+                  data-value="100"
+                  value="0"
+                />
+                <span class="denom-calc"
+                  >× ₹100 = <strong id="sub100">₹0</strong></span
+                >
+              </div>
+            </div>
+
+            <div class="denom-item">
+              <label class="denom-label" for="n50">
+                <span class="note-badge n-50">₹</span> ₹50
+              </label>
+              <div class="denom-row">
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  id="n50"
+                  class="denom-input"
+                  data-value="50"
+                  value="0"
+                />
+                <span class="denom-calc"
+                  >× ₹50 = <strong id="sub50">₹50</strong></span
+                >
+              </div>
+            </div>
+
+            <div class="denom-item">
+              <label class="denom-label" for="n20">
+                <span class="note-badge n-20">₹</span> ₹20
+              </label>
+              <div class="denom-row">
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  id="n20"
+                  class="denom-input"
+                  data-value="20"
+                  value="0"
+                />
+                <span class="denom-calc"
+                  >× ₹20 = <strong id="sub20">₹0</strong></span
+                >
+              </div>
+            </div>
+
+            <div class="denom-item">
+              <label class="denom-label" for="n10">
+                <span class="note-badge n-10">₹</span> ₹10
+              </label>
+              <div class="denom-row">
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  id="n10"
+                  class="denom-input"
+                  data-value="10"
+                  value="0"
+                />
+                <span class="denom-calc"
+                  >× ₹10 = <strong id="sub10">₹0</strong></span
+                >
+              </div>
+            </div>
+
+            <div class="denom-item" style="grid-column: span 2">
+              <label class="denom-label" for="coins">Coins / ₹5</label>
+              <div class="denom-row">
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  id="coins"
+                  class="denom-input"
+                  data-value="1"
+                  value="0"
+                />
+                <span class="denom-calc"
+                  >= <strong id="subCoins">₹0</strong></span
+                >
+              </div>
+            </div>
+
+            <div class="denom-item" style="grid-column: span 2">
+              <label class="denom-label" for="rc">Recharge</label>
+              <div class="denom-row">
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  id="rc"
+                  class="denom-input"
+                  data-value="1"
+                  value="0"
+                  disabled
+                />
+                <span class="denom-calc"><strong id="subRc"></strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Box -->
+          <div class="summary-box" id="summaryBox">
+            <div class="summary-total">
+              Total Counted: <span id="totalCountedDisplay">₹3,550</span>
+            </div>
+            <div class="summary-expected">
+              Expected Cash: <strong id="summaryExpectedDisplay">₹3,550</strong>
+            </div>
+
+            <div class="variance-row">
+              <div class="variance-text" id="varianceText">
+                Variance / Difference: ₹0 (Perfect Tally!)
+              </div>
+              <span class="status-badge" id="statusBadge">✓ Matched</span>
+            </div>
+
+            <div class="remarks-wrap">
+              <span class="remarks-label">Tally Notes / Remarks:</span>
+              <input
+                type="text"
+                id="remarksInput"
+                class="remarks-input"
+                value="All cash verified and tallied"
+                placeholder="Add remark..."
+              />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <p class="lock-note" id="lockNote">
+            Once locked, today's cashbook is finalized.
+          </p>
+
+          <div class="action-buttons">
+            <button class="btn-primary hidden" id="confirmLockBtn">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span id="confirmBtnLabel">Confirm Tally & Lock Day</span>
+            </button>
+            <button class="btn-secondary" id="saveDraftBtn" disabled>
+              Save Draft
+            </button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title-flex">
+            <h2 class="section-title">Help us</h2>
+            <p class="section-label">🚀 Help us grow! ❤️</p>
+          </div>
+          <p class="section-desc">
+            This future is helpful? Support our journey to make cash management
+            easier for everyone.
+          </p>
+
+          <div class="divider"></div>
+
+          <div class="feedback-box">
+            <h2 class="section-title">
+              <i class="fa-regular fa-message"></i>
+              Send feedback
+            </h2>
+            <p class="section-desc black">Future request & suggestions</p>
+
+            <textarea
+              name="feedback"
+              id="feedbackInput"
+              rows="4"
+              cols="40"
+              placeholder="Enter Feedback"
+            ></textarea>
+            <button class="primary" id="sendFdBackBtn">Send</button>
+          </div>
+        </section>
+        <p class="section-desc" style="text-align: center; margin-top: 8px">
+          Made with ❤️• Mobifixer Cashbook
+        </p>
+      </div>
+    </main>
+
+    <main class="settings_page page" id="settings">
+      <div class="nav">
+        <span
+          onclick="history.back()"
+          style="
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            cursor: pointer;
+          "
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          <span style="font-weight: 600; font-size: 16px">Settings</span>
+        </span>
+      </div>
+
+      <div class="settings-body">
+        <!-- ── STAFF ── -->
+        <p class="settings-section-title" id="staff_container_title">
+          Team / Staff
+        </p>
+        <ul id="staff_container" class="settings-group">
+          <p class="muted" style="text-align: center; padding: 12px">
+            Loading…
+          </p>
+        </ul>
+
+        <!-- ── PREFERENCES ── -->
+        <p class="settings-section-title">Preferences</p>
+        <div class="settings-group">
+          <div class="settings-field">
+            <div class="field-icon">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div class="field-body">
+              <div class="field-label">Auto Suggestion</div>
+              <div class="field-hint">Entry name typing suggestions</div>
+            </div>
+            <label class="toggle-switch">
+              <input
+                type="checkbox"
+                checked
+                name="suggestion"
+                id="suggestion"
+              />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+          <div class="settings-field">
+            <div class="field-icon"><i class="fa-solid fa-bolt"></i></div>
+            <div class="field-body">
+              <div class="field-label">Enable Vibration</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked name="vibration" id="vibration" />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+          <div class="settings-field">
+            <div class="field-icon"><i class="fa-solid fa-bullseye"></i></div>
+            <div class="field-body">
+              <div class="field-label">Auto Daily Goal</div>
+              <div class="field-hint">Sets a goal automatically each day</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" name="autoGoal" id="autoGoal" />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+          <div class="settings-field">
+            <div class="field-icon"><i class="fa-solid fa-gift"></i></div>
+            <div class="field-body">
+              <div class="field-label">Special Day Effects</div>
+              <div class="field-hint">Festive effects on holidays</div>
+            </div>
+            <label class="toggle-switch">
+              <input
+                type="checkbox"
+                checked
+                name="specialDay"
+                id="specialDay"
+              />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+
+          <div class="settings-field">
+            <div class="field-icon">
+              <i class="fa-solid fa-handshake-angle"></i>
+            </div>
+            <div class="field-body">
+              <div class="field-label">AI Assistant</div>
+              <div class="field-hint">Ask questions about your cashbook</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" name="enableAI" id="enableAI" />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+
+          <div
+            class="settings-field"
+            id="geminiKeyField"
+            style="flex-direction: column; align-items: stretch; gap: 8px"
+          >
+            <div style="display: flex; align-items: center; gap: 12px">
+              <div class="field-icon"><i class="fa-solid fa-key"></i></div>
+              <div class="field-body">
+                <div class="field-label">Gemini API Key</div>
+                <div class="field-hint">
+                  Free key from Google AI Studio. Stored only on this device.
+                </div>
+              </div>
+            </div>
+            <input
+              class="field-input"
+              id="geminiKey"
+              type="password"
+              placeholder="Paste your Gemini API key"
+              autocomplete="off"
+              style="width: 100%"
+            />
+            <div
+              style="
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                flex-wrap: wrap;
+              "
+            >
+              <button type="button" id="aiTestKeyBtn" class="ai-test-key-btn">
+                Test key
+              </button>
+              <a
+                class="small"
+                href="https://aistudio.google.com/app/apikey"
+                target="_blank"
+                rel="noopener"
+                style="color: var(--accent, #0ba2ff)"
+                >Get a free key →</a
+              >
+            </div>
+            <div class="field-hint" style="margin-top: 6px">
+              Fallback (used when Gemini is rate-limited)
+            </div>
+            <input
+              class="field-input"
+              id="groqKey"
+              type="password"
+              placeholder="Paste your Groq API key (optional)"
+              autocomplete="off"
+              style="width: 100%"
+            />
+            <a
+              class="small"
+              href="https://console.groq.com/keys"
+              target="_blank"
+              rel="noopener"
+              style="color: var(--accent, #0ba2ff)"
+              >Get a free Groq key →</a
+            >
+          </div>
         </div>
 
-        <div class="remarks-wrap">
-          <span class="remarks-label">Tally Notes / Remarks:</span>
+        <!-- ── THEME ── -->
+        <p class="settings-section-title">Appearance</p>
+        <div class="settings-group">
+          <div class="settings-field" id="for_theme_light">
+            <div class="field-icon"><i class="fa-regular fa-sun"></i></div>
+            <div class="field-body">
+              <div class="field-label">Light</div>
+              <div class="field-hint">System default</div>
+            </div>
+            <input
+              type="radio"
+              checked
+              name="theme"
+              id="theme_light"
+              style="width: 18px; height: 18px; accent-color: var(--accent)"
+            />
+          </div>
+          <div class="settings-field" id="for_theme_dark">
+            <div class="field-icon"><i class="fa-solid fa-moon"></i></div>
+            <div class="field-body">
+              <div class="field-label">Dark</div>
+              <div class="field-hint">Easy on the eyes</div>
+            </div>
+            <input
+              type="radio"
+              name="theme"
+              id="theme_dark"
+              style="width: 18px; height: 18px; accent-color: var(--accent)"
+            />
+          </div>
+        </div>
+
+        <!-- ── ABOUT ── -->
+        <p class="settings-section-title">About</p>
+        <div class="settings-group">
+          <div class="settings-field">
+            <div class="field-icon"><i class="fa-solid fa-book"></i></div>
+            <div class="field-body">
+              <div class="field-label">Documentation</div>
+              <div class="field-hint">How-to guides and feature list</div>
+            </div>
+            <a
+              class="field-chevron-link"
+              href="https://github.com/DevSaheerHost/mobifixer/blob/main/cashbook/README.md"
+              target="_blank"
+              rel="noopener"
+            >
+              <svg
+                class="field-chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </a>
+          </div>
+          <div class="settings-field" id="appVersionBtn">
+            <div class="field-icon">
+              <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <div class="field-body">
+              <div class="field-label">App Version</div>
+              <div class="field-hint">Mobifixer Cashbook</div>
+            </div>
+            <span
+              class="field-locked-badge"
+              style="background: #eef2ff; color: #6a5acd"
+              id="app_version_ele"
+              >v2.8.1</span
+            >
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <main class="profile_page page" id="profile">
+      <!-- Nav -->
+      <div class="nav">
+        <span
+          onclick="history.back()"
+          style="
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            cursor: pointer;
+          "
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          <span style="font-weight: 600; font-size: 16px">Profile</span>
+        </span>
+      </div>
+
+      <!-- Hero gradient header -->
+      <div class="profile-hero-banner">
+        <div class="profile-hero-avatar" id="settingsAvatar">?</div>
+        <div class="profile-hero-name" id="settingsAvatarName">Loading…</div>
+        <div class="profile-hero-sub" id="settingsAvatarSub">—</div>
+        <span class="role-badge role-owner" id="settingsRoleBadge">—</span>
+        <!-- Legacy IDs kept for JS compatibility -->
+        <span id="fullname_profile" style="display: none"></span>
+        <span id="userEmail" style="display: none"></span>
+      </div>
+
+      <!-- Body -->
+      <div class="settings-body" style="margin-top: -24px">
+        <!-- ── ACCOUNT DETAILS ── -->
+        <p class="settings-section-title">Account Details</p>
+        <div class="settings-group">
+          <!-- Editable: Full Name -->
+          <div class="settings-field" id="sf-fullname">
+            <div class="field-icon">👤</div>
+            <div class="field-body">
+              <div class="field-label">Full Name</div>
+              <div class="field-val" id="disp-fullname">—</div>
+              <div class="field-edit-row hidden" id="edit-fullname">
+                <input
+                  class="field-input"
+                  id="input-fullname"
+                  placeholder="Your full name"
+                  autocomplete="name"
+                />
+                <button class="field-save-btn">Save</button>
+                <button class="field-cancel-btn">✕</button>
+              </div>
+            </div>
+            <button class="edit-icon-btn" title="Edit" id="editbtn-fullname">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                style="width: 16px; height: 16px"
+              >
+                <path
+                  d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                />
+                <path
+                  d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Editable: Shop Display Name -->
+          <div class="settings-field" id="sf-shopName">
+            <div class="field-icon">🏪</div>
+            <div class="field-body">
+              <div class="field-label">Shop Display Name</div>
+              <div class="field-val" id="disp-shopName">—</div>
+              <div class="field-edit-row hidden" id="edit-shopName">
+                <input
+                  class="field-input"
+                  id="input-shopName"
+                  placeholder="e.g. Mobifixer Repairs"
+                  autocomplete="off"
+                />
+                <button class="field-save-btn">Save</button>
+                <button class="field-cancel-btn">✕</button>
+              </div>
+            </div>
+            <button class="edit-icon-btn" id="editbtn-shopName">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                style="width: 16px; height: 16px"
+              >
+                <path
+                  d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                />
+                <path
+                  d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Editable: Phone -->
+          <div class="settings-field" id="sf-phone">
+            <div class="field-icon">📞</div>
+            <div class="field-body">
+              <div class="field-label">Phone / WhatsApp</div>
+              <div class="field-val muted" id="disp-phone">Not set</div>
+              <div class="field-edit-row hidden" id="edit-phone">
+                <input
+                  class="field-input"
+                  id="input-phone"
+                  placeholder="+91 9876543210"
+                  type="tel"
+                  autocomplete="tel"
+                />
+                <button class="field-save-btn">Save</button>
+                <button class="field-cancel-btn">✕</button>
+              </div>
+            </div>
+            <button class="edit-icon-btn" id="editbtn-phone">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                style="width: 16px; height: 16px"
+              >
+                <path
+                  d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                />
+                <path
+                  d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Read-only: Shop Username -->
+          <div class="settings-field">
+            <div class="field-icon">🔑</div>
+            <div class="field-body">
+              <div class="field-label">Shop Username</div>
+              <div class="field-val" id="disp-username">—</div>
+              <div class="field-hint">Cannot be changed</div>
+            </div>
+            <span class="field-locked-badge">Fixed</span>
+          </div>
+
+          <!-- Read-only: Email -->
+          <div class="settings-field">
+            <div class="field-icon">📧</div>
+            <div class="field-body">
+              <div class="field-label">Email</div>
+              <div class="field-val" id="disp-email">—</div>
+              <div class="field-hint">Managed by FB Auth</div>
+            </div>
+          </div>
+
+          <!-- Read-only: Member Since -->
+          <div class="settings-field">
+            <div class="field-icon">📅</div>
+            <div class="field-body">
+              <div class="field-label">Member Since</div>
+              <div class="field-val" id="disp-joined">—</div>
+            </div>
+          </div>
+        </div>
+        <!-- /account group -->
+
+        <!-- ── SECURITY ── -->
+        <p class="settings-section-title">Security</p>
+        <div class="settings-group">
+          <div class="settings-field clickable" id="changePasswordRow">
+            <div class="field-icon">🔒</div>
+            <div class="field-body">
+              <div class="field-label">Change Password</div>
+              <div class="field-hint">Send a reset link to your email</div>
+            </div>
+            <svg
+              class="field-chevron"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </div>
+
+          <div class="settings-field clickable danger-row" id="signOutRow">
+            <div class="field-icon">🚪</div>
+            <div class="field-body">
+              <div class="field-label danger-label">Sign Out</div>
+              <div class="field-hint">You can sign back in anytime</div>
+            </div>
+            <svg
+              class="field-chevron"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- ── FEEDBACK ── -->
+        <p class="settings-section-title">Feedback</p>
+        <div class="settings-group">
+          <div
+            class="settings-field"
+            id="feedbackContainer"
+            style="flex-direction: column; align-items: flex-start; gap: 10px"
+          >
+            <div class="field-label" style="margin-bottom: 4px">
+              Was this app helpful?
+            </div>
+            <div style="display: flex; gap: 20px; align-items: center">
+              <span
+                id="negative"
+                style="
+                  cursor: pointer;
+                  opacity: 0.5;
+                  font-size: 28px;
+                  transition: opacity 0.15s;
+                "
+                >👎</span
+              >
+              <span
+                id="positive"
+                style="
+                  cursor: pointer;
+                  opacity: 0.5;
+                  font-size: 28px;
+                  transition: opacity 0.15s;
+                "
+                >👍</span
+              >
+            </div>
+            <div class="field-hint">Your feedback helps improve the app</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- AI CHAT PAGE -->
+    <main class="chat_page page" id="chat">
+      <div class="nav">
+        <span
+          onclick="history.back()"
+          style="
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            cursor: pointer;
+          "
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          <span style="font-weight: 600; font-size: 16px">✨ Ask Cashbook</span>
+        </span>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <button
+            id="aiTtsToggle"
+            class="ai-clear-btn ai-header-btn"
+            title="Read aloud: OFF (tap to turn on)"
+            aria-pressed="false"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="width: 16px; height: 16px"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          </button>
+          <button id="aiClearChat" class="ai-clear-btn" title="Clear chat">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="ai-chat-wrap">
+        <div class="ai-messages" id="aiMessages"></div>
+
+        <div class="ai-suggestions" id="aiSuggestions">
+          <button class="ai-chip">Profit this month?</button>
+          <button class="ai-chip">How much GPay today?</button>
+          <button class="ai-chip">Biggest expense this week?</button>
+          <button class="ai-chip">Total cash in hand today?</button>
+          <button class="ai-chip">How can I earn more?</button>
+        </div>
+
+        <form class="ai-input-row" id="aiForm">
+          <button
+            type="button"
+            id="aiLangToggle"
+            class="ai-lang-pill"
+            title="Voice language: Malayalam (tap for English)"
+          >
+            ML
+          </button>
+          <button
+            type="button"
+            id="aiMicBtn"
+            class="ai-mic-btn"
+            aria-label="Voice input"
+            title="Speak (Malayalam)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="width: 18px; height: 18px"
+            >
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0" />
+              <line x1="12" y1="17" x2="12" y2="22" />
+              <line x1="8" y1="22" x2="16" y2="22" />
+            </svg>
+          </button>
           <input
             type="text"
-            id="remarksInput"
-            class="remarks-input"
-            value="All cash verified and tallied"
-            placeholder="Add remark..."
+            id="aiInput"
+            placeholder="Ask about your cash, GPay, profit…"
+            autocomplete="off"
           />
-        </div>
+          <button type="submit" id="aiSend" aria-label="Send">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="width: 20px; height: 20px"
+            >
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="aiStopBtn"
+            aria-label="Stop generating"
+            title="Stop"
+            style="display: none"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              style="width: 16px; height: 16px"
+            >
+              <rect x="5" y="5" width="14" height="14" rx="2" />
+            </svg>
+          </button>
+        </form>
       </div>
+    </main>
 
-      <div class="divider"></div>
-      <p class="lock-note" id="lockNote">Once locked, today's cashbook is finalized.</p>
-
-      <div class="action-buttons">
-        <button class="btn-primary hidden" id="confirmLockBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    <!-- The FULL-SCREEN ALERT OVERLAY container -->
+    <div
+      id="alertOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="alertTitle"
+      aria-describedby="alertMessage"
+    >
+      <!-- ALERT CARD (Card UI/UX) -->
+      <div id="alertCard" class="alert-card">
+        <!-- Icon/Visual Element (Using Lucide-like SVG for clarity) -->
+        <div class="icon-container" id="overlayAlertIcon">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="icon-svg"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+              clip-rule="evenodd"
+            />
           </svg>
-          <span id="confirmBtnLabel">Confirm Tally & Lock Day</span>
-        </button>
-        <button class="btn-secondary" id="saveDraftBtn" disabled>Save Draft</button>
-      </div>
-    </section>
-    
-    <section class="card">
-      <div class="section-title-flex">
-        <h2 class="section-title">Help us</h2>
-        <p class="section-label">🚀 Help us grow! ❤️</p>
-      </div>
-      <p class="section-desc">This future is helpful? Support our journey to make cash management easier for everyone.</p>
-      
-            <div class="divider"></div>
-
-      <div class="feedback-box">
-        <h2 class="section-title">
-          <i class="fa-regular fa-message"></i>
-          Send feedback</h2>
-        <p class="section-desc black">Future request & suggestions</p>
-        
-        <textarea name="feedback" id=feedbackInput rows="4" cols="40" placeholder="Enter Feedback"></textarea>
-        <button class="primary" id="sendFdBackBtn">Send</button>
-      </div>
-      
-      
-    </section>
-    <p class="section-desc" style="text-align: center; margin-top: 8px;">Made with ❤️• Mobifixer Cashbook</p>
-    </div>
-  </main>
-  
-  
-  
-  <main class="settings_page page" id="settings">
-    <div class="nav">
-      <span onclick="history.back()" style="display:flex;gap:0.75rem;align-items:center;cursor:pointer">
-        <i class="fa-solid fa-arrow-left"></i>
-        <span style="font-weight:600;font-size:16px">Settings</span>
-      </span>
-    </div>
-
-    <div class="settings-body">
-
-      <!-- ── STAFF ── -->
-      <p class="settings-section-title" id="staff_container_title">Team / Staff</p>
-      <ul id="staff_container" class="settings-group">
-        <p class="muted" style="text-align:center;padding:12px">Loading…</p>
-      </ul>
-
-      <!-- ── PREFERENCES ── -->
-      <p class="settings-section-title">Preferences</p>
-      <div class="settings-group">
-        <div class="settings-field">
-          <div class="field-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-          <div class="field-body">
-            <div class="field-label">Auto Suggestion</div>
-            <div class="field-hint">Entry name typing suggestions</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" checked name="suggestion" id="suggestion"/>
-            <span class="toggle-track"></span>
-          </label>
-        </div>
-        <div class="settings-field">
-          <div class="field-icon"><i class="fa-solid fa-bolt"></i></div>
-          <div class="field-body">
-            <div class="field-label">Enable Vibration</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" checked name="vibration" id="vibration"/>
-            <span class="toggle-track"></span>
-          </label>
-        </div>
-        <div class="settings-field">
-          <div class="field-icon"><i class="fa-solid fa-bullseye"></i></div>
-          <div class="field-body">
-            <div class="field-label">Auto Daily Goal</div>
-            <div class="field-hint">Sets a goal automatically each day</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" name="autoGoal" id="autoGoal"/>
-            <span class="toggle-track"></span>
-          </label>
-        </div>
-        <div class="settings-field">
-          <div class="field-icon"><i class="fa-solid fa-gift"></i></div>
-          <div class="field-body">
-            <div class="field-label">Special Day Effects</div>
-            <div class="field-hint">Festive effects on holidays</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" checked name="specialDay" id="specialDay"/>
-            <span class="toggle-track"></span>
-          </label>
         </div>
 
-        <div class="settings-field">
-          <div class="field-icon"><i class="fa-solid fa-handshake-angle"></i></div>
-          <div class="field-body">
-            <div class="field-label">AI Assistant</div>
-            <div class="field-hint">Ask questions about your cashbook</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" name="enableAI" id="enableAI"/>
-            <span class="toggle-track"></span>
-          </label>
-        </div>
+        <!-- Title -->
+        <h2 id="alertTitle" class="alert-title">Important Notification</h2>
 
-        <div class="settings-field" id="geminiKeyField" style="flex-direction:column;align-items:stretch;gap:8px">
-          <div style="display:flex;align-items:center;gap:12px">
-            <div class="field-icon"><i class="fa-solid fa-key"></i></div>
-            <div class="field-body">
-              <div class="field-label">Gemini API Key</div>
-              <div class="field-hint">Free key from Google AI Studio. Stored only on this device.</div>
-            </div>
-          </div>
-          <input class="field-input" id="geminiKey" type="password" placeholder="Paste your Gemini API key" autocomplete="off" style="width:100%"/>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button type="button" id="aiTestKeyBtn" class="ai-test-key-btn">Test key</button>
-            <a class="small" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--accent, #0BA2FF)">Get a free key →</a>
-          </div>
-          <div class="field-hint" style="margin-top:6px">Fallback (used when Gemini is rate-limited)</div>
-          <input class="field-input" id="groqKey" type="password" placeholder="Paste your Groq API key (optional)" autocomplete="off" style="width:100%"/>
-          <a class="small" href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--accent, #0BA2FF)">Get a free Groq key →</a>
-        </div>
-      </div>
+        <!-- Message -->
+        <p id="alertMessage" class="alert-message">
+          This transaction will affect your account balance. Do you wish to
+          continue?
+        </p>
 
-      <!-- ── THEME ── -->
-      <p class="settings-section-title">Appearance</p>
-      <div class="settings-group">
-        <div class="settings-field" id="for_theme_light">
-          <div class="field-icon"><i class="fa-regular fa-sun"></i></div>
-          <div class="field-body">
-            <div class="field-label">Light</div>
-            <div class="field-hint">System default</div>
-          </div>
-          <input type="radio" checked name="theme" id="theme_light" style="width:18px;height:18px;accent-color:var(--accent)"/>
-        </div>
-        <div class="settings-field" id="for_theme_dark">
-          <div class="field-icon"><i class="fa-solid fa-moon"></i></div>
-          <div class="field-body">
-            <div class="field-label">Dark</div>
-            <div class="field-hint">Easy on the eyes</div>
-          </div>
-          <input type="radio" name="theme" id="theme_dark" style="width:18px;height:18px;accent-color:var(--accent)"/>
-        </div>
-      </div>
-
-      <!-- ── ABOUT ── -->
-      <p class="settings-section-title">About</p>
-      <div class="settings-group">
-        <div class="settings-field">
-          <div class="field-icon"><i class="fa-solid fa-book"></i></div>
-          <div class="field-body">
-            <div class="field-label">Documentation</div>
-            <div class="field-hint">How-to guides and feature list</div>
-          </div>
-          <a class="field-chevron-link" href="https://github.com/DevSaheerHost/mobifixer/blob/main/cashbook/README.md" target="_blank" rel="noopener">
-            <svg class="field-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-          </a>
-        </div>
-        <div class="settings-field" id="appVersionBtn">
-          <div class="field-icon"><i class="fa-solid fa-circle-info"></i></div>
-          <div class="field-body">
-            <div class="field-label">App Version</div>
-            <div class="field-hint">Mobifixer Cashbook</div>
-          </div>
-          <span class="field-locked-badge" style="background:#EEF2FF;color:#6A5ACD" id="app_version_ele">v2.8.1</span>
-        </div>
-      </div>
-
-    </div>
-  </main>
-
-
-
-  <main class="profile_page page" id="profile">
-
-    <!-- Nav -->
-    <div class="nav">
-      <span onclick="history.back()" style="display:flex;gap:0.75rem;align-items:center;cursor:pointer">
-        <i class="fa-solid fa-arrow-left"></i>
-        <span style="font-weight:600;font-size:16px">Profile</span>
-      </span>
-    </div>
-
-    <!-- Hero gradient header -->
-    <div class="profile-hero-banner">
-      <div class="profile-hero-avatar" id="settingsAvatar">?</div>
-      <div class="profile-hero-name" id="settingsAvatarName">Loading…</div>
-      <div class="profile-hero-sub" id="settingsAvatarSub">—</div>
-      <span class="role-badge role-owner" id="settingsRoleBadge">—</span>
-      <!-- Legacy IDs kept for JS compatibility -->
-      <span id="fullname_profile" style="display:none"></span>
-      <span id="userEmail"        style="display:none"></span>
-    </div>
-
-    <!-- Body -->
-    <div class="settings-body" style="margin-top:-24px">
-
-      <!-- ── ACCOUNT DETAILS ── -->
-      <p class="settings-section-title">Account Details</p>
-      <div class="settings-group">
-
-        <!-- Editable: Full Name -->
-        <div class="settings-field" id="sf-fullname">
-          <div class="field-icon">👤</div>
-          <div class="field-body">
-            <div class="field-label">Full Name</div>
-            <div class="field-val" id="disp-fullname">—</div>
-            <div class="field-edit-row hidden" id="edit-fullname">
-              <input class="field-input" id="input-fullname" placeholder="Your full name" autocomplete="name"/>
-              <button class="field-save-btn">Save</button>
-              <button class="field-cancel-btn">✕</button>
-            </div>
-          </div>
-          <button class="edit-icon-btn" title="Edit" id="editbtn-fullname">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <!-- Action Buttons -->
+        <div class="button-group">
+          <button id="confirmBtn" class="button button-primary">
+            Continue
           </button>
-        </div>
-
-        <!-- Editable: Shop Display Name -->
-        <div class="settings-field" id="sf-shopName">
-          <div class="field-icon">🏪</div>
-          <div class="field-body">
-            <div class="field-label">Shop Display Name</div>
-            <div class="field-val" id="disp-shopName">—</div>
-            <div class="field-edit-row hidden" id="edit-shopName">
-              <input class="field-input" id="input-shopName" placeholder="e.g. Mobifixer Repairs" autocomplete="off"/>
-              <button class="field-save-btn">Save</button>
-              <button class="field-cancel-btn">✕</button>
-            </div>
-          </div>
-          <button class="edit-icon-btn" id="editbtn-shopName">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          </button>
-        </div>
-
-        <!-- Editable: Phone -->
-        <div class="settings-field" id="sf-phone">
-          <div class="field-icon">📞</div>
-          <div class="field-body">
-            <div class="field-label">Phone / WhatsApp</div>
-            <div class="field-val muted" id="disp-phone">Not set</div>
-            <div class="field-edit-row hidden" id="edit-phone">
-              <input class="field-input" id="input-phone" placeholder="+91 9876543210" type="tel" autocomplete="tel"/>
-              <button class="field-save-btn">Save</button>
-              <button class="field-cancel-btn">✕</button>
-            </div>
-          </div>
-          <button class="edit-icon-btn" id="editbtn-phone">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          </button>
-        </div>
-
-        <!-- Read-only: Shop Username -->
-        <div class="settings-field">
-          <div class="field-icon">🔑</div>
-          <div class="field-body">
-            <div class="field-label">Shop Username</div>
-            <div class="field-val" id="disp-username">—</div>
-            <div class="field-hint">Cannot be changed</div>
-          </div>
-          <span class="field-locked-badge">Fixed</span>
-        </div>
-
-        <!-- Read-only: Email -->
-        <div class="settings-field">
-          <div class="field-icon">📧</div>
-          <div class="field-body">
-            <div class="field-label">Email</div>
-            <div class="field-val" id="disp-email">—</div>
-            <div class="field-hint">Managed by FB Auth</div>
-          </div>
-        </div>
-
-        <!-- Read-only: Member Since -->
-        <div class="settings-field">
-          <div class="field-icon">📅</div>
-          <div class="field-body">
-            <div class="field-label">Member Since</div>
-            <div class="field-val" id="disp-joined">—</div>
-          </div>
-        </div>
-
-      </div><!-- /account group -->
-
-
-      <!-- ── SECURITY ── -->
-      <p class="settings-section-title">Security</p>
-      <div class="settings-group">
-
-        <div class="settings-field clickable" id="changePasswordRow">
-          <div class="field-icon">🔒</div>
-          <div class="field-body">
-            <div class="field-label">Change Password</div>
-            <div class="field-hint">Send a reset link to your email</div>
-          </div>
-          <svg class="field-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-
-        <div class="settings-field clickable danger-row" id="signOutRow">
-          <div class="field-icon">🚪</div>
-          <div class="field-body">
-            <div class="field-label danger-label">Sign Out</div>
-            <div class="field-hint">You can sign back in anytime</div>
-          </div>
-          <svg class="field-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-        </div>
-
-      </div>
-
-
-      <!-- ── FEEDBACK ── -->
-      <p class="settings-section-title">Feedback</p>
-      <div class="settings-group">
-        <div class="settings-field" id="feedbackContainer" style="flex-direction:column;align-items:flex-start;gap:10px">
-          <div class="field-label" style="margin-bottom:4px">Was this app helpful?</div>
-          <div style="display:flex;gap:20px;align-items:center">
-            <span id="negative" style="cursor:pointer;opacity:0.5;font-size:28px;transition:opacity 0.15s">👎</span>
-            <span id="positive" style="cursor:pointer;opacity:0.5;font-size:28px;transition:opacity 0.15s">👍</span>
-          </div>
-          <div class="field-hint">Your feedback helps improve the app</div>
+          <button id="cancelBtn" class="button button-secondary">Cancel</button>
         </div>
       </div>
-
-    </div>
-  </main>
-
- <!-- AI CHAT PAGE -->
-  <main class="chat_page page" id="chat">
-    <div class="nav">
-      <span onclick="history.back()" style="display:flex;gap:0.75rem;align-items:center;cursor:pointer">
-        <i class="fa-solid fa-arrow-left"></i>
-        <span style="font-weight:600;font-size:16px">✨ Ask Cashbook</span>
-      </span>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button id="aiTtsToggle" class="ai-clear-btn ai-header-btn" title="Read aloud: OFF (tap to turn on)" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        </button>
-        <button id="aiClearChat" class="ai-clear-btn" title="Clear chat">Clear</button>
-      </div>
-    </div>
-
-    <div class="ai-chat-wrap">
-      <div class="ai-messages" id="aiMessages"></div>
-
-      <div class="ai-suggestions" id="aiSuggestions">
-        <button class="ai-chip">Profit this month?</button>
-        <button class="ai-chip">How much GPay today?</button>
-        <button class="ai-chip">Biggest expense this week?</button>
-        <button class="ai-chip">Total cash in hand today?</button>
-        <button class="ai-chip">How can I earn more?</button>
-      </div>
-
-      <form class="ai-input-row" id="aiForm">
-        <button type="button" id="aiLangToggle" class="ai-lang-pill" title="Voice language: Malayalam (tap for English)">ML</button>
-        <button type="button" id="aiMicBtn" class="ai-mic-btn" aria-label="Voice input" title="Speak (Malayalam)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-        </button>
-        <input type="text" id="aiInput" placeholder="Ask about your cash, GPay, profit…" autocomplete="off"/>
-        <button type="submit" id="aiSend" aria-label="Send">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </button>
-        <button type="button" id="aiStopBtn" aria-label="Stop generating" title="Stop" style="display:none">
-          <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
-        </button>
-      </form>
-    </div>
-  </main>
-
- <!-- The FULL-SCREEN ALERT OVERLAY container -->
-    <div id="alertOverlay" role="dialog" aria-modal="true" aria-labelledby="alertTitle" aria-describedby="alertMessage">
-
-        <!-- ALERT CARD (Card UI/UX) -->
-        <div id="alertCard" class="alert-card">
-            
-            <!-- Icon/Visual Element (Using Lucide-like SVG for clarity) -->
-            <div class="icon-container" id="overlayAlertIcon">
-
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon-svg" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                </svg>
-
-
-            </div>
-
-            <!-- Title -->
-            <h2 id="alertTitle" class="alert-title">Important Notification</h2>
-
-            <!-- Message -->
-            <p id="alertMessage" class="alert-message">
-                This transaction will affect your account balance. Do you wish to continue?
-            </p>
-
-            <!-- Action Buttons -->
-            <div class="button-group">
-                <button id="confirmBtn" class="button button-primary">
-                    Continue
-                </button>
-                <button id="cancelBtn" class="button button-secondary">
-                    Cancel
-                </button>
-            </div>
-
-        </div>
-        <!-- End of ALERT CARD -->
-
+      <!-- End of ALERT CARD -->
     </div>
     <!-- End of OVERLAY -->
-    
-    
-    <div id="rcModalOverlay" class="rc-modal-overlay" hidden>
-  <div class="rc-modal-card">
-    <h3 class="rc-modal-title">Enter Today's Recharge</h3>
-    <p class="rc-modal-subtitle">Enter the total recharge amount (₹)</p>
-    
-    <div class="rc-input-wrap">
-      <span class="rc-currency">₹</span>
-      <input
-        type="number"
-        id="rcModalInput"
-        class="rc-modal-input"
-        min="0"
-        step="any"
-        inputmode="decimal"
-        placeholder="0"
-      />
-    </div>
 
-    <div class="rc-modal-actions">
-      <button type="button" id="rcModalCancel" class="rc-btn rc-btn-cancel">Cancel</button>
-      <button type="button" id="rcModalConfirm" class="rc-btn rc-btn-confirm">Confirm</button>
+    <div id="rcModalOverlay" class="rc-modal-overlay" hidden>
+      <div class="rc-modal-card">
+        <h3 class="rc-modal-title">Enter Today's Recharge</h3>
+        <p class="rc-modal-subtitle">Enter the total recharge amount (₹)</p>
+
+        <div class="rc-input-wrap">
+          <span class="rc-currency">₹</span>
+          <input
+            type="number"
+            id="rcModalInput"
+            class="rc-modal-input"
+            min="0"
+            step="any"
+            inputmode="decimal"
+            placeholder="0"
+          />
+        </div>
+
+        <div class="rc-modal-actions">
+          <button type="button" id="rcModalCancel" class="rc-btn rc-btn-cancel">
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="rcModalConfirm"
+            class="rc-btn rc-btn-confirm"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
- <!--End Rc modal alert-->
-    
-    
+    <!--End Rc modal alert-->
+
     <div id="birthday-overlay"></div>
-    
+
     <div class="loader">
       <!-- Animated background orbs -->
       <div class="splash-orbs">
@@ -1015,296 +1632,503 @@
         <div class="progress">
           <div class="bar"></div>
         </div>
-        <p class="splash-version">Smart Cash · GPay · Reports <i id="splash_version_text"></i></p>
+        <p class="splash-version">
+          Smart Cash · GPay · Reports <i id="splash_version_text"></i>
+        </p>
       </div>
     </div>
-    
-  <!-- Firebase SDKs ( project config) -->  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>  <script type="module" src="./main.js" defer></script>  
-  
-          <!-- Pop-up box -->
-    <div class="popup off" id="popupBox"><p style="color: transparent">done</p>
-    <span class="popup-icon">
-      <i id="tick" class="fa-solid fa-check positive hidden"></i>
-      <i id="cross" class="fa-solid fa-xmark negative hidden"></i>
-    </span>
-    <span class="popup-detail">
-      <p class="popup-type">Transaction</p>
-      <p class="popup-text">Opening Balance Added</p>
-    </span>
 
-  </div>
-  <!-- Bottom Navigation -->
-  
-  <nav class="bottom-nav" id="bottomNav">
-    <button class="bnav-item active" id="bnav-home" data-link="home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
-      </svg>
-      
-    </button>
-    <button class="bnav-item" id="bnav-settings" data-link="settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-      
-    </button>
-    <button class="bnav-item" id="bnav-profile" data-link="profile">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-      </svg>
-      
-    </button>
-    <button class="bnav-item ai-nav-item disable" id="bnav-chat" data-link="chat">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3a9 9 0 0 0-9 9 8.9 8.9 0 0 0 1.7 5.3L3 21l3.7-1.2A9 9 0 1 0 12 3z"/>
-      </svg>
-      <span>AI</span>
-    </button>
-  </nav>
-  
-  <button id="logToggleBtn" type="button" aria-label="Toggle Console Logs">Logs</button>
-
-<div id="readonlyConsole" class="hidden" aria-hidden="true">
-  <div class="ro-header">
-    <span class="ro-title">Console (Read-only)</span>
-    <div class="ro-actions">
-      <button id="roCopyBtn" type="button">Copy</button>
-      <button id="roClearBtn" type="button">Clear</button>
-      <button id="roCloseBtn" type="button">Close</button>
+    <!-- Pop-up box -->
+    <div class="popup off" id="popupBox">
+      <p style="color: transparent">done</p>
+      <span class="popup-icon">
+        <i id="tick" class="fa-solid fa-check positive hidden"></i>
+        <i id="cross" class="fa-solid fa-xmark negative hidden"></i>
+      </span>
+      <span class="popup-detail">
+        <p class="popup-type">Transaction</p>
+        <p class="popup-text">Opening Balance Added</p>
+      </span>
     </div>
-  </div>
-  <div id="roLogs"></div>
-</div>
+    <!-- Bottom Navigation -->
+
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="bnav-item active" id="bnav-home" data-link="home">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      </button>
+      <button class="bnav-item" id="bnav-settings" data-link="settings">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+          />
+        </svg>
+      </button>
+      <button class="bnav-item" id="bnav-profile" data-link="profile">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </button>
+      <button
+        class="bnav-item ai-nav-item disable"
+        id="bnav-chat"
+        data-link="chat"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M12 3a9 9 0 0 0-9 9 8.9 8.9 0 0 0 1.7 5.3L3 21l3.7-1.2A9 9 0 1 0 12 3z"
+          />
+        </svg>
+        <span>AI</span>
+      </button>
+    </nav>
+
+    <button id="logToggleBtn" type="button" aria-label="Toggle Console Logs">
+      Logs
+    </button>
+
+    <div id="readonlyConsole" class="hidden" aria-hidden="true">
+      <div class="ro-header">
+        <span class="ro-title">Console (Read-only)</span>
+        <div class="ro-actions">
+          <button id="roCopyBtn" type="button">Copy</button>
+          <button id="roClearBtn" type="button">Clear</button>
+          <button id="roCloseBtn" type="button">Close</button>
+        </div>
+      </div>
+      <div id="roLogs"></div>
+    </div>
 
     <!-- Meme Video Overlay -->
     <div id="memeOverlay" class="hidden meme-overlay">
       <video id="memeVideo" preload="none" playsinline></video>
       <button id="stopMemeBtn">✕ Skip</button>
     </div>
-    
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+      /* ---------- Canvas (on top of everything, click-through, low opacity) ---------- */
+      const canvas = document.createElement("canvas");
+      canvas.classList.add("threeD");
+      canvas.setAttribute("aria-hidden", "true");
+      Object.assign(canvas.style, {
+        position: "fixed",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        zIndex: 2147483647,
+        pointerEvents: "none",
+        opacity: 0.25,
+      });
+      document.body.appendChild(canvas);
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+      });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+      camera.position.z = 9;
+      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+      sun.position.set(3, 5, 6);
+      scene.add(sun);
+
+      /* ---------- Helpers ---------- */
+      const tex = (w, h, draw) => {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        draw(c.getContext("2d"), w, h);
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+      };
+      const mat = (o) =>
+        new THREE.MeshStandardMaterial({
+          roughness: 0.5,
+          metalness: 0.3,
+          ...o,
+        });
+      const mesh = (g, m, x = 0, y = 0, z = 0) => {
+        const o = new THREE.Mesh(g, m);
+        o.position.set(x, y, z);
+        return o;
+      };
+      const metal = mat({ color: 0xc7ccd6, metalness: 0.8 });
+
+      const textPlane = (text, color, w = 4) =>
+        new THREE.Mesh(
+          new THREE.PlaneGeometry(w, w / 4),
+          new THREE.MeshBasicMaterial({
+            transparent: true,
+            side: THREE.DoubleSide,
+            map: tex(1024, 256, (g, cw, ch) => {
+              g.font = "700 150px system-ui, sans-serif";
+              g.textAlign = "center";
+              g.textBaseline = "middle";
+              g.fillStyle = color;
+              g.fillText(text, cw / 2, ch / 2);
+            }),
+          }),
+        );
+
+      const buildingTex = (base) =>
+        tex(128, 256, (g, w, h) => {
+          g.fillStyle = base;
+          g.fillRect(0, 0, w, h);
+          for (let y = 12; y < h - 12; y += 28)
+            for (let x = 12; x < w - 12; x += 28) {
+              g.fillStyle = Math.random() > 0.35 ? "#ffe9a8" : "#14203a";
+              g.fillRect(x, y, 16, 18);
+            }
+        });
+
+      /* ---------- Elements ---------- */
+      // Phone
+      const phone = new THREE.Group();
+      phone.add(
+        mesh(new THREE.BoxGeometry(1, 2, 0.12), mat({ color: 0x1a1a24 })),
+      );
+      phone.add(
+        mesh(
+          new THREE.PlaneGeometry(0.9, 1.88),
+          new THREE.MeshBasicMaterial({
+            map: tex(180, 376, (g, w, h) => {
+              const gr = g.createLinearGradient(0, 0, w, h);
+              gr.addColorStop(0, "#00c6ff");
+              gr.addColorStop(1, "#7b2ff7");
+              g.fillStyle = gr;
+              g.fillRect(0, 0, w, h);
+              g.fillStyle = "rgba(255,255,255,.85)";
+              for (let i = 0; i < 12; i++)
+                g.fillRect(
+                  20 + (i % 3) * 50,
+                  40 + Math.floor(i / 3) * 60,
+                  38,
+                  38,
+                );
+            }),
+          }),
+          0,
+          0,
+          0.061,
+        ),
+      );
+
+      // Buildings
+      const building = mesh(
+        new THREE.BoxGeometry(1, 2.2, 1),
+        mat({ map: buildingTex("#2b3a55") }),
+      );
+      const tower = mesh(
+        new THREE.BoxGeometry(0.8, 3, 0.8),
+        mat({ map: buildingTex("#3a2b55") }),
+      );
+
+      // Microscope
+      const scope = new THREE.Group();
+      [
+        [new THREE.CylinderGeometry(0.5, 0.6, 0.15, 24), 0, -0.95, 0],
+        [new THREE.BoxGeometry(0.12, 1.6, 0.12), -0.3, -0.15, 0],
+        [new THREE.BoxGeometry(0.8, 0.06, 0.4), 0.1, -0.5, 0],
+        [new THREE.CylinderGeometry(0.14, 0.14, 1.1, 20), 0.05, 0.35, -0.3],
+        [new THREE.CylinderGeometry(0.08, 0.08, 0.3, 16), -0.12, 0.95, -0.3],
+      ].forEach(([g, x, y, rz]) => {
+        const m = mesh(g, metal, x, y);
+        m.rotation.z = rz;
+        scope.add(m);
+      });
+
+      // Laptop
+      const laptop = new THREE.Group();
+      laptop.add(
+        mesh(new THREE.BoxGeometry(1.8, 0.08, 1.2), mat({ color: 0x8a90a0 })),
+      );
+      const lid = new THREE.Group();
+      lid.position.set(0, 0.04, -0.6);
+      lid.rotation.x = -0.35;
+      lid.add(
+        mesh(
+          new THREE.BoxGeometry(1.8, 1.15, 0.06),
+          mat({ color: 0x555b6a }),
+          0,
+          0.575,
+          0,
+        ),
+      );
+      lid.add(
+        mesh(
+          new THREE.PlaneGeometry(1.65, 1.0),
+          new THREE.MeshBasicMaterial({
+            map: tex(330, 200, (g, w, h) => {
+              g.fillStyle = "#0b1530";
+              g.fillRect(0, 0, w, h);
+              g.fillStyle = "#00e5ff";
+              for (let i = 0; i < 8; i++)
+                g.fillRect(20, 20 + i * 22, 40 + Math.random() * 200, 8);
+            }),
+          }),
+          0,
+          0.575,
+          0.034,
+        ),
+      );
+      laptop.add(lid);
+
+      // CPU chip
+      const chip = new THREE.Group();
+      chip.add(
+        mesh(
+          new THREE.BoxGeometry(1, 0.12, 1),
+          mat({
+            map: tex(128, 128, (g, w, h) => {
+              g.fillStyle = "#0b3d2e";
+              g.fillRect(0, 0, w, h);
+              g.strokeStyle = "#4dffb0";
+              g.lineWidth = 3;
+              for (let i = 0; i < 10; i++) {
+                g.beginPath();
+                g.moveTo(Math.random() * w, 0);
+                g.lineTo(Math.random() * w, h);
+                g.stroke();
+              }
+              g.fillStyle = "#111";
+              g.fillRect(40, 40, 48, 48);
+            }),
+          }),
+        ),
+      );
+      for (let i = -4; i <= 4; i++) {
+        chip.add(
+          mesh(
+            new THREE.BoxGeometry(0.06, 0.05, 0.16),
+            metal,
+            i * 0.11,
+            0,
+            0.55,
+          ),
+        );
+        chip.add(
+          mesh(
+            new THREE.BoxGeometry(0.06, 0.05, 0.16),
+            metal,
+            i * 0.11,
+            0,
+            -0.55,
+          ),
+        );
+      }
+      chip.rotation.x = 0.9;
+
+      // Gear
+      const gear = new THREE.Group();
+      gear.add(mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.2, 32), metal));
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const tooth = mesh(
+          new THREE.BoxGeometry(0.2, 0.2, 0.25),
+          metal,
+          Math.cos(a) * 0.7,
+          0,
+          Math.sin(a) * 0.7,
+        );
+        tooth.rotation.y = -a;
+        gear.add(tooth);
+      }
+      gear.rotation.x = Math.PI / 2;
+      const gearWrap = new THREE.Group();
+      gearWrap.add(gear);
+
+      // Battery
+      const battery = new THREE.Group();
+      battery.add(
+        mesh(
+          new THREE.BoxGeometry(0.7, 1.1, 0.2),
+          mat({
+            map: tex(128, 192, (g, w, h) => {
+              g.fillStyle = "#17a34a";
+              g.fillRect(0, 0, w, h);
+              g.fillStyle = "#fff";
+              g.font = "700 90px system-ui";
+              g.textAlign = "center";
+              g.textBaseline = "middle";
+              g.fillText("+", w / 2, h / 2);
+            }),
+          }),
+        ),
+      );
+      battery.add(
+        mesh(new THREE.BoxGeometry(0.25, 0.1, 0.12), metal, 0, 0.6, 0),
+      );
+
+      // Magnifier
+      const magnifier = new THREE.Group();
+      magnifier.add(mesh(new THREE.TorusGeometry(0.5, 0.07, 16, 40), metal));
+      magnifier.add(
+        mesh(
+          new THREE.CircleGeometry(0.5, 40),
+          new THREE.MeshBasicMaterial({
+            color: 0x66ccff,
+            transparent: true,
+            opacity: 0.35,
+          }),
+        ),
+      );
+      const handle = mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 0.8, 16),
+        mat({ color: 0x3b2a1a }),
+        0.45,
+        -0.75,
+        0,
+      );
+      handle.rotation.z = 0.7;
+      magnifier.add(handle);
+
+      // Screwdriver
+      const driver = new THREE.Group();
+      driver.add(
+        mesh(
+          new THREE.CylinderGeometry(0.12, 0.14, 0.6, 16),
+          mat({ color: 0xff7a1a }),
+          0,
+          -0.6,
+          0,
+        ),
+      );
+      driver.add(
+        mesh(
+          new THREE.CylinderGeometry(0.03, 0.03, 0.9, 12),
+          metal,
+          0,
+          0.15,
+          0,
+        ),
+      );
+      driver.rotation.z = 0.8;
+      const driverWrap = new THREE.Group();
+      driverWrap.add(driver);
+
+      // Texts
+      const label = textPlane("Mobifixer", "#00e5ff", 4);
+      const label2 = textPlane("REPAIR", "#ff7ad9", 3);
+
+      /* ---------- Layout (relative to visible screen, so every device sees everything) ---------- */
+      // [object, nx(-1..1), ny(-1..1), z, scale, spinSpeed]
+      const defs = [
+        [label, 0, 0.82, -2, 1.3, 0],
+        [phone, -0.78, 0.35, 0, 1.1, 0.3],
+        [building, 0.8, 0.4, -1, 1.1, 0.25],
+        [tower, 0.45, -0.05, -4, 1.0, 0.2],
+        [laptop, 0.65, -0.55, -1, 1.0, 0.3],
+        [scope, -0.72, -0.6, 0, 1.0, 0.25],
+        [chip, -0.3, -0.85, -1, 0.9, 0.3],
+        [gearWrap, 0.05, -0.8, -2, 1.0, 0.5],
+        [battery, -0.3, 0.05, -3, 0.9, 0.35],
+        [magnifier, 0.05, 0.4, -3, 1.0, 0.3],
+        [driverWrap, 0.92, -0.1, -2, 1.0, 0.3],
+        [phone.clone(), 0.05, -0.2, -4, 0.9, 0.3],
+        [label2, -0.05, -0.55, -5, 1.2, 0],
+      ];
+      const items = defs.map(([obj, nx, ny, z, s, spin]) => {
+        scene.add(obj);
+        return { obj, nx, ny, z, s, spin, y: 0, phase: Math.random() * 6.28 };
+      });
+
+      const layout = () => {
+        const w = innerWidth,
+          h = innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        const k = Math.min(1, Math.max(0.5, camera.aspect * 1.3));
+        const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        for (const it of items) {
+          const dist = camera.position.z - it.z;
+          const halfH = tan * dist,
+            halfW = halfH * camera.aspect;
+          it.obj.position.set(it.nx * halfW * 0.88, 0, it.z);
+          it.y = it.ny * halfH * 0.88;
+          it.obj.scale.setScalar(it.s * k);
+        }
+      };
+      addEventListener("resize", layout);
+      layout();
+
+      /* ---------- Animation ---------- */
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let raf;
+      const loop = (t) => {
+        t *= 0.001;
+        for (const it of items) {
+          it.obj.position.y = it.y + Math.sin(t + it.phase) * 0.25;
+          if (it.obj === label || it.obj === label2)
+            it.obj.rotation.y = Math.sin(t * 0.5 + it.phase) * 0.4;
+          else if (it.obj === gearWrap || it.obj === driverWrap)
+            it.obj.rotation.z = t * it.spin;
+          else it.obj.rotation.y = t * it.spin;
+        }
+        renderer.render(scene, camera);
+        raf = requestAnimationFrame(loop);
+      };
+      if (still) {
+        for (const it of items) it.obj.position.y = it.y;
+        renderer.render(scene, camera);
+      } else raf = requestAnimationFrame(loop);
+      document.addEventListener("visibilitychange", () => {
+        if (still) return;
+        document.hidden
+          ? cancelAnimationFrame(raf)
+          : (raf = requestAnimationFrame(loop));
+      });
+    </script>
+    <!-- Firebase SDKs ( project config) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
     <script src="./scroll_bottomnav_anim.js"></script>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-/* ---------- Canvas (on top of everything, click-through, low opacity) ---------- */
-const canvas = document.createElement('canvas');
-canvas.classList.add('threeD')
-canvas.setAttribute('aria-hidden', 'true');
-Object.assign(canvas.style, {
-  position: 'fixed', inset: 0, width: '100%', height: '100%',
-  zIndex: 2147483647, pointerEvents: 'none', opacity: 0.25
-});
-document.body.appendChild(canvas);
-
-const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
-camera.position.z = 9;
-scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-sun.position.set(3, 5, 6);
-scene.add(sun);
-
-/* ---------- Helpers ---------- */
-const tex = (w, h, draw) => {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-};
-const mat = (o) => new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.3, ...o });
-const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; };
-const metal = mat({ color: 0xc7ccd6, metalness: 0.8 });
-
-const textPlane = (text, color, w = 4) => new THREE.Mesh(
-  new THREE.PlaneGeometry(w, w / 4),
-  new THREE.MeshBasicMaterial({
-    transparent: true, side: THREE.DoubleSide,
-    map: tex(1024, 256, (g, cw, ch) => {
-      g.font = '700 150px system-ui, sans-serif';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = color; g.fillText(text, cw / 2, ch / 2);
-    })
-  })
-);
-
-const buildingTex = (base) => tex(128, 256, (g, w, h) => {
-  g.fillStyle = base; g.fillRect(0, 0, w, h);
-  for (let y = 12; y < h - 12; y += 28)
-    for (let x = 12; x < w - 12; x += 28) {
-      g.fillStyle = Math.random() > 0.35 ? '#ffe9a8' : '#14203a';
-      g.fillRect(x, y, 16, 18);
-    }
-});
-
-/* ---------- Elements ---------- */
-// Phone
-const phone = new THREE.Group();
-phone.add(mesh(new THREE.BoxGeometry(1, 2, 0.12), mat({ color: 0x1a1a24 })));
-phone.add(mesh(new THREE.PlaneGeometry(0.9, 1.88), new THREE.MeshBasicMaterial({
-  map: tex(180, 376, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, w, h);
-    gr.addColorStop(0, '#00c6ff'); gr.addColorStop(1, '#7b2ff7');
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(255,255,255,.85)';
-    for (let i = 0; i < 12; i++) g.fillRect(20 + (i % 3) * 50, 40 + Math.floor(i / 3) * 60, 38, 38);
-  })
-}), 0, 0, 0.061));
-
-// Buildings
-const building = mesh(new THREE.BoxGeometry(1, 2.2, 1), mat({ map: buildingTex('#2b3a55') }));
-const tower = mesh(new THREE.BoxGeometry(0.8, 3, 0.8), mat({ map: buildingTex('#3a2b55') }));
-
-// Microscope
-const scope = new THREE.Group();
-[
-  [new THREE.CylinderGeometry(0.5, 0.6, 0.15, 24), 0, -0.95, 0],
-  [new THREE.BoxGeometry(0.12, 1.6, 0.12), -0.3, -0.15, 0],
-  [new THREE.BoxGeometry(0.8, 0.06, 0.4), 0.1, -0.5, 0],
-  [new THREE.CylinderGeometry(0.14, 0.14, 1.1, 20), 0.05, 0.35, -0.3],
-  [new THREE.CylinderGeometry(0.08, 0.08, 0.3, 16), -0.12, 0.95, -0.3]
-].forEach(([g, x, y, rz]) => { const m = mesh(g, metal, x, y); m.rotation.z = rz; scope.add(m); });
-
-// Laptop
-const laptop = new THREE.Group();
-laptop.add(mesh(new THREE.BoxGeometry(1.8, 0.08, 1.2), mat({ color: 0x8a90a0 })));
-const lid = new THREE.Group();
-lid.position.set(0, 0.04, -0.6);
-lid.rotation.x = -0.35;
-lid.add(mesh(new THREE.BoxGeometry(1.8, 1.15, 0.06), mat({ color: 0x555b6a }), 0, 0.575, 0));
-lid.add(mesh(new THREE.PlaneGeometry(1.65, 1.0), new THREE.MeshBasicMaterial({
-  map: tex(330, 200, (g, w, h) => {
-    g.fillStyle = '#0b1530'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#00e5ff';
-    for (let i = 0; i < 8; i++) g.fillRect(20, 20 + i * 22, 40 + Math.random() * 200, 8);
-  })
-}), 0, 0.575, 0.034));
-laptop.add(lid);
-
-// CPU chip
-const chip = new THREE.Group();
-chip.add(mesh(new THREE.BoxGeometry(1, 0.12, 1), mat({
-  map: tex(128, 128, (g, w, h) => {
-    g.fillStyle = '#0b3d2e'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#4dffb0'; g.lineWidth = 3;
-    for (let i = 0; i < 10; i++) { g.beginPath(); g.moveTo(Math.random() * w, 0); g.lineTo(Math.random() * w, h); g.stroke(); }
-    g.fillStyle = '#111'; g.fillRect(40, 40, 48, 48);
-  })
-})));
-for (let i = -4; i <= 4; i++) {
-  chip.add(mesh(new THREE.BoxGeometry(0.06, 0.05, 0.16), metal, i * 0.11, 0, 0.55));
-  chip.add(mesh(new THREE.BoxGeometry(0.06, 0.05, 0.16), metal, i * 0.11, 0, -0.55));
-}
-chip.rotation.x = 0.9;
-
-// Gear
-const gear = new THREE.Group();
-gear.add(mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.2, 32), metal));
-for (let i = 0; i < 10; i++) {
-  const a = (i / 10) * Math.PI * 2;
-  const tooth = mesh(new THREE.BoxGeometry(0.2, 0.2, 0.25), metal, Math.cos(a) * 0.7, 0, Math.sin(a) * 0.7);
-  tooth.rotation.y = -a;
-  gear.add(tooth);
-}
-gear.rotation.x = Math.PI / 2;
-const gearWrap = new THREE.Group(); gearWrap.add(gear);
-
-// Battery
-const battery = new THREE.Group();
-battery.add(mesh(new THREE.BoxGeometry(0.7, 1.1, 0.2), mat({
-  map: tex(128, 192, (g, w, h) => {
-    g.fillStyle = '#17a34a'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#fff'; g.font = '700 90px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('+', w / 2, h / 2);
-  })
-})));
-battery.add(mesh(new THREE.BoxGeometry(0.25, 0.1, 0.12), metal, 0, 0.6, 0));
-
-// Magnifier
-const magnifier = new THREE.Group();
-magnifier.add(mesh(new THREE.TorusGeometry(0.5, 0.07, 16, 40), metal));
-magnifier.add(mesh(new THREE.CircleGeometry(0.5, 40), new THREE.MeshBasicMaterial({ color: 0x66ccff, transparent: true, opacity: 0.35 })));
-const handle = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.8, 16), mat({ color: 0x3b2a1a }), 0.45, -0.75, 0);
-handle.rotation.z = 0.7;
-magnifier.add(handle);
-
-// Screwdriver
-const driver = new THREE.Group();
-driver.add(mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.6, 16), mat({ color: 0xff7a1a }), 0, -0.6, 0));
-driver.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 12), metal, 0, 0.15, 0));
-driver.rotation.z = 0.8;
-const driverWrap = new THREE.Group(); driverWrap.add(driver);
-
-// Texts
-const label = textPlane('Mobifixer', '#00e5ff', 4);
-const label2 = textPlane('REPAIR', '#ff7ad9', 3);
-
-/* ---------- Layout (relative to visible screen, so every device sees everything) ---------- */
-// [object, nx(-1..1), ny(-1..1), z, scale, spinSpeed]
-const defs = [
-  [label,      0,     0.82, -2, 1.3, 0],
-  [phone,     -0.78,  0.35,  0, 1.1, 0.3],
-  [building,   0.8,   0.4,  -1, 1.1, 0.25],
-  [tower,      0.45, -0.05, -4, 1.0, 0.2],
-  [laptop,     0.65, -0.55, -1, 1.0, 0.3],
-  [scope,     -0.72, -0.6,   0, 1.0, 0.25],
-  [chip,      -0.3,  -0.85, -1, 0.9, 0.3],
-  [gearWrap,   0.05, -0.8,  -2, 1.0, 0.5],
-  [battery,   -0.3,   0.05, -3, 0.9, 0.35],
-  [magnifier,  0.05,  0.4,  -3, 1.0, 0.3],
-  [driverWrap, 0.92, -0.1,  -2, 1.0, 0.3],
-  [phone.clone(), 0.05, -0.2, -4, 0.9, 0.3],
-  [label2,    -0.05, -0.55, -5, 1.2, 0]
-];
-const items = defs.map(([obj, nx, ny, z, s, spin]) => {
-  scene.add(obj);
-  return { obj, nx, ny, z, s, spin, y: 0, phase: Math.random() * 6.28 };
-});
-
-const layout = () => {
-  const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  const k = Math.min(1, Math.max(0.5, camera.aspect * 1.3));
-  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  for (const it of items) {
-    const dist = camera.position.z - it.z;
-    const halfH = tan * dist, halfW = halfH * camera.aspect;
-    it.obj.position.set(it.nx * halfW * 0.88, 0, it.z);
-    it.y = it.ny * halfH * 0.88;
-    it.obj.scale.setScalar(it.s * k);
-  }
-};
-addEventListener('resize', layout);
-layout();
-
-/* ---------- Animation ---------- */
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let raf;
-const loop = (t) => {
-  t *= 0.001;
-  for (const it of items) {
-    it.obj.position.y = it.y + Math.sin(t + it.phase) * 0.25;
-    if (it.obj === label || it.obj === label2) it.obj.rotation.y = Math.sin(t * 0.5 + it.phase) * 0.4;
-    else if (it.obj === gearWrap || it.obj === driverWrap) it.obj.rotation.z = t * it.spin;
-    else it.obj.rotation.y = t * it.spin;
-  }
-  renderer.render(scene, camera);
-  raf = requestAnimationFrame(loop);
-};
-if (still) { for (const it of items) it.obj.position.y = it.y; renderer.render(scene, camera); }
-else raf = requestAnimationFrame(loop);
-document.addEventListener('visibilitychange', () => {
-  if (still) return;
-  document.hidden ? cancelAnimationFrame(raf) : (raf = requestAnimationFrame(loop));
-});
-</script>
-</body>
+    <script type="module" src="./main.js" defer></script>
+  </body>
 </html>
