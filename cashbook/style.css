@@ -4199,3 +4199,138 @@ input.rc-modal-input {
   transform-box: fill-box;
   transform-origin: center;
 }
+/* ── EDIT HISTORY (collapsed badge → inline expand) ── */
+.entry.has-edits { flex-wrap: wrap; }
+.entry > .edit-history-panel { order: 3; }
+button.edit-history-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #FDE68A;
+  background: #FFFBEB;
+  color: #92400E;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+button.edit-history-toggle:hover,
+button.edit-history-toggle:focus-visible {
+  background: #FEF3C7;
+  border-color: #FCD34D;
+  outline: none;
+}
+button.edit-history-toggle:active {
+  background: #FEF3C7;
+  transform: scale(0.97);
+}
+.edit-history-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #F59E0B;
+  flex-shrink: 0;
+}
+.edit-history-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #FDE68A;
+  color: #78350F;
+  font-size: 10px;
+  line-height: 1;
+}
+.edit-history-caret {
+  font-size: 9px;
+  transition: transform 0.18s ease;
+}
+button.edit-history-toggle[aria-expanded="true"] .edit-history-caret {
+  transform: rotate(180deg);
+}
+.entry > .edit-history-panel {
+  order: 3;
+  flex: 0 0 100%;
+  width: 100%;
+  margin-top: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #FDE68A;
+  background: #FFFDF5;
+  text-align: left;
+  animation: editHistoryReveal 0.18s ease both;
+}
+.entry > .edit-history-panel[hidden] { display: none; }
+.edit-history-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #92400E;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.edit-history-panel-title span {
+  color: #B45309;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.edit-history-list { display: grid; gap: 7px; }
+.edit-history-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #FEF3C7;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #4B5563;
+  word-break: break-word;
+}
+.edit-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  margin-bottom: 3px;
+  color: #6b7280;
+  font-size: 10.5px;
+}
+.edit-history-number {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #92400E;
+  font-size: 10px;
+  font-weight: 700;
+}
+.edit-history-summary {
+  color: #111827;
+  font-weight: 500;
+}
+.edit-history-reason {
+  margin-top: 3px;
+  color: #6b7280;
+}
+.edit-history-reason strong {
+  color: #92400E;
+  font-weight: 600;
+}
+@keyframes editHistoryReveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

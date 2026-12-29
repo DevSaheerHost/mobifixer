@@ -348,3 +348,39 @@ body.dark button.popup-btn-cancel{
   color: var(--red);
   border: 1px solid var(--red);
 }
+/* ── EDIT HISTORY (dark) ── */
+body.dark button.edit-history-toggle {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.38);
+  color: #FCD34D;
+}
+body.dark button.edit-history-toggle:hover,
+body.dark button.edit-history-toggle:focus-visible,
+body.dark button.edit-history-toggle:active {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(245, 158, 11, 0.55);
+}
+body.dark .edit-history-dot { background: #F59E0B; }
+body.dark .edit-history-count {
+  background: rgba(245, 158, 11, 0.28);
+  color: #FDE68A;
+}
+body.dark .entry > .edit-history-panel {
+  background: #0A1220;
+  border-color: #3A2A0A;
+}
+body.dark .edit-history-panel-title { color: #FCD34D; }
+body.dark .edit-history-panel-title span { color: #D1A85A; }
+body.dark .edit-history-item {
+  background: #0D1626;
+  border-color: #2C2208;
+  color: #A8B8D0;
+}
+body.dark .edit-history-meta { color: #8B9CB8; }
+body.dark .edit-history-number {
+  background: rgba(245, 158, 11, 0.18);
+  color: #FCD34D;
+}
+body.dark .edit-history-summary { color: #E8EFF8; }
+body.dark .edit-history-reason { color: #8B9CB8; }
+body.dark .edit-history-reason strong { color: #FCD34D; }

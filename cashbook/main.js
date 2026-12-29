@@ -89,7 +89,7 @@ function _invalidateCache(dateISO) {
     const liquidCard = $('#liquidCard')
     const liquidMoneyForm = $('#liquidMoneyForm')
     let globalDate // for load for date = change thisndate value too
-    const VERSION_CODE = 'v2.8.1'
+    const VERSION_CODE = 'v2.8.3'
     var important // for show overlay type
     const confirmBtn = document.getElementById('confirmBtn');
     const cancelBtn = document.getElementById('cancelBtn');
@@ -1599,22 +1599,71 @@ rows.forEach((r) => {
     obMode = r.mode || '';
   }
 
-  // Format last edit audit info if present
-  let editHistoryHtml = '';
-  if (Array.isArray(r.editHistory) && r.editHistory.length > 0) {
-    const lastEdit = r.editHistory[r.editHistory.length - 1];
+  // Edited entries stay compact: show an "Edited" badge and expand the full
+  // audit trail inline when the user taps it.
+  const editHistory = Array.isArray(r.editHistory) ? r.editHistory.filter(Boolean) : [];
+  const hasEdits = editHistory.length > 0;
+  let editBadgeHtml = '';
+  let editHistoryPanelHtml = '';
+  if (hasEdits) {
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     }[ch]));
-    editHistoryHtml = `
-      <div class="edit-meta">
-        Edited by ${esc(lastEdit.by)} (${formatDT(lastEdit.at)}) • ${esc(lastEdit.summary)}${lastEdit.reason ? `<br>Reason: ${esc(lastEdit.reason)}` : ''}
-      </div>
-    `;
+    const describeEdit = (entry) => {
+      if (entry.summary) return entry.summary;
+      const from = entry.from || {};
+      const to = entry.to || {};
+      const parts = [];
+      if ((from.name ?? '') !== (to.name ?? '')) {
+        parts.push(`Name: "${from.name ?? ''}" → "${to.name ?? ''}"`);
+      }
+      if (Number(from.amount || 0) !== Number(to.amount || 0)) {
+        parts.push(`Cash: ₹${Number(from.amount || 0)} → ₹${Number(to.amount || 0)}`);
+      }
+      if (Number(from.gpay || 0) !== Number(to.gpay || 0)) {
+        parts.push(`GPay: ₹${Number(from.gpay || 0)} → ₹${Number(to.gpay || 0)}`);
+      }
+      return parts.join(', ');
+    };
+    const editCount = editHistory.length;
+    const historyItems = editHistory
+      .map((entry, index) => ({ entry, number: index + 1 }))
+      .reverse()
+      .map(({ entry, number }) => {
+        const editor = String(entry.by ?? '').trim() || 'UNKNOWN';
+        const role = String(entry.role ?? '').trim();
+        const editedAt = entry.at ? formatDT(entry.at) : '';
+        const summary = describeEdit(entry);
+        const reason = String(entry.reason ?? '').trim();
+        return `
+          <div class="edit-history-item">
+            <div class="edit-history-meta">
+              <span class="edit-history-number">Edit ${number}</span>
+              <span>${esc(editor)}${role ? ` (${esc(role)})` : ''}</span>
+              ${editedAt ? `<span>• ${esc(editedAt)}</span>` : ''}
+            </div>
+            ${summary ? `<div class="edit-history-summary">${esc(summary)}</div>` : ''}
+            ${reason ? `<div class="edit-history-reason"><strong>Reason:</strong> ${esc(reason)}</div>` : ''}
+          </div>`;
+      }).join('');
+    editBadgeHtml = `
+      <button type="button" class="edit-history-toggle" aria-expanded="false" title="Show full edit history">
+        <span class="edit-history-dot" aria-hidden="true"></span>
+        Edited${editCount > 1 ? ` <span class="edit-history-count">${editCount}</span>` : ''}
+        <i class="fa-solid fa-chevron-down edit-history-caret" aria-hidden="true"></i>
+      </button>`;
+    editHistoryPanelHtml = `
+      <div class="edit-history-panel" hidden>
+        <div class="edit-history-panel-title">
+          Edit history
+          <span>${editCount} ${editCount === 1 ? 'edit' : 'edits'}</span>
+        </div>
+        <div class="edit-history-list">${historyItems}</div>
+      </div>`;
   }
 
   const el = document.createElement('div');
-  el.className = `entry ${r._type === 'in' ? 'in' : 'out'}${r.gpay ? ' gp' : ''}${isOpeningBalance ? ' ob' : ''}`;
+  el.className = `entry ${r._type === 'in' ? 'in' : 'out'}${r.gpay ? ' gp' : ''}${isOpeningBalance ? ' ob' : ''}${hasEdits ? ' has-edits' : ''}`;
 
   el.innerHTML = `
     <div class="meta">
@@ -1624,9 +1673,10 @@ rows.forEach((r) => {
         Added by ${r.staffName || 'UNKNOWN'} ${r.writer ? `: ${r.writer} (${r.role || '_'})` : `(${r.role || '_'})`}
         ${r.deletedBy ? `<br>${r.deletedBy} Deleted This Transaction` : ''}
         ${r.deleteReason ? `<br>Reason: ${r.deleteReason}` : ''}
-        ${editHistoryHtml}
       </div>
+      ${editBadgeHtml}
     </div>
+    ${editHistoryPanelHtml}
     <div style="text-align:right">
       <div>
         <strong class="cash ${r._type}">
@@ -1769,6 +1819,20 @@ entriesList.addEventListener('click', async (e) => {
       }
     }
   });
+});
+
+// Expand/collapse an entry's full edit history (works in both the main list
+// and the cloned search-results list).
+document.addEventListener('click', (e) => {
+  const toggle = e.target.closest?.('.edit-history-toggle');
+  if (!toggle) return;
+  const entry = toggle.closest('.entry');
+  const panel = entry?.querySelector('.edit-history-panel');
+  if (!panel) return;
+  const willOpen = panel.hidden;
+  panel.hidden = !willOpen;
+  toggle.setAttribute('aria-expanded', String(willOpen));
+  entry.classList.toggle('history-open', willOpen);
 });
 
 
@@ -5315,7 +5379,7 @@ You have FOUR modes and you pick automatically per message:
    - Opening Balance (OB): The starting cash of the day, NOT income or profit. Tap the 'Opening Balance' row in Today summary (or enter Item name 'Opening Balance' in Add Income) to add or update it via the input popup.
    - Add Expense (OUT): In the 'Add Expense' card, enter the Name (e.g., iP, Food, Tea) and Amount, then tap 'Add Expense'. Expenses are cash-only (no GPay field).
    - Search & Filter Entries: Use the 'Search entries...' bar at the top to find items. Under 'Entries — <date>', pick a date, tap 'Refresh', or filter with the tabs: All, IN, OUT, and Trash (deleted entries). Search behaves like a password field (masked input).
-   - Edit an Entry: Tap an entry card to open the 'Edit Transaction' modal. It shows the entry type and date, an audit line ('Original: ₹… cash + ₹… GPay • Added by …'), and 4 fields: Item Name, Cash Amount (₹), GPay Amount (₹) — disabled for OUT entries — and an optional 'Reason to Edit'. Tap 'Save Changes' to update; if nothing changed, it says 'No changes made'. Every edit is appended to the entry's audit history with before/after values, reason, editor name/email/role, and timestamp, shown on the entry card as 'Edited by … • … • Reason: …', and the dashboard + chart update live.
+   - Edit an Entry: Tap an entry card to open the 'Edit Transaction' modal. It shows the entry type and date, an audit line ('Original: ₹… cash + ₹… GPay • Added by …'), and 4 fields: Item Name, Cash Amount (₹), GPay Amount (₹) — disabled for OUT entries — and an optional 'Reason to Edit'. Tap 'Save Changes' to update; if nothing changed, it says 'No changes made'. Every edit is appended to the entry's audit history with before/after values, reason, editor name/email/role, and timestamp. Edited entries show a compact 'Edited' badge on the card; tapping it expands the full edit history inline, and the dashboard + chart update live.
    - Delete an Entry: Tap the red Delete button on an entry card, optionally enter a 'Reason for Deletion' (e.g., Wrong Amount, Duplicate Entry), and tap 'Confirm Delete'. The entry moves to the Trash tab with who deleted it and the reason; totals and charts update live.
    - Today Summary Cards: Total IN, Total OUT, Total GPay (IN), Net (IN − OUT − GPay), Cash in Hand, Opening Balance, and Target 🎯. 'Export CSV' downloads the selected day's entries; 'Clear Day' clears that day's entries.
    - Cash in Hand: Between 5:00 PM and 11:00 PM, type the physically counted drawer cash in 'Today's Cash in Hand' and tap Save. This is a recorded count, never a computed total.
