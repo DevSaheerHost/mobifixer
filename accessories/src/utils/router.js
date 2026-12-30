@@ -5,31 +5,30 @@ import Product from "../pages/Product.js";
 import AddProduct from "../pages/AddProduct.js";
 
 export default async function router() {
-  const route = location.hash.replace("#", "") || "home";
+  const route = location.hash.replace(/^#\/?/, "").split("?")[0].toLowerCase() || "home";
   const main = document.createElement("main");
+  main.className = "app-main";
 
   switch (route) {
     case "about": {
-      const html = About();
-      main.append( await html);
+      main.append(await About());
       break;
     }
-    case "product": {
-     // const html = await Product(); // ✅ wait for async
-      main.append( await Product());
+    case "product":
+    case "products": {
+      main.append(await Product());
       break;
     }
     case "add-product": {
-      const html = AddProduct();
-      main.append(html);
+      main.append(AddProduct());
       break;
     }
     default: {
-      const html = Home();
-      main.append(html);
+      main.append(await Home());
       break;
     }
   }
 
+  window.scrollTo({ top: 0, behavior: "instant" });
   return main;
 }

@@ -3,8 +3,8 @@
   "short_name": "Accessories",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#fff",
-  "theme_color": "#0BA2FF",
+  "background_color": "#f4f6fb",
+  "theme_color": "#2563eb",
   "icons": [
     {
       "src": "./assets/icons/icon.png",

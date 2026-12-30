@@ -1,49 +1,44 @@
-import Card from "../components/Card.js";
-import Button from "../ui/Button.js";
 import showToast from "../ui/toast.js";
 
 export default function About() {
   const section = document.createElement("section");
-  section.className = "about-page";
+  section.className = "page about-page";
 
   section.innerHTML = `
-    <h2>About MobiFixer</h2>
-    <p>We specialize in mobile repair, service tracking, and smart inventory management.</p>
+    <div class="about-hero">
+      <div class="about-copy">
+        <span class="eyebrow"><i class="fa-solid fa-circle-info"></i>About</span>
+        <h2>Built for MobiFixer</h2>
+        <p>We specialize in mobile repair, service tracking, and smart inventory management — helping your shop stay organized, accurate and ready for every customer.</p>
+      </div>
+      <button type="button" class="btn primary contact-btn">
+        <i class="fa-solid fa-phone"></i>
+        Contact Us
+      </button>
+    </div>
+
+    <div class="about-grid">
+      <div class="info-card">
+        <div class="icon"><i class="fa-solid fa-eye"></i></div>
+        <h3>Our Vision</h3>
+        <p>To redefine the mobile service experience with technology and transparency.</p>
+      </div>
+      <div class="info-card">
+        <div class="icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        <h3>Our Services</h3>
+        <p>We handle all types of mobile board-level repairs with precision and care.</p>
+      </div>
+      <div class="info-card">
+        <div class="icon"><i class="fa-solid fa-award"></i></div>
+        <h3>Experience</h3>
+        <p>Over 5 years in mobile service and tech solutions you can rely on.</p>
+      </div>
+    </div>
   `;
 
-  const card = Card({
-    title: "Our Vision",
-    content: "To redefine mobile service experience with technology and transparency.",
+  section.querySelector(".contact-btn").addEventListener("click", () => {
+    showToast("📞 Call us at +91 75929 49476!", "success");
   });
 
-  const btn = Button({
-    label: "Contact Us",
-    onClick: () => showToast("📞 Call us at +91 75929 49476!", "success"),
-  });
-  
-  
-  
-  const aboutCard = Card({
-  title: "Our Services",
-  content: "We handle all types of mobile board-level repairs.",
-  button: {
-    label: "Learn More",
-    onClick: () => showToast("Just letting you know...", "info"),
-  },
-});
-
-const infoCard = Card({
-  title: "Experience",
-  content: "Over 5 years in mobile service and tech solutions.",
-});
-
-
-
-
-//showToast("Something went wrong!", "error");
-//showToast("Just letting you know...", "info");
-//showToast("Check your inputs", "warning");
-
-  section.append(card, btn, aboutCard, infoCard);
   return section;
 }

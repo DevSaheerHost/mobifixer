@@ -1,5 +1,3 @@
-
-
 let toastContainer;
 
 function createContainer() {
@@ -13,6 +11,7 @@ export default function showToast(message, type = "info") {
 
   const toast = document.createElement("div");
   toast.className = `toast toast-${type}`;
+  toast.setAttribute("role", "status");
 
   // icon map (Font Awesome)
   const icons = {
