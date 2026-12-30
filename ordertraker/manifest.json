@@ -4,8 +4,8 @@
     "description": "Track pending customer back orders easily.",
     "start_url": "./index.html",
     "display": "standalone",
-    "background_color": "#00796B",
-    "theme_color": "#00796B",
+    "background_color": "#f2f6f6",
+    "theme_color": "#0f766e",
     "icons": [
         {
             "src": "./icons/icon-192x192.png",

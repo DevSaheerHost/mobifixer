@@ -2,185 +2,257 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    
-    <link rel="manifest" href="./manifest.json"> 
-    
-    <meta name="theme-color" content="#00796B"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
+    <title>Order Tracker — MobiFixer</title>
+    <meta name="description" content="Track customer back orders, call customers and mark orders as delivered.">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Order Tracker">
 
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" href="./icons/icon-192x192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192x192.png">
 
-    <title>Customer Order Tracker</title>
-    <link rel="stylesheet" href="./style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 
-    <main class="page active" id="home">
-        
-    <div class="app-container">
-        <header class="app-bar">
-            <h1>Order Tracker</h1>
-        </header>
-            
-
-      
-        <section class="card list-section">
-            <h2 class="card-title"><span class="material-icons">list_alt</span> Pending Orders</h2>
-            <div id="ordersList" class="orders-list">
-                <p id="loadingIndicator">Loading...</p>
-            </div>
-        </section>
-
-       
-    </div>
-    </main>
-    
-    
-    <main class="page" id="details">
-        <header class="app-bar">
-            <h1 id="pageTitle">Order Tracker</h1>
-        </header>
-        
-        <section class="card list-section">
-             <div class="user-info">
+<!-- ================= HOME ================= -->
+<main class="page active" id="home">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-title">
+                <span class="brand-mark"><span class="material-icons">receipt_long</span></span>
                 <div>
-                     
-                 <strong id="title">Vidya - Used phone - Vivo Y20</strong>
-                 <span class="flex">
-                     <span class="material-icons">phone</span>
-                     <p>583939593</p>
-                 </span>
+                    <h1>Order Tracker</h1>
+                    <p class="topbar-sub">Customer back orders</p>
                 </div>
-                
-                <button class="call-btn" style="max-width: fit-content;">
-                    <span class="material-icons">phone</span>
-                    Call</button>
+            </div>
+            <span class="today-chip" id="todayLabel"></span>
+        </div>
+    </header>
 
-             </div>
-             
-             
-             
-             <div class="item-info">
-                 <div class="flex">
-                     <img src="./icons/icon-192x192.png" alt="" />
-                     
-                     <div class="box" id="item_box">
-                         
-                     </div>
-                 </div>
-             </div>
-             
-             
-             
-             
-             
-              <div class="timeline">
-                <strong>Timeline</strong>
+    <div class="page-body">
+        <section class="summary-card">
+            <div class="summary-top">
+                <span class="summary-eyebrow"><span class="pulse-dot"></span>Live overview</span>
+            </div>
+            <h2>Keep every customer order on track.</h2>
+            <p class="summary-text">Track pending orders, call customers in one tap and mark items as delivered.</p>
+            <div class="summary-stats">
+                <div class="summary-stat">
+                    <span class="summary-value" id="pendingCount">0</span>
+                    <span class="summary-label">Pending orders</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-stat">
+                    <span class="summary-value" id="deliveredCount">0</span>
+                    <span class="summary-label">Delivered</span>
+                </div>
             </div>
         </section>
-        
-        
-    </main>
-    
-    
-  <main class="page" id="add">
-      
-       <header class="app-bar">
-            <h1 id="pageTitle">Order Tracker</h1>
-        </header>
-        
-        <section class="card form-section">
-            <h2 class="card-title"><span class="material-icons">add_circle</span> New Order</h2>
-            <form id="orderForm">
-                
-                <div class="input-group">
-                    <label for="customerName">Customer Name</label>
-                    <input type="text" id="customerName" required placeholder="Ex: Ameer">
-                </div>
-                
-                <div class="input-group">
-                    <label for="phoneNumber">Phone Number</label>
-                    <input type="tel" id="phoneNumber" required placeholder="10 Digits">
-                </div>
-                 
-                <div class="input-group">
-                    <label for="productName">Model Required</label>
-                    <input type="text" id="productModel" required placeholder="Ex: iPhone 17">
-                </div>
-                
-                <div class="input-group">
-                    <label for="productName">Product Required</label>
-                    <input type="text" id="productName" required placeholder="Ex: Type C Charger, iPhone Cover">
-                </div>
-                
-                <div class="input-group hidden">
-                    <label for="expectedDate">Expected Delivery Date</label>
-                    <input type="date" id="expectedDate" required>
-                </div>
-                
-                <div class="input-group">
-                    <label for="notes">Notes (Optional)</label>
-                    <textarea id="notes" rows="2" placeholder="Ex: Anti Yellow"></textarea>
-                </div>
 
-                <button type="submit" class="submit-button"><span class="material-icons">save</span> Save Data</button>
-            </form>
+        <section class="section">
+            <div class="section-head">
+                <h2 class="section-title">
+                    Pending Orders
+                    <span class="count-badge" id="pendingBadge">0</span>
+                </h2>
+            </div>
+
+            <div class="search-box" id="pendingSearchBox">
+                <span class="material-icons search-icon">search</span>
+                <input type="search" id="pendingSearch" placeholder="Search name, phone, model or item..." autocomplete="off" aria-label="Search pending orders">
+                <button type="button" class="clear-btn" data-clear="pending" aria-label="Clear search">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+
+            <div id="ordersList" class="orders-list">
+                <div class="state-box">
+                    <span class="spinner"></span>
+                    <p>Loading orders…</p>
+                </div>
+            </div>
         </section>
-
-  </main>
-
-
-<main class="page" id="history">
-    
-     <header class="app-bar">
-            <h1 id="pageTitle">Order Tracker</h1>
-        </header>
-        
-      <section class="card list-section">
-      <h2 class="card-title"><span class="material-icons">done_all</span> History</h2>
-      <div id="historyList" class="orders-list">
-          <p id="loadingIndicator">Loading...</p>
-      </div>
-  </section>
+    </div>
 </main>
 
+<!-- ================= DETAILS ================= -->
+<main class="page" id="details">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <button type="button" class="back-btn" id="backDetails" aria-label="Go back">
+                <span class="material-icons">arrow_back</span>
+            </button>
+            <div class="topbar-title">
+                <div>
+                    <h1>Order Details</h1>
+                    <p class="topbar-sub">Customer &amp; order information</p>
+                </div>
+            </div>
+        </div>
+    </header>
 
+    <div class="page-body">
+        <div id="detailsContent"></div>
+    </div>
+</main>
 
- <div id="statusMessage" class="status-message"></div>
-<!-- BOTTOM NAV -->
+<!-- ================= ADD / EDIT ================= -->
+<main class="page" id="add">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <button type="button" class="back-btn" id="backAdd" aria-label="Go back">
+                <span class="material-icons">arrow_back</span>
+            </button>
+            <div class="topbar-title">
+                <div>
+                    <h1 id="addPageTitle">New Order</h1>
+                    <p class="topbar-sub" id="addPageSub">Add a customer back order</p>
+                </div>
+            </div>
+        </div>
+    </header>
 
-<div class="bottom_navbar">
-  <nav>
-    <button class="nav_btn active" data-link="#">
-      
-        <span class="material-icons">home</span> 
+    <div class="page-body">
+        <section class="form-card">
+            <form id="orderForm" novalidate>
+                <div class="form-group">
+                    <label for="customerName">Customer Name <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <span class="material-icons input-icon">person</span>
+                        <input type="text" id="customerName" name="customerName" placeholder="Ex: Ameer" autocomplete="off" required>
+                    </div>
+                    <small class="field-error" data-error-for="customerName"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneNumber">Phone Number <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <span class="material-icons input-icon">call</span>
+                        <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="10 digit mobile number" inputmode="numeric" maxlength="10" autocomplete="off" required>
+                    </div>
+                    <small class="field-error" data-error-for="phoneNumber"></small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productModel">Phone Model <span class="req">*</span></label>
+                        <div class="input-wrap">
+                            <span class="material-icons input-icon">smartphone</span>
+                            <input type="text" id="productModel" name="productModel" placeholder="Ex: iPhone 17" autocomplete="off" required>
+                        </div>
+                        <small class="field-error" data-error-for="productModel"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productName">Item Required <span class="req">*</span></label>
+                        <div class="input-wrap">
+                            <span class="material-icons input-icon">shopping_bag</span>
+                            <input type="text" id="productName" name="productName" placeholder="Ex: Type-C Charger" autocomplete="off" required>
+                        </div>
+                        <small class="field-error" data-error-for="productName"></small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Notes <span class="optional">(optional)</span></label>
+                    <textarea id="notes" name="notes" rows="3" placeholder="Ex: Anti yellow, original quality, customer will call before pickup"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="secondaryBtn">Reset</button>
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        <span class="material-icons">save</span>
+                        <span class="btn-label">Save Order</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+
+<!-- ================= HISTORY ================= -->
+<main class="page" id="history">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-title">
+                <span class="brand-mark"><span class="material-icons">history</span></span>
+                <div>
+                    <h1>Order History</h1>
+                    <p class="topbar-sub">Delivered orders</p>
+                </div>
+            </div>
+            <span class="count-badge top-badge" id="historyBadge">0</span>
+        </div>
+    </header>
+
+    <div class="page-body">
+        <section class="section">
+            <div class="search-box" id="historySearchBox">
+                <span class="material-icons search-icon">search</span>
+                <input type="search" id="historySearch" placeholder="Search delivered orders..." autocomplete="off" aria-label="Search order history">
+                <button type="button" class="clear-btn" data-clear="history" aria-label="Clear search">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+
+            <div id="historyList" class="orders-list">
+                <div class="state-box">
+                    <span class="spinner"></span>
+                    <p>Loading history…</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- ================= BOTTOM NAV ================= -->
+<nav class="bottom-nav" aria-label="Main navigation">
+    <button type="button" class="nav-btn active" data-link="#home">
+        <span class="material-icons">home</span>
         <small>Home</small>
-     
     </button>
-    
-    
-     <button class="nav_btn" data-link="add">
-      <span class="material-icons">add_circle</span>
-      <small>New</small>
+    <button type="button" class="nav-btn nav-new" data-link="#add">
+        <span class="nav-fab"><span class="material-icons">add</span></span>
+        <small>New</small>
     </button>
-    
+    <button type="button" class="nav-btn" data-link="#history">
+        <span class="material-icons">history</span>
+        <small>History</small>
+    </button>
+</nav>
 
-    <button class="nav_btn" data-link="history">
-      <span class="material-icons">done_all</span>
-      <small>History</small>
-    </button>
-  </nav>
+<!-- ================= TOASTS ================= -->
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<!-- ================= CONFIRM MODAL ================= -->
+<div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-icon" id="confirmIcon">
+            <span class="material-icons" id="confirmIconGlyph">done_all</span>
+        </div>
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <p id="confirmMessage"></p>
+        <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="confirmCancel">Cancel</button>
+            <button type="button" class="btn-primary" id="confirmOk">Confirm</button>
+        </div>
+    </div>
 </div>
-
 
 <div id="birthday-overlay"></div>
 
-
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
-    <script src="./script.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="./script.js"></script>
 </body>
 </html>
