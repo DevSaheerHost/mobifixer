@@ -19,10 +19,12 @@ from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 import { startPresence } from './presence.js';
 import { untilText } from './nativeLogic.js';
 import { shouldSignOut, lockState, unseenMessage } from './shopControls.js';
+import { initCredits } from './credits.js';
 
 // DOM helpers
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
+let creditsUI = null;
 
 const downloadLocalData = () => {
  
@@ -1382,6 +1384,9 @@ const router = () => {
   // current hash 
   const hash = location.hash || "";
 
+  // Leaving the credits page closes any of its sheets and resets their state.
+  if (hash !== '#creditPage') creditsUI?.closeAll();
+
 
   // header animation handle
  // const slideUpHashes = ["#add", "#inventory", "#addInventory", "#settings", "#changelog"];
@@ -1432,6 +1437,7 @@ else {
   
   if(hash==='#inventorySearch') $('#search_pouch').focus()
   if(hash==='#payments') renderPayments();
+  if(hash==='#creditPage') creditsUI?.refresh();
   if(hash==='#activity') renderActivity();
   if(hash==='') shopSwitcher();
 if (hash === '#changelog') {
@@ -2982,7 +2988,8 @@ const ACTIVITY_META = {
   status:  { icon: 'fa-arrows-rotate',   verb: 'changed status of' },
   note:    { icon: 'fa-note-sticky',     verb: 'noted on' },
   bulk:    { icon: 'fa-layer-group',     verb: 'bulk-updated' },
-  collect: { icon: 'fa-indian-rupee-sign', verb: 'collected payment for' }
+  collect: { icon: 'fa-indian-rupee-sign', verb: 'collected payment for' },
+  credit:  { icon: 'fa-book-open',       verb: 'updated credits for' }
 };
 
 const renderActivity = async () => {
@@ -6265,6 +6272,7 @@ document.addEventListener('pointerdown', (e) => {
 // Anything stacked on top gets closed first, newest first; only when there is
 // nothing left does back mean leave.
 const closeTopLayer = () => {
+  if (creditsUI?.closeTopLayer()) return true;
   const layers = [
     // First: a back press while the exit question is up answers "stay".
     '#exitOverlay.active',
@@ -6575,6 +6583,20 @@ async function unregisterPush() {
   try { await remove(ref(db, `shops/${shopName}/pushTokens/${pushDeviceId()}`)); }
   catch (_) {}
 }
+
+creditsUI = initCredits({
+  db,
+  shopName,
+  ref,
+  onValue,
+  push,
+  set,
+  update,
+  remove,
+  showNotice,
+  logActivity,
+  isOwner,
+});
 
 registerPush();
 

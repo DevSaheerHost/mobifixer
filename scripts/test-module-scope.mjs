@@ -22,7 +22,7 @@ import { parse } from 'acorn';
 const FILES = [
   'main.js', 'native.js', 'presence.js', 'shopControls.js', 'nativeLogic.js',
   'cardLayout.js', 'jobMeta.js', 'pattern.js', 'searchCard.js', 'inventoryCard.js',
-  'searchPouchCard.js', 'generateWhatsappLink.js', 'data.js',
+  'searchPouchCard.js', 'generateWhatsappLink.js', 'data.js', 'credits.js',
   'auth/main.js', 'auth/get-app.js',
   'admin/main.js', 'admin/dashboard.js',
 ];

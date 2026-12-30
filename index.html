@@ -1378,75 +1378,209 @@ Loading changelog...
 
 </main>
 
-<main class="creditPage">
-  <header>
-    <h3>MobiFixer</h3>
-    
-    <div class="flex mt-1">
-      <p class="active">CUSTOMERS</p>
-      <p>SUPPLIERS</p>
+<main class="creditPage hidden">
+  <div class="page_header credit-header">
+    <div class="credit-header-inner">
+      <button type="button" class="credit-back" onclick="window.history.back()" aria-label="Go back">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      </button>
+      <div class="credit-title">
+        <h3>Credits</h3>
+        <p>Balances &amp; ledgers</p>
+      </div>
+      <button type="button" class="credit-add" aria-label="Add credit entry">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        <span>Add</span>
+      </button>
     </div>
-    
-    <div class="inoutamount_card flex_around mt-05">
-      <span>
-        <p>You will give</p>
-        <h3 class="amount">₹1,840</h3>
-      </span>
-      
-      <span>
-        <p>You will get</p>
-        <h3 class="amount">₹10,398</h3>
-      </span>
-    </div>
-  </header>
-  
-  
-  <div class="search_customer">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <input type="search" placeholder="Search Customer" id="searchCustomer">
-    
-    <span>
-      <i class="fa-solid fa-filter"></i>
-      <p>Filters</p>
-    </span>
   </div>
-  
-  <ul class="list">
-    <li class="list-item">
-      <span class="circle"><h3>S</h3></span>
-      <div class="">
-        <p class="name">Sharath</p>
-        <p class="date">7 Days ago</p>
+
+  <div class="credit-shell">
+    <div class="credit-tabs" role="tablist" aria-label="Credit accounts">
+      <button type="button" class="credit-tab active" role="tab" aria-selected="true" data-kind="customer">
+        Customers
+        <span class="credit-tab-count">–</span>
+      </button>
+      <button type="button" class="credit-tab" role="tab" aria-selected="false" data-kind="supplier">
+        Suppliers
+        <span class="credit-tab-count">–</span>
+      </button>
+    </div>
+
+    <section class="credit-summary" aria-label="Balance overview">
+      <div class="credit-summary-top">
+        <div class="credit-summary-main">
+          <p class="credit-summary-label">Net balance</p>
+          <div class="credit-summary-net-row">
+            <span class="credit-net">—</span>
+            <span class="credit-net-tag settled"><span class="credit-dot"></span>Loading</span>
+          </div>
+        </div>
+        <span class="credit-summary-icon" aria-hidden="true">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </span>
       </div>
-      <span>
-        <h3>₹ 2,499</h3>
-        <p class="call">CALL ></p>
-      </span>
-    </li>
-    <li class="list-item">
-      <span class="circle"><h3>S</h3></span>
-      <div class="">
-        <p class="name">Sharath</p>
-        <p class="date">7 Days ago</p>
+
+      <div class="credit-breakdown">
+        <div class="credit-breakdown-item">
+          <p class="credit-breakdown-label"><span class="credit-dot get"></span>You'll get</p>
+          <strong class="credit-breakdown-value get">—</strong>
+        </div>
+        <div class="credit-breakdown-divider" aria-hidden="true"></div>
+        <div class="credit-breakdown-item">
+          <p class="credit-breakdown-label"><span class="credit-dot give"></span>You'll give</p>
+          <strong class="credit-breakdown-value give">—</strong>
+        </div>
       </div>
-      <span>
-        <h3>₹ 2,499</h3>
-        <p class="call">CALL ></p>
-      </span>
-    </li>
-        <li class="list-item">
-      <span class="circle"><h3>S</h3></span>
-      <div class="">
-        <p class="name">Sharath</p>
-        <p class="date">7 Days ago</p>
+    </section>
+
+    <div class="credit-toolbar">
+      <label class="credit-search" for="searchCustomer">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" placeholder="Search name or phone" id="searchCustomer" autocomplete="off" spellcheck="false" aria-label="Search customers">
+        <button type="button" class="credit-search-clear hidden" aria-label="Clear search">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </label>
+      <button type="button" class="credit-filter" aria-label="Filter and sort credits">
+        <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="credit-list-head">
+      <h4>Open balances</h4>
+      <span>Loading…</span>
+    </div>
+
+    <ul class="credit-ledger">
+      <li class="credit-empty">
+        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+        <p>Loading credits…</p>
+      </li>
+    </ul>
+  </div>
+
+  <!-- ########## CREDIT DETAIL SHEET ########## -->
+  <div class="credit-sheet-overlay credit-detail-overlay" id="creditDetailOverlay">
+    <div class="credit-sheet" role="dialog" aria-modal="true" aria-labelledby="creditDetailTitle">
+      <span class="sheet-handle"></span>
+      <div class="credit-sheet-head">
+        <h3 id="creditDetailTitle">Account details</h3>
+        <button type="button" class="credit-sheet-close" data-credit-close aria-label="Close">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
       </div>
-      <span>
-        <h3>₹ 2,499</h3>
-        <p class="call">CALL ></p>
-      </span>
-    </li>
-<p><i style="color: darkgray;">STILL UNDER DEVELOPMENT... 💻</i></p>
-  </ul>
+      <div class="credit-detail-body" id="creditDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- ########## CREDIT FORM SHEET ########## -->
+  <div class="credit-sheet-overlay credit-form-overlay" id="creditFormOverlay">
+    <div class="credit-sheet credit-form-sheet" role="dialog" aria-modal="true" aria-labelledby="creditFormTitle">
+      <span class="sheet-handle"></span>
+      <div class="credit-sheet-head">
+        <h3 id="creditFormTitle">Add credit</h3>
+        <button type="button" class="credit-sheet-close" data-credit-close aria-label="Close">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form id="creditForm" class="credit-form" novalidate>
+        <div class="credit-form-kinds" id="creditFormKinds" role="group" aria-label="Account type">
+          <button type="button" data-kind="customer" class="active">Customer</button>
+          <button type="button" data-kind="supplier">Supplier</button>
+        </div>
+
+        <div class="credit-form-context hidden" id="creditFormContext"></div>
+
+        <div class="credit-field" id="creditNameField">
+          <label for="creditName">Name</label>
+          <input type="text" id="creditName" maxlength="60" autocomplete="off" placeholder="e.g. Sharath" required>
+        </div>
+
+        <div class="credit-field" id="creditPhoneField">
+          <label for="creditPhone">Phone <span>optional</span></label>
+          <input type="tel" id="creditPhone" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="10-digit number">
+        </div>
+
+        <div class="credit-field" id="creditDirField">
+          <label>Balance type</label>
+          <div class="credit-dir" id="creditDirection" role="group" aria-label="Balance direction">
+            <button type="button" data-dir="get" class="active"><span class="credit-dot get"></span>You'll get</button>
+            <button type="button" data-dir="give"><span class="credit-dot give"></span>You'll give</button>
+          </div>
+        </div>
+
+        <div class="credit-field" id="creditAmountField">
+          <label for="creditAmount">Amount</label>
+          <div class="credit-amount-wrap">
+            <span aria-hidden="true">₹</span>
+            <input type="number" id="creditAmount" inputmode="decimal" min="0.01" step="0.01" placeholder="0" required>
+          </div>
+        </div>
+
+        <div class="credit-field" id="creditNoteField">
+          <label for="creditNote">Note <span>optional</span></label>
+          <input type="text" id="creditNote" maxlength="120" autocomplete="off" placeholder="e.g. Screen replacement">
+        </div>
+
+        <p class="credit-form-hint hidden" id="creditFormHint"></p>
+        <p class="credit-form-preview hidden" id="creditFormPreview"></p>
+        <p class="credit-form-error hidden" id="creditFormError" role="alert"></p>
+
+        <div class="credit-form-actions">
+          <button type="button" class="credit-btn-secondary" data-credit-close>Cancel</button>
+          <button type="submit" class="credit-btn-primary" id="creditFormSave">Add credit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ########## CREDIT FILTER SHEET ########## -->
+  <div class="credit-sheet-overlay credit-filter-overlay" id="creditFilterOverlay">
+    <div class="credit-sheet credit-filter-sheet" role="dialog" aria-modal="true" aria-labelledby="creditFilterTitle">
+      <span class="sheet-handle"></span>
+      <div class="credit-sheet-head">
+        <h3 id="creditFilterTitle">Filter &amp; sort</h3>
+        <button type="button" class="credit-sheet-close" data-credit-close aria-label="Close">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="credit-sort-list" id="creditSortList" role="group" aria-label="Sort accounts">
+        <button type="button" class="credit-sort-option active" data-sort="recent" aria-pressed="true">
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+          <span>Newest activity</span>
+          <i class="fa-solid fa-check credit-option-check" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="credit-sort-option" data-sort="oldest" aria-pressed="false">
+          <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+          <span>Oldest activity</span>
+          <i class="fa-solid fa-check credit-option-check" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="credit-sort-option" data-sort="highest" aria-pressed="false">
+          <i class="fa-solid fa-indian-rupee-sign" aria-hidden="true"></i>
+          <span>Highest balance</span>
+          <i class="fa-solid fa-check credit-option-check" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="credit-sort-option" data-sort="name" aria-pressed="false">
+          <i class="fa-solid fa-arrow-down-a-z" aria-hidden="true"></i>
+          <span>Name A–Z</span>
+          <i class="fa-solid fa-check credit-option-check" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <button type="button" class="credit-toggle-row" id="creditShowSettled" role="switch" aria-checked="false">
+        <span>
+          <strong>Show settled</strong>
+          <small>Include accounts with zero balance</small>
+        </span>
+        <span class="credit-switch" aria-hidden="true"></span>
+      </button>
+
+      <button type="button" class="credit-sheet-done" id="creditFilterDone">Done</button>
+    </div>
+  </div>
 </main>
 
 

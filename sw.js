@@ -91,6 +91,7 @@ const SHELL = [
   "./inventoryCard.js",
   "./searchPouchCard.js",
   "./generateWhatsappLink.js",
+  "./credits.js",
   "./manifest.json",
 ];
 

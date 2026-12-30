@@ -2381,87 +2381,1642 @@ div.status span:active,
 /*######### CREDIT PAGE ########*/
 
 main.creditPage{
-    background: var(--text-color);
-    height: 100vh;
-}
-main.creditPage header{
-    padding-top: 1rem;
-    background: var(--accent-hover) !important;
-    text-align: start;
-}
-.creditPage .flex p{
-    color: rgba(255, 255, 255, 0.7);
-    font-weight: 600;
-}
-.creditPage .flex p.active{
+    background: var(--bg-color);
     color: var(--text-color);
-    border-bottom: 2px solid var(--text-color);
+    min-height: 100dvh;
+    padding-bottom: calc(3.25rem + env(safe-area-inset-bottom));
 }
-.creditPage .inoutamount_card{
-    background: var(--text-color);
-    padding: 1rem;
-    --text-muted: #6F6F6F;
+
+main.creditPage.hidden{
+    display: none;
+}
+
+.creditPage button:active{
+    scale: 1;
+}
+
+/* ---------- header ---------- */
+
+.creditPage .credit-header{
+    padding: calc(0.8rem + env(safe-area-inset-top, 0px)) 1rem 0.8rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    z-index: 12;
+}
+
+.creditPage .credit-header-inner{
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.creditPage .credit-back{
+    flex: none;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 12px !important;
     color: var(--text-muted);
-    text-align: center;
-    border-radius: 10px;
-    box-shadow: 0 -3px 5px var(--shadow-color);
+    font-size: 15px;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
 }
-.creditPage .inoutamount_card p{
-    font-size: 13px;
+
+.creditPage .credit-back:active{
+    background: var(--card-bg);
+    color: var(--text-color);
 }
-.creditPage h3{
+
+.creditPage .credit-title{
+    flex: 1;
+    min-width: 0;
+}
+
+.creditPage .credit-title h3{
+    margin: 0;
+    font-size: 1.05rem;
     font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0;
+    color: var(--text-heading);
+}
+
+.creditPage .credit-title p{
+    margin: 2px 0 0;
+    font-size: 0.72rem;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.creditPage .credit-add{
+    flex: none;
+    height: 36px;
+    padding: 0 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    background: var(--accent-color);
+    color: var(--md-on-primary, #00243a);
+    border: none;
+    border-radius: 999px !important;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform var(--transition-fast), filter var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.creditPage .credit-add i{
+    font-size: 11px;
+}
+
+.creditPage .credit-add:active{
+    background: var(--accent-color);
+    filter: brightness(0.92);
+    transform: scale(0.96);
+}
+
+/* ---------- shell ---------- */
+
+.creditPage .credit-shell{
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 1rem 1rem 0;
+}
+
+/* ---------- accounts switcher ---------- */
+
+.creditPage .credit-tabs{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    padding: 4px;
+    margin-bottom: 1rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+}
+
+.creditPage .credit-tab{
+    height: 40px;
+    padding: 0 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: none;
+    border-radius: 11px !important;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.creditPage .credit-tab:active{
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.creditPage .credit-tab-count{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 18px;
+    padding: 0 5px;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 999px;
+    color: inherit;
+    font-size: 0.66rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.creditPage .credit-tab.active{
+    background: var(--md-surface-container-high, #222a33);
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.creditPage .credit-tab.active:active{
+    background: var(--md-surface-container-high, #222a33);
+}
+
+.creditPage .credit-tab.active .credit-tab-count{
+    background: rgba(11, 162, 255, 0.16);
+    color: var(--accent-color);
+}
+
+/* ---------- balance summary ---------- */
+
+.creditPage .credit-summary{
+    position: relative;
+    overflow: hidden;
+    padding: 1.05rem 1.05rem 0.95rem;
+    margin-bottom: 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-large);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+
+@supports (background: color-mix(in srgb, red 10%, transparent)){
+    .creditPage .credit-summary{
+        background:
+            radial-gradient(115% 140% at 100% 0%, color-mix(in srgb, var(--accent-color) 14%, transparent), transparent 58%),
+            var(--card-bg);
+    }
+}
+
+.creditPage .credit-summary-top{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.creditPage .credit-summary-main{
+    min-width: 0;
+}
+
+.creditPage .credit-summary-label{
+    margin: 0 0 0.2rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.creditPage .credit-summary-net-row{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.creditPage .credit-net{
+    font-size: 1.85rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text-heading);
+    font-variant-numeric: tabular-nums;
+}
+
+.creditPage .credit-net-tag{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.5rem;
+    background: rgba(125, 219, 160, 0.11);
+    border-radius: 999px;
+    color: #7ddba0;
+    font-size: 0.66rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.creditPage .credit-net-tag.give{
+    background: rgba(255, 184, 102, 0.11);
+    color: #ffb866;
+}
+
+.creditPage .credit-net-tag.settled{
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-muted);
+}
+
+.creditPage .credit-summary-icon{
+    flex: none;
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(11, 162, 255, 0.13);
+    border-radius: 13px;
+    color: var(--accent-color);
     font-size: 17px;
 }
 
-.creditPage .search_customer{
+.creditPage .credit-breakdown{
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.85rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+.creditPage .credit-breakdown-item{
+    min-width: 0;
+}
+
+.creditPage .credit-breakdown-label{
     display: flex;
-    align-items: center;justify-content: space-between;
-    color: var(--text-black);
-    margin-top: 5rem;
-    background: var(--text-color);
-    border-radius: 7px;
-    margin: 1rem;
-    padding: 1rem;
-    gap: 1rem;
-}
-.creditPage .search_customer input{
-    background: transparent;
-    width: auto;
-}
-.creditPage .search_customer i{
-    color: var(--accent-hover);
-    font-size: 26px;
-}
-.creditPage .search_customer span p{
-    color: var(--accent-color);
-    font-size: 13px;
-}
-
-
-.creditPage .list .list-item{
-    border-bottom: 1px solid #C2C2C2;
-    color: var(--text-black);
-    border-radius: 0;
-}
-.creditPage .list-item .circle{
-    background: #E4E4E4;
-    color: var(--text-black);
-}
-.creditPage .list .list-item .name{
-    font-size: var(--font-size-base);
-    font-weight: 600;
-}
-.creditPage .list .list-item .date{
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.3;
     color: var(--text-muted);
-    font-size: 13px;
 }
-.creditPage .list .list-item .call{
-    font-size: 10px;
+
+.creditPage .credit-breakdown-divider{
+    width: 1px;
+    background: rgba(255, 255, 255, 0.075);
+}
+
+.creditPage .credit-breakdown-value{
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--text-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.creditPage .credit-breakdown-value.get{
+    color: #7ddba0;
+}
+
+.creditPage .credit-breakdown-value.give{
+    color: #ffb866;
+}
+
+.creditPage .credit-dot{
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+}
+
+.creditPage .credit-dot.get{
+    background: #7ddba0;
+    box-shadow: 0 0 0 3px rgba(125, 219, 160, 0.13);
+}
+
+.creditPage .credit-dot.give{
+    background: #ffb866;
+    box-shadow: 0 0 0 3px rgba(255, 184, 102, 0.13);
+}
+
+.creditPage .credit-net-tag .credit-dot{
+    width: 5px;
+    height: 5px;
+    box-shadow: none;
+    background: currentColor;
+}
+
+/* ---------- search + filter ---------- */
+
+.creditPage .credit-toolbar{
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 1.15rem;
+}
+
+.creditPage .credit-search{
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    display: block;
+}
+
+.creditPage .credit-search > i{
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.creditPage .credit-search input[type="search"]{
+    width: 100%;
+    height: 46px;
+    min-height: 46px;
+    margin: 0;
+    padding: 0 2.45rem 0 2.35rem !important;
+    background: var(--bg-secondary) !important;
+    border: 1px solid var(--border-color);
+    border-radius: 12px !important;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 0.88rem;
+    line-height: 1.2;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.creditPage .credit-search input[type="search"]::-webkit-search-cancel-button,
+.creditPage .credit-search input[type="search"]::-webkit-search-decoration{
+    -webkit-appearance: none;
+    display: none;
+}
+
+.creditPage .credit-search input[type="search"]::placeholder{
+    color: var(--text-muted);
+    opacity: 0.75;
+}
+
+.creditPage .credit-search input[type="search"]:focus{
+    outline: none;
+    border: 1px solid var(--accent-color);
+    padding: 0 2.45rem 0 2.35rem !important;
+    box-shadow: 0 0 0 3px rgba(11, 162, 255, 0.14);
+}
+
+.creditPage .credit-search-clear{
+    position: absolute;
+    right: 0.45rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 50% !important;
+    color: var(--text-muted);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.creditPage .credit-search-clear.hidden{
+    display: none;
+}
+
+.creditPage .credit-search-clear:active{
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-color);
+}
+
+.creditPage .credit-filter{
+    flex: none;
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px !important;
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.creditPage .credit-filter:active{
+    background: var(--card-bg);
+    color: var(--text-color);
+    transform: scale(0.96);
+}
+
+.creditPage .credit-filter.active{
+    border-color: rgba(11, 162, 255, 0.48);
+    background: rgba(11, 162, 255, 0.1);
     color: var(--accent-color);
+}
+
+/* ---------- list header ---------- */
+
+.creditPage .credit-list-head{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0 0.15rem 0.55rem;
+}
+
+.creditPage .credit-list-head h4{
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.creditPage .credit-list-head span{
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    opacity: 0.8;
+    white-space: nowrap;
+}
+
+/* ---------- ledger list ---------- */
+
+.creditPage .credit-ledger{
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-large);
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.creditPage .credit-row{
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 64px;
+    padding: 0.8rem 0.7rem 0.8rem 0.8rem;
+    margin: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--text-color);
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+
+.creditPage .credit-row + .credit-row{
+    border-top: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+.creditPage .credit-row:hover{
+    background: rgba(255, 255, 255, 0.028);
+}
+
+.creditPage .credit-row:active{
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.creditPage .credit-avatar{
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-color);
+}
+
+.creditPage .credit-avatar.tone-a{
+    background: rgba(11, 162, 255, 0.14);
+    color: #7cc9ff;
+}
+
+.creditPage .credit-avatar.tone-b{
+    background: rgba(125, 219, 160, 0.13);
+    color: #8ee3ac;
+}
+
+.creditPage .credit-avatar.tone-c{
+    background: rgba(255, 184, 102, 0.13);
+    color: #ffc27c;
+}
+
+.creditPage .credit-avatar.tone-d{
+    background: rgba(203, 166, 247, 0.13);
+    color: #d7b8ff;
+}
+
+.creditPage .credit-avatar.tone-e{
+    background: rgba(255, 155, 146, 0.12);
+    color: #ffb0a8;
+}
+
+.creditPage .credit-person{
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.creditPage .credit-name{
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.creditPage .credit-meta{
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.creditPage .credit-balance{
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    margin-right: 0.1rem;
+    text-align: right;
+}
+
+.creditPage .credit-balance strong{
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--text-color);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.creditPage .credit-balance strong.get{
+    color: #7ddba0;
+}
+
+.creditPage .credit-balance strong.give{
+    color: #ffb866;
+}
+
+.creditPage .credit-balance strong.settled{
+    color: var(--text-muted);
+}
+
+.creditPage .credit-tag{
+    font-size: 0.66rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.creditPage .credit-call{
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 10px !important;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.creditPage .credit-call:active{
+    background: rgba(11, 162, 255, 0.14);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    transform: scale(0.94);
+}
+
+.creditPage .credit-back:focus-visible,
+.creditPage .credit-add:focus-visible,
+.creditPage .credit-tab:focus-visible,
+.creditPage .credit-filter:focus-visible,
+.creditPage .credit-call:focus-visible,
+.creditPage .credit-search-clear:focus-visible,
+.creditPage .credit-sheet-close:focus-visible,
+.creditPage .credit-sort-option:focus-visible,
+.creditPage .credit-toggle-row:focus-visible,
+.creditPage .credit-sheet-done:focus-visible,
+.creditPage .credit-detail-action:focus-visible,
+.creditPage .credit-entry-del:focus-visible,
+.creditPage .credit-btn-primary:focus-visible,
+.creditPage .credit-btn-secondary:focus-visible,
+.creditPage .credit-empty-btn:focus-visible{
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.creditPage .credit-row:focus-visible{
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
+/* ---------- empty states ---------- */
+
+.creditPage .credit-empty{
+    list-style: none;
+    padding: 1.8rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.creditPage .credit-empty > i{
+    margin-bottom: 0.15rem;
+    font-size: 1.25rem;
+    color: var(--text-muted);
+    opacity: 0.72;
+}
+
+.creditPage .credit-empty p{
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+.creditPage .credit-empty small{
+    max-width: 270px;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.creditPage .credit-empty-btn{
+    min-height: 36px;
+    margin-top: 0.45rem;
+    padding: 0 0.95rem !important;
+    background: rgba(11, 162, 255, 0.12);
+    border: 1px solid rgba(11, 162, 255, 0.3);
+    border-radius: 999px !important;
+    color: var(--accent-color);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.creditPage .credit-empty-btn:active{
+    background: rgba(11, 162, 255, 0.2);
+}
+
+.creditPage .credit-empty-inline{
+    margin-bottom: 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-large);
+}
+
+/* ---------- credit sheets ---------- */
+
+.creditPage .credit-sheet-overlay{
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--md-scrim, rgba(0, 0, 0, 0.6));
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.creditPage .credit-detail-overlay{ z-index: 55; }
+.creditPage .credit-form-overlay{ z-index: 65; }
+
+.creditPage .credit-sheet-overlay.active{
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.creditPage .credit-sheet{
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 640px;
+    max-height: 90dvh;
+    margin: 0 auto;
+    padding: 0.7rem 1.1rem calc(1.35rem + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg-secondary);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.38);
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.creditPage .credit-sheet-overlay.active .credit-sheet{
+    transform: translateY(0);
+}
+
+.creditPage .credit-sheet .sheet-handle{
+    display: block;
+    width: 32px;
+    height: 4px;
+    margin: 0 auto 0.7rem;
+    border-radius: 999px;
+    background: var(--md-outline-variant, var(--border-color));
+}
+
+.creditPage .credit-sheet-head{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.creditPage .credit-sheet-head h3{
+    margin: 0;
+    min-width: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: var(--text-heading);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.creditPage .credit-sheet-close{
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 10px !important;
+    color: var(--text-muted);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.creditPage .credit-sheet-close:active{
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-color);
+}
+
+/* ---------- credit form ---------- */
+
+.creditPage .credit-form{
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.creditPage .credit-form-kinds,
+.creditPage .credit-dir{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    padding: 4px;
+    margin: 0;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+}
+
+.creditPage .credit-form-kinds.hidden,
+.creditPage .credit-dir.hidden,
+.creditPage .credit-form-context.hidden,
+.creditPage .credit-field.hidden,
+.creditPage .credit-form-hint.hidden,
+.creditPage .credit-form-preview.hidden,
+.creditPage .credit-form-error.hidden{
+    display: none;
+}
+
+.creditPage .credit-form-kinds button,
+.creditPage .credit-dir button{
+    height: 40px;
+    min-height: 40px;
+    padding: 0 0.6rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: none;
+    border-radius: 10px !important;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.creditPage .credit-form-kinds button:active,
+.creditPage .credit-dir button:active{
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.creditPage .credit-form-kinds button.active,
+.creditPage .credit-dir button.active{
+    background: var(--md-surface-container-high, #222a33);
+    color: var(--text-color);
     font-weight: 600;
 }
 
+.creditPage .credit-dir button.active[data-dir="get"]{
+    color: #8ee3ac;
+}
+
+.creditPage .credit-dir button.active[data-dir="give"]{
+    color: #ffc27c;
+}
+
+.creditPage .credit-form-context{
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.7rem 0.75rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+}
+
+.creditPage .credit-form-context .credit-avatar{
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    font-size: 0.78rem;
+}
+
+.creditPage .credit-form-context-who{
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.creditPage .credit-form-context-who strong{
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.creditPage .credit-form-context-who small{
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.creditPage .credit-field{
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.creditPage .credit-field > label{
+    margin: 0;
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--text-color);
+}
+
+.creditPage .credit-field > label span{
+    margin-left: 0.2rem;
+    font-size: 0.68rem;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.creditPage .credit-field input[type="text"],
+.creditPage .credit-field input[type="tel"],
+.creditPage .credit-field input[type="number"]{
+    width: 100%;
+    height: 46px;
+    min-height: 46px;
+    margin: 0;
+    padding: 0 0.85rem !important;
+    background: var(--bg-color) !important;
+    border: 1px solid var(--border-color);
+    border-radius: 12px !important;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.2;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.creditPage .credit-field input[type="text"]::placeholder,
+.creditPage .credit-field input[type="tel"]::placeholder,
+.creditPage .credit-field input[type="number"]::placeholder{
+    color: var(--text-muted);
+    opacity: 0.75;
+}
+
+.creditPage .credit-field input[type="text"]:focus,
+.creditPage .credit-field input[type="tel"]:focus,
+.creditPage .credit-field input[type="number"]:focus{
+    outline: none;
+    border: 1px solid var(--accent-color);
+    padding: 0 0.85rem !important;
+    box-shadow: 0 0 0 3px rgba(11, 162, 255, 0.14);
+}
+
+.creditPage .credit-amount-wrap{
+    position: relative;
+}
+
+.creditPage .credit-amount-wrap > span{
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    pointer-events: none;
+}
+
+.creditPage .credit-amount-wrap input[type="number"]{
+    padding-left: 1.75rem !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.creditPage .credit-amount-wrap input[type="number"]:focus{
+    padding-left: 1.75rem !important;
+}
+
+.creditPage .credit-amount-wrap input[type="number"]::-webkit-outer-spin-button,
+.creditPage .credit-amount-wrap input[type="number"]::-webkit-inner-spin-button{
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.creditPage .credit-amount-wrap input[type="number"]{
+    -moz-appearance: textfield;
+}
+
+.creditPage .credit-form-hint{
+    margin: -0.15rem 0 0;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.creditPage .credit-form-preview{
+    margin: -0.15rem 0 0;
+    padding: 0.5rem 0.65rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text-color);
+}
+
+.creditPage .credit-form-preview.get{ color: #8ee3ac; }
+.creditPage .credit-form-preview.give{ color: #ffc27c; }
+.creditPage .credit-form-preview.settled{ color: var(--text-muted); }
+
+.creditPage .credit-form-error{
+    margin: 0;
+    padding: 0.55rem 0.7rem;
+    background: rgba(255, 155, 146, 0.1);
+    border: 1px solid rgba(255, 155, 146, 0.18);
+    border-radius: 10px;
+    color: #ffb0a8;
+    font-size: 0.74rem;
+    line-height: 1.4;
+}
+
+.creditPage .credit-form-actions{
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 0.15rem;
+}
+
+.creditPage .credit-btn-secondary,
+.creditPage .credit-btn-primary,
+.creditPage .credit-sheet-done{
+    min-height: 46px;
+    padding: 0 1rem !important;
+    border-radius: 12px !important;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.creditPage .credit-btn-secondary{
+    flex: 0 0 auto;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+}
+
+.creditPage .credit-btn-secondary:active{
+    background: var(--card-bg);
+}
+
+.creditPage .credit-btn-primary,
+.creditPage .credit-sheet-done{
+    flex: 1;
+    width: 100%;
+    background: var(--accent-color);
+    border: none;
+    color: var(--md-on-primary, #00243a);
+}
+
+.creditPage .credit-btn-primary:active,
+.creditPage .credit-sheet-done:active{
+    background: var(--accent-color);
+    filter: brightness(0.92);
+}
+
+.creditPage .credit-btn-primary:disabled{
+    background: var(--accent-color);
+    color: var(--md-on-primary, #00243a);
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* ---------- account detail ---------- */
+
+.creditPage .credit-detail-body{
+    min-width: 0;
+}
+
+.creditPage .credit-detail-profile{
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.creditPage .credit-avatar.lg{
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    font-size: 1rem;
+}
+
+.creditPage .credit-detail-who{
+    flex: 1;
+    min-width: 0;
+}
+
+.creditPage .credit-detail-who h4{
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.creditPage .credit-detail-who p{
+    margin: 2px 0 0;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.creditPage .credit-detail-balance{
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0.85rem 0 0.75rem;
+    padding: 0.85rem 0.9rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+}
+
+.creditPage .credit-detail-balance-label{
+    margin: 0;
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.creditPage .credit-detail-balance strong{
+    font-size: 1.65rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--text-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.creditPage .credit-detail-balance.get strong{ color: #7ddba0; }
+.creditPage .credit-detail-balance.give strong{ color: #ffb866; }
+.creditPage .credit-detail-balance.settled strong{ color: var(--text-muted); }
+
+.creditPage .credit-detail-dir{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.creditPage .credit-detail-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.creditPage .credit-detail-action{
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 0.7rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px !important;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.creditPage .credit-detail-action i{
+    font-size: 11px;
+}
+
+.creditPage .credit-detail-action:active{
+    background: var(--card-bg);
+}
+
+.creditPage .credit-detail-action.primary{
+    flex-basis: 100%;
+    background: var(--accent-color);
+    border-color: transparent;
+    color: var(--md-on-primary, #00243a);
+    font-weight: 600;
+}
+
+.creditPage .credit-detail-action.primary:active{
+    background: var(--accent-color);
+    filter: brightness(0.92);
+}
+
+.creditPage .credit-detail-action.danger{
+    border-color: rgba(255, 155, 146, 0.25);
+    color: #ffb0a8;
+}
+
+.creditPage .credit-detail-action.danger:active{
+    background: rgba(255, 155, 146, 0.1);
+}
+
+.creditPage .credit-detail-ledger-head{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0 0.15rem 0.5rem;
+}
+
+.creditPage .credit-detail-ledger-head h4{
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.creditPage .credit-detail-ledger-head span{
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    opacity: 0.85;
+    white-space: nowrap;
+}
+
+.creditPage .credit-entries{
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-large);
+    overflow: hidden;
+}
+
+.creditPage .credit-entry{
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.65rem 0.7rem;
+}
+
+.creditPage .credit-entry + .credit-entry{
+    border-top: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+.creditPage .credit-entry-icon{
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 11px;
+}
+
+.creditPage .credit-entry-icon.get{
+    background: rgba(125, 219, 160, 0.12);
+    color: #7ddba0;
+}
+
+.creditPage .credit-entry-icon.give{
+    background: rgba(255, 184, 102, 0.12);
+    color: #ffb866;
+}
+
+.creditPage .credit-entry-main{
+    flex: 1;
+    min-width: 0;
+}
+
+.creditPage .credit-entry-title{
+    margin: 0;
+    font-size: 0.79rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.creditPage .credit-entry-meta{
+    margin: 2px 0 0;
+    font-size: 0.66rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.creditPage .credit-entry-amount{
+    flex: none;
+    padding-top: 1px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.creditPage .credit-entry-amount.get{ color: #7ddba0; }
+.creditPage .credit-entry-amount.give{ color: #ffb866; }
+
+.creditPage .credit-entry-del{
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 8px !important;
+    color: var(--text-muted);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.creditPage .credit-entry-del:active{
+    background: rgba(255, 155, 146, 0.12);
+    color: #ffb0a8;
+}
+
+/* ---------- filter & sort sheet ---------- */
+
+.creditPage .credit-sort-list{
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0 0 0.7rem;
+}
+
+.creditPage .credit-sort-option{
+    width: 100%;
+    min-height: 46px;
+    padding: 0 0.85rem !important;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px !important;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+
+.creditPage .credit-sort-option > i:first-child{
+    width: 16px;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.creditPage .credit-sort-option .credit-option-check{
+    margin-left: auto;
+    color: var(--accent-color);
+    font-size: 12px;
+    opacity: 0;
+}
+
+.creditPage .credit-sort-option:active{
+    background: var(--card-bg);
+}
+
+.creditPage .credit-sort-option.active{
+    border-color: rgba(11, 162, 255, 0.5);
+    background: rgba(11, 162, 255, 0.08);
+}
+
+.creditPage .credit-sort-option.active > i:first-child{
+    color: var(--accent-color);
+}
+
+.creditPage .credit-sort-option.active .credit-option-check{
+    opacity: 1;
+}
+
+.creditPage .credit-toggle-row{
+    width: 100%;
+    margin: 0 0 0.85rem;
+    padding: 0.75rem 0.85rem !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px !important;
+    color: var(--text-color);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.creditPage .credit-toggle-row > span:first-child{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.creditPage .credit-toggle-row strong{
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.creditPage .credit-toggle-row small{
+    font-size: 0.68rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--text-muted);
+}
+
+.creditPage .credit-toggle-row:active{
+    background: var(--card-bg);
+}
+
+.creditPage .credit-switch{
+    position: relative;
+    flex: none;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--md-surface-container-highest, #2d353f);
+    border: 1px solid var(--border-color);
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.creditPage .credit-switch::after{
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.creditPage .credit-toggle-row.on .credit-switch{
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+.creditPage .credit-toggle-row.on .credit-switch::after{
+    transform: translateX(16px);
+    background: var(--md-on-primary, #00243a);
+}
+
+@media (hover: hover){
+    .creditPage .credit-back:hover{
+        background: var(--card-bg);
+        color: var(--text-color);
+    }
+
+    .creditPage .credit-add:hover{
+        filter: brightness(1.08);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .creditPage .credit-tab:hover{
+        color: var(--text-color);
+    }
+
+    .creditPage .credit-tab.active:hover{
+        color: var(--text-color);
+    }
+
+    .creditPage .credit-filter:hover{
+        border-color: var(--text-muted);
+        color: var(--text-color);
+    }
+
+    .creditPage .credit-call:hover{
+        background: rgba(11, 162, 255, 0.14);
+        border-color: var(--accent-color);
+        color: var(--accent-color);
+    }
+}
+
+@media screen and (min-width: 560px){
+    .creditPage .credit-header{
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    .creditPage .credit-shell{
+        padding: 1.25rem 1.25rem 0;
+    }
+
+    .creditPage .credit-summary{
+        padding: 1.25rem 1.25rem 1.1rem;
+    }
+
+    .creditPage .credit-row{
+        padding: 0.9rem 0.9rem 0.9rem 1rem;
+        gap: 0.8rem;
+    }
+
+    .creditPage .credit-avatar{
+        width: 42px;
+        height: 42px;
+    }
+}
+
+@media screen and (max-width: 350px){
+    .creditPage .credit-row{
+        gap: 0.5rem;
+        padding: 0.75rem 0.55rem;
+    }
+
+    .creditPage .credit-avatar{
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+    }
+
+    .creditPage .credit-call{
+        width: 32px;
+        height: 32px;
+    }
+
+    .creditPage .credit-net{
+        font-size: 1.65rem;
+    }
+}
 
 
 /*.bt is not used anymore */

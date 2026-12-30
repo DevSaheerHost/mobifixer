@@ -47,6 +47,7 @@ export const FILES = [
   'nativeLogic.js',
   'presence.js',
   'shopControls.js',
+  'credits.js',
   'icon-192.jpg',
   'mixkit.wav',
   'update.mp3',
