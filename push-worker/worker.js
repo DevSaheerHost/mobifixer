@@ -338,7 +338,62 @@ export async function sweepCashbook(env, now = Date.now()) {
 // destroy. Queueing means no secret in the APK and automatic retries when a
 // shop is offline or Cloudinary is briefly unreachable.
 const CLOUDINARY_DESTROY = 'https://api.cloudinary.com/v1_1/saheerbabu/image/destroy';
+const CLOUDINARY_UPLOAD = 'https://api.cloudinary.com/v1_1/saheerbabu/image/upload';
+const CLOUDINARY_PROBE_ID = 'mobifixer/service/__health_probe__';
+// 1x1 transparent PNG, uploaded through the public unsigned preset so /health
+// can recreate its own sentinel without any Cloudinary API permission.
+const CLOUDINARY_PROBE_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 const SAFE_PUBLIC_ID = /^mobifixer\/service\/[A-Za-z0-9._\-\/]+$/;
+
+// Proves the key + secret can actually delete a real asset. Cloudinary answers
+// 200 "not found" for a missing public_id BEFORE it checks delete permission,
+// so probing a nonexistent ID is a false positive: it reports 200 even when
+// destroy returns 403 for every real photo. Instead destroy our tiny sentinel;
+// if it is absent, recreate it with the unsigned preset and destroy it again.
+export async function probeCloudinaryDelete(env, fetchImpl = fetch) {
+  const cl = {
+    configured: !!(env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET),
+    apiKey: env.CLOUDINARY_API_KEY || null,
+    secretLength: env.CLOUDINARY_API_SECRET ? String(env.CLOUDINARY_API_SECRET).length : 0,
+    canDelete: false,
+  };
+  if (!cl.configured) return cl;
+  const basic = btoa(`${env.CLOUDINARY_API_KEY}:${env.CLOUDINARY_API_SECRET}`);
+  const destroy = async () => {
+    const res = await fetchImpl(CLOUDINARY_DESTROY, {
+      method: 'POST',
+      headers: { Authorization: 'Basic ' + basic },
+      body: new URLSearchParams({ public_id: CLOUDINARY_PROBE_ID }),
+    });
+    const json = await res.json().catch(() => ({}));
+    cl.httpStatus = res.status;
+    cl.result = json.result || json.error?.message || null;
+    cl.authenticated = res.status !== 401;
+    return { ok: res.ok, result: String(json.result || '') };
+  };
+  try {
+    let r = await destroy();
+    if (r.result === 'not found') {
+      const form = new FormData();
+      const bytes = Uint8Array.from(atob(CLOUDINARY_PROBE_PNG), c => c.charCodeAt(0));
+      form.append('file', new Blob([bytes], { type: 'image/png' }), 'probe.png');
+      form.append('upload_preset', 'mobifixer_service');
+      form.append('public_id', '__health_probe__');
+      const up = await fetchImpl(CLOUDINARY_UPLOAD, { method: 'POST', body: form });
+      const upJson = await up.json().catch(() => ({}));
+      cl.sentinelCreated = up.ok && upJson.public_id === CLOUDINARY_PROBE_ID;
+      if (!cl.sentinelCreated) {
+        cl.uploadStatus = up.status;
+        cl.uploadResult = upJson.error?.message || upJson.result || null;
+        return cl;
+      }
+      r = await destroy();
+    }
+    cl.canDelete = r.ok && r.result === 'ok';
+  } catch (e) { cl.error = String(e && e.message || e).slice(0, 200); }
+  return cl;
+}
 
 export async function sweepPhotoDeletes(env, fetchImpl = fetch) {
   if (!env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
@@ -349,11 +404,22 @@ export async function sweepPhotoDeletes(env, fetchImpl = fetch) {
   // The queue lives under each shop so the shop's own authenticated write rule
   // permits it; a top-level node is closed by the database rules.
   const shops = await dbGet(env, 'shops', access, '?shallow=true', fetchImpl);
-  const out = { configured: true, shops: 0, queued: 0, deleted: 0, rejected: 0, failed: 0 };
+  const out = { configured: true, shops: 0, queued: 0, deleted: 0, rejected: 0, failed: 0, errors: 0 };
   const basic = btoa(`${env.CLOUDINARY_API_KEY}:${env.CLOUDINARY_API_SECRET}`);
+  // RTDB REST requires orderBy whenever limitToFirst is used, otherwise every
+  // queue read returns 400 "orderBy must be defined when other query
+  // parameters are defined".
+  const queueQuery = '?orderBy=' + encodeURIComponent('"$key"') + '&limitToFirst=50';
 
   for (const shop of Object.keys(shops || {})) {
-    const queue = await dbGet(env, `shops/${shop}/photoDeleteQueue`, access, '?limitToFirst=50', fetchImpl);
+    let queue;
+    try { queue = await dbGet(env, `shops/${shop}/photoDeleteQueue`, access, queueQuery, fetchImpl); }
+    catch (e) {
+      // One odd shop node must not stop the other shops' deletions.
+      console.log(`photoDeleteQueue read failed for ${shop}: ${String(e && e.message || e)}`);
+      out.errors++;
+      continue;
+    }
     if (!queue || !Object.keys(queue).length) continue;
     out.shops++;
     for (const [id, item] of Object.entries(queue)) {
@@ -490,37 +556,12 @@ export default {
       out.cashbook = cb;
 
       // Cloudinary secrets are strings, not JSON, so parsing cannot catch a
-      // truncated or wrong value. Probe the exact API the delete sweep needs:
-      // destroy a public_id that does not exist. 200 / "not found" proves the
-      // key + secret are valid AND allowed to delete, without touching a real
-      // asset. Never report the secret itself — only its length and status.
-      const cl = {
-        configured: !!(env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET),
-        apiKey: env.CLOUDINARY_API_KEY || null,
-        secretLength: env.CLOUDINARY_API_SECRET ? String(env.CLOUDINARY_API_SECRET).length : 0,
-        canDelete: false,
-      };
-      if (cl.configured) {
-        try {
-          const basic = btoa(`${env.CLOUDINARY_API_KEY}:${env.CLOUDINARY_API_SECRET}`);
-          const body = new URLSearchParams({
-            public_id: 'mobifixer/service/__health_probe_does_not_exist__',
-          });
-          const res = await fetch('https://api.cloudinary.com/v1_1/saheerbabu/image/destroy', {
-            method: 'POST',
-            headers: { Authorization: 'Basic ' + basic },
-            body,
-          });
-          const json = await res.json().catch(() => ({}));
-          cl.httpStatus = res.status;
-          cl.result = json.result || json.error?.message || null;
-          cl.canDelete = res.ok;
-          cl.authenticated = res.status !== 401;
-        } catch (e) { cl.error = String(e && e.message || e).slice(0, 200); }
-      }
-      out.cloudinary = cl;
+      // truncated or wrong value. Probe the exact API the delete sweep needs,
+      // using a dedicated sentinel asset. Never report the secret itself — only
+      // its length, status and Cloudinary's result.
+      out.cloudinary = await probeCloudinaryDelete(env);
       out.ok = out.canMintToken && (!cb.configured || cb.canMintToken)
-        && (!cl.configured || cl.canDelete);
+        && (!out.cloudinary.configured || out.cloudinary.canDelete);
       return Response.json(out);
     }
     if (url.pathname === '/run' && url.searchParams.get('key') === env.RUN_KEY && env.RUN_KEY) {

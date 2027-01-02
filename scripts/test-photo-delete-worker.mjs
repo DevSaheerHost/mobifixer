@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
 const worker = await import(pathToFileURL(resolve('push-worker/worker.js')).href);
-const { sweepPhotoDeletes, _resetTokenCache } = worker;
+const { sweepPhotoDeletes, probeCloudinaryDelete, _resetTokenCache } = worker;
 
 let pass = 0, fail = 0;
 const ck = (name, cond, extra = '') => {
@@ -51,7 +51,12 @@ const makeFetch = (queue, { destroyResult = () => jsonRes({ result: 'ok' }), fai
     calls.push({ url: u, opts });
     if (u === 'https://oauth2.googleapis.com/token') return jsonRes({ access_token: 'fake-token' });
     if (u.endsWith('/shops.json?shallow=true')) return jsonRes({ mobifixer: true });
-    if (u.includes('/shops/mobifixer/photoDeleteQueue.json')) return jsonRes(queue);
+    if (u.includes('/shops/mobifixer/photoDeleteQueue.json')) {
+      if (!u.includes('orderBy=') || !u.includes('limitToFirst=50')) {
+        return jsonRes({ error: 'orderBy must be defined when other query parameters are defined' }, 400);
+      }
+      return jsonRes(queue);
+    }
     if (u.includes('/photoDeleteQueue/') && opts.method === 'DELETE') return jsonRes(null);
     if (u.endsWith('/image/destroy')) {
       if (failDestroy) throw new Error('network down');
@@ -122,6 +127,24 @@ console.log('\nFailures keep the queue item for retry');
   ck('survives a network error', out.failed === 1 && deletedQueue(calls).length === 0);
 }
 
+console.log('\nOne bad shop does not block the rest');
+{
+  _resetTokenCache();
+  const impl = async (url, opts = {}) => {
+    const u = String(url);
+    if (u === 'https://oauth2.googleapis.com/token') return jsonRes({ access_token: 'fake-token' });
+    if (u.endsWith('/shops.json?shallow=true')) return jsonRes({ broken: true, good: true });
+    if (u.includes('/shops/broken/photoDeleteQueue.json')) return jsonRes({ error: 'bad node' }, 400);
+    if (u.includes('/shops/good/photoDeleteQueue.json')) return jsonRes({ a: { publicId: 'mobifixer/service/good1' } });
+    if (u.includes('/photoDeleteQueue/') && opts.method === 'DELETE') return jsonRes(null);
+    if (u.endsWith('/image/destroy')) return jsonRes({ result: 'ok' });
+    throw new Error('unexpected fetch: ' + u);
+  };
+  const out = await sweepPhotoDeletes(env, impl);
+  ck('counts the bad shop read as an error', out.errors === 1);
+  ck('still deletes the other shop\'s queued photo', out.deleted === 1 && out.queued === 1);
+}
+
 console.log('\nMissing configuration');
 {
   _resetTokenCache();
@@ -132,9 +155,71 @@ console.log('\nMissing configuration');
 console.log('\nHealth probe');
 {
   const src = readFileSync('push-worker/worker.js', 'utf8');
-  ck('probes destroy on a nonexistent public_id', /__health_probe_does_not_exist__/.test(src));
-  ck('reports canDelete rather than a secret', /cl\.canDelete = res\.ok/.test(src));
   ck('sweep calls sweepPhotoDeletes', /out\.photoDeletes = await sweepPhotoDeletes\(env\)/.test(src));
+
+  const makeProbeFetch = ({ exists = true, destroyResult, uploadOk = true } = {}) => {
+    const calls = [];
+    const impl = async (url, opts = {}) => {
+      const u = String(url);
+      calls.push({ url: u, opts });
+      if (u.endsWith('/image/upload')) {
+        if (!uploadOk) return jsonRes({ error: { message: 'upload forbidden' } }, 403);
+        return jsonRes({ public_id: 'mobifixer/service/__health_probe__' });
+      }
+      if (u.endsWith('/image/destroy')) {
+        const id = new URLSearchParams(opts.body).get('public_id');
+        if (id !== 'mobifixer/service/__health_probe__') throw new Error('wrong probe id');
+        if (typeof destroyResult === 'function') return destroyResult();
+        if (destroyResult) return destroyResult;
+        if (!exists) return jsonRes({ result: 'not found' });
+        return jsonRes({ result: 'ok' });
+      }
+      throw new Error('unexpected fetch: ' + u);
+    };
+    return { impl, calls };
+  };
+
+  // The bug this replaces: destroy("nonexistent") returns 200 "not found"
+  // BEFORE Cloudinary checks delete permission, so /health said canDelete:true
+  // while every real replacement photo failed with 403 actions=["delete"].
+  const denied = makeProbeFetch({ destroyResult: () => jsonRes({ error: { message:
+    'Request forbidden due to missing permissions (actions=["delete"])' } }, 403) });
+  const deniedOut = await probeCloudinaryDelete(env, denied.impl);
+  ck('detects missing delete permission on an existing sentinel',
+     deniedOut.canDelete === false && /delete/.test(deniedOut.result));
+
+  const deniedAbsent = makeProbeFetch({ exists: false, destroyResult: (() => {
+    let n = 0;
+    return () => ++n === 1 ? jsonRes({ result: 'not found' })
+      : jsonRes({ error: { message: 'missing delete permission' } }, 403);
+  })() });
+  const deniedAbsentOut = await probeCloudinaryDelete(env, deniedAbsent.impl);
+  ck('recreates the sentinel and still catches missing permission',
+     deniedAbsentOut.canDelete === false && deniedAbsentOut.sentinelCreated === true);
+
+  const working = makeProbeFetch({ exists: false, destroyResult: (() => {
+    let n = 0;
+    return () => ++n === 1 ? jsonRes({ result: 'not found' }) : jsonRes({ result: 'ok' });
+  })() });
+  const workingOut = await probeCloudinaryDelete(env, working.impl);
+  ck('reports canDelete when the sentinel is really deleted',
+     workingOut.canDelete === true && workingOut.sentinelCreated === true
+     && working.calls.filter(c => c.url.endsWith('/image/destroy')).length === 2);
+
+  const existing = makeProbeFetch({ destroyResult: () => jsonRes({ result: 'ok' }) });
+  const existingOut = await probeCloudinaryDelete(env, existing.impl);
+  ck('deletes an existing sentinel without an upload',
+     existingOut.canDelete === true && !existing.calls.some(c => c.url.endsWith('/image/upload')));
+
+  const badKey = makeProbeFetch({ destroyResult: () =>
+    jsonRes({ error: { message: 'Invalid API key or secret' } }, 401) });
+  const badKeyOut = await probeCloudinaryDelete(env, badKey.impl);
+  ck('reports bad credentials as unauthenticated',
+     badKeyOut.authenticated === false && badKeyOut.canDelete === false);
+
+  const unconfigured = await probeCloudinaryDelete({ ...env, CLOUDINARY_API_SECRET: '' },
+    async () => { throw new Error('should not fetch'); });
+  ck('does nothing when secrets are absent', unconfigured.configured === false);
 }
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

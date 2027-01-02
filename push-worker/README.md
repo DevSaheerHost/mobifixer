@@ -104,8 +104,10 @@ curl "https://mobifixer-push.<your-subdomain>.workers.dev/run?key=YOUR_RUN_KEY"
 ```
 
 `/health` now reports both projects under `cashbook` (parsed secret, token minting) and
-`cloudinary` (`canDelete` from a harmless destroy probe on a nonexistent public_id — the
-secret itself is never reported).
+`cloudinary` (`canDelete`, proven by destroying a dedicated 1x1 sentinel asset in
+`mobifixer/service/__health_probe__`, recreated through the unsigned preset when missing —
+the secret itself is never reported). A nonexistent public_id cannot prove delete permission:
+Cloudinary returns 200 "not found" before checking permissions.
 `/run` returns the sweep's own counts, so it says what actually happened:
 
 | Response | Meaning |
