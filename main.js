@@ -20,8 +20,8 @@ import { startPresence } from './presence.js';
 import { untilText } from './nativeLogic.js';
 import { shouldSignOut, lockState, unseenMessage } from './shopControls.js';
 import { initCredits } from './credits.js';
-import { MAX_PHOTOS_PER_DEVICE, configureDevicePhotos,
-         mountAllDevicePhotos, setDevicePhotos, getDevicePhotos,
+import { MAX_PHOTOS_PER_DEVICE, configureDevicePhotos, isUploadingDevicePhotos,
+         flushDevicePhotoDeletes, mountAllDevicePhotos, setDevicePhotos, getDevicePhotos,
          clearAllDevicePhotos, initPhotoLightbox } from './devicePhotos.js';
 
 // DOM helpers
@@ -1593,6 +1593,13 @@ $('#jobForm').addEventListener('invalid', () => {
 
 $('#jobForm').onsubmit = async (e) => {
   e.preventDefault();
+  // A photo can still be compressing or uploading when the shop taps Save (or
+  // presses Enter). Saving then would store a job missing that photo. The save
+  // button is disabled while uploads run; this also catches keyboard submits.
+  if (isUploadingDevicePhotos()) {
+    showNotice({ title: 'Uploading photo', body: 'Wait for the photo to finish uploading before saving.', type: 'warn', delay: 6 });
+    return;
+  }
   const dataAddingTime = performance.now();
   const wasEdit = dataIsEdit; // snapshot mode — safe for deferred completion
   const name = $('#name').value.trim();
@@ -1661,6 +1668,9 @@ $('#jobForm').onsubmit = async (e) => {
   // deferred=true → the write completed AFTER a slow-connection timeout; the card
   // already lands via onChildAdded, so skip navigation to avoid yanking the user around.
   const onSaveSuccess = (deferred = false) => {
+    // Only now that the saved job no longer references them, ask the Worker to
+    // delete any photos replaced or removed in this edit.
+    flushDevicePhotoDeletes(snToUse);
     $('.loader').classList.add('hidden');
     $('.add-data').disabled = false;
     $('.add-data').style.background = '';
@@ -1994,7 +2004,7 @@ document.onclick=e=>{
 
       // 🔹 Devices handling
       clearExtraDevices();
-      clearAllDevicePhotos({ discard: true });
+      clearAllDevicePhotos();
 
       let devices = [];
 
@@ -2672,7 +2682,7 @@ $('.add').onclick = () => {
   // A duplicate warning belongs to the job it was shown for, not to the form.
   duplicateWarnedFor = '';
   clearExtraDevices();
-  clearAllDevicePhotos({ discard: true });
+  clearAllDevicePhotos();
   updateBalanceHint();
   refreshAllLockPreviews();
   $('.add-data').textContent = 'Add to List';
@@ -4075,13 +4085,35 @@ patternViewOverlay.onclick = (e) => { if (e.target === patternViewOverlay) close
 // Deletions are queued in RTDB, not sent to Cloudinary from the app: an
 // unsigned upload preset cannot delete assets, and the API secret belongs only
 // on the cron Worker.
+let photoUploadLabel = null;
 configureDevicePhotos({
   notify: showNotice,
-  enqueueDelete: (publicId) => {
+  // Lock the Add/Update button for the whole upload, then restore its exact
+  // label (Add to List / Update Data) so a photo can never be saved half-done.
+  onBusyChange: (busy) => {
+    const btn = $('.add-data');
+    if (!btn) return;
+    if (busy) {
+      photoUploadLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Uploading photo…';
+    } else {
+      btn.disabled = false;
+      if (photoUploadLabel != null) {
+        btn.textContent = photoUploadLabel;
+        photoUploadLabel = null;
+      }
+    }
+  },
+  enqueueDelete: (publicId, sn = null) => {
     const shop = localStorage.getItem('shopName');
     if (!shop || !publicId) return;
-    push(ref(db, `shops/${shop}/photoDeleteQueue`), { publicId, createdAt: Date.now() })
-      .catch(err => console.warn('photo delete queue failed:', err && err.message));
+    // sn lets the Worker double-check the saved job before destroying anything.
+    push(ref(db, `shops/${shop}/photoDeleteQueue`), {
+      publicId,
+      ...(sn ? { sn } : {}),
+      createdAt: Date.now()
+    }).catch(err => console.warn('photo delete queue failed:', err && err.message));
   },
 });
 mountAllDevicePhotos();

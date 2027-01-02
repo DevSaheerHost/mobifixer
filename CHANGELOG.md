@@ -25,6 +25,14 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ---
 
 
+## [5.2.2] - 2027-01-02
+
+- Device photo picker now has a **Camera** button (opens the phone camera directly) alongside **Gallery**.
+- The Add/Update button stays disabled while a photo is compressing or uploading and is re-enabled once all uploads finish, so a job can no longer be saved with a half-uploaded photo.
+- Fixed Cloudinary photos being deleted unexpectedly: deletions are now staged and only queued after the job is saved, resetting the form no longer deletes uploads, and the Worker refuses to destroy any photo still referenced by a saved job.
+
+---
+
 ## [5.2.1] - 2027-01-02
 
 - Device photos on the Add/Edit Service form: up to 4 compressed photos per device (about 10–60KB each), stored on Cloudinary with only their URLs in Firebase. All users can add, replace or remove photos; a replaced photo is labelled **edited** and the previous image is removed from the job and deleted from Cloudinary via a queue swept by the push Worker. Photos appear on the job card and open full-size on tap.

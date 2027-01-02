@@ -98,18 +98,51 @@ console.log('\nForm integration');
   ck('the picker uses showNotice for upload errors', /configureDevicePhotos\(\{\s*notify: showNotice,/.test(main));
   ck('replacing a photo marks it edited and drops the old one',
      /state\.photos\[replaceIndex\] = \{ \.\.\.uploaded, edited: true, editedAt: Date\.now\(\) \}/.test(mod));
-  ck('the add button hides at four', /add\.hidden = state\.photos\.length >= MAX_PHOTOS_PER_DEVICE/.test(mod));
-  ck('replace queues the old publicId for deletion',
-     /const previous = state\.photos\[replaceIndex\];[\s\S]{0,400}if \(previous\?\.publicId\) enqueueDelete\(previous\.publicId\)/.test(mod));
-  ck('remove queues the old publicId for deletion',
-     /const \[removed\] = state\.photos\.splice\(i, 1\);\s*if \(removed\?\.publicId\) enqueueDelete\(removed\.publicId\)/.test(mod));
-  ck('resetting without saving discards unsaved uploads',
-     /if \(discard\) \{[\s\S]{0,180}enqueueDelete\(p\.publicId\)/.test(mod)
-     && /clearAllDevicePhotos\(\{ discard: true \}\)/.test(main));
+  ck('the picker buttons hide at four', /btn\.hidden = state\.photos\.length >= MAX_PHOTOS_PER_DEVICE/.test(mod));
+  ck('replace stages the old publicId for deletion after save',
+     /const previous = state\.photos\[replaceIndex\];[\s\S]{0,400}stageDelete\(previous\?\.publicId\)/.test(mod));
+  ck('remove stages the old publicId for deletion after save',
+     /const \[removed\] = state\.photos\.splice\(i, 1\);\s*stageDelete\(removed\?\.publicId\)/.test(mod));
+  ck('deletions are only queued when the job is saved',
+     /flushDevicePhotoDeletes\(snToUse\)/.test(main)
+     && /ids\.forEach\(id => enqueueDelete\(id, sn\)\)/.test(mod));
+  ck('resetting the form cancels staged deletes instead of deleting uploads',
+     /pendingDeletes\.clear\(\);\s*setDevicePhotos\(block, \[\]\)/.test(mod)
+     && !/discard: true/.test(main));
   ck('the app queues deletes per shop instead of holding a Cloudinary secret',
-     /enqueueDelete: \(publicId\) =>/.test(main)
+     /enqueueDelete: \(publicId, sn = null\) =>/.test(main)
      && /push\(ref\(db, `shops\/\$\{shop\}\/photoDeleteQueue`\)/.test(main)
      && !/CLOUDINARY_API_SECRET/.test(main));
+}
+
+console.log('\nCamera option and upload lock');
+{
+  ck('has a dedicated Camera button alongside Gallery',
+     /class="jf-photo-camera"/.test(mod) && /class="jf-photo-add"/.test(mod));
+  ck('camera input launches the device camera with capture',
+     /<input type="file" accept="image\/\*" capture="environment" hidden class="jf-photo-camera-input">/.test(mod));
+  ck('gallery input still allows multiple files',
+     /<input type="file" accept="image\/\*" multiple hidden class="jf-photo-input">/.test(mod));
+  ck('camera button opens the camera input',
+     /const camera = e\.target\.closest\?\.\('\.jf-photo-camera'\);[\s\S]{0,240}cameraInput\.click\(\)/.test(mod));
+  ck('both input change events feed the same upload runner',
+     /input\.addEventListener\('change', onFileChange\(input\)\);\s*cameraInput\.addEventListener\('change', onFileChange\(cameraInput\)\);/.test(mod));
+  ck('camera button disables and hides with the gallery button',
+     /for \(const btn of \[add, camera\]\) \{[\s\S]{0,180}btn\.hidden = state\.photos\.length >= MAX_PHOTOS_PER_DEVICE/.test(mod));
+  ck('CSS styles both picker buttons', /\.jf-photo-add,\s*\.jf-photo-camera/.test(css));
+  ck('uploads are counted across all device blocks',
+     /let uploadsInFlight = 0;/.test(mod) && /isUploadingDevicePhotos = \(\) => uploadsInFlight > 0/.test(mod)
+     && /beginUpload\(\);/.test(mod) && /endUpload\(\);/.test(mod));
+  ck('save button is locked while uploading and its label restored after',
+     /onBusyChange: \(busy\) =>/.test(main)
+     && /btn\.disabled = true;\s*btn\.textContent = 'Uploading photo…';/.test(main)
+     && /btn\.disabled = false;/.test(main));
+  ck('keyboard submits are blocked while uploading',
+     /if \(isUploadingDevicePhotos\(\)\) \{[\s\S]{0,180}return;/.test(main));
+  ck('resetting the form mid-upload drops the late upload without deleting it',
+     /state\.epoch\+\+/.test(mod) && /const stale = \(\) => state\.epoch !== epoch/.test(mod)
+     && /if \(stale\(\)\) return;/.test(mod)
+     && !/if \(stale\(uploaded\)\)/.test(mod));
 }
 
 console.log('\nCard + viewer');

@@ -8889,9 +8889,11 @@ main.form .jf-select select {
 
 .jf-photos-footer {
   margin-top: 0.6rem;
+  flex-wrap: wrap;
 }
 
-.jf-photo-add {
+.jf-photo-add,
+.jf-photo-camera {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -8906,12 +8908,14 @@ main.form .jf-select select {
   cursor: pointer;
 }
 
-.jf-photo-add:disabled {
+.jf-photo-add:disabled,
+.jf-photo-camera:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-.jf-photo-add[hidden] {
+.jf-photo-add[hidden],
+.jf-photo-camera[hidden] {
   display: none;
 }
 

@@ -10,10 +10,11 @@
 // makes a 3-8MB file, and uploading that just to shrink it server-side wastes
 // shop mobile data for nothing. Target is <=60KB per photo, max 1280px long edge.
 //
-// Replacing or removing a photo deletes the previous entry from the job record
-// and queues its Cloudinary public_id in `photoDeleteQueue`. The cron Worker
-// (which holds the Cloudinary API secret) calls destroy; unsigned presets
-// cannot delete assets themselves.
+// Replacing or removing a photo records the old public_id as pending, and only
+// after the job is saved does main.js flush it to `photoDeleteQueue`. The cron
+// Worker (which holds the Cloudinary API secret) calls destroy; unsigned
+// presets cannot delete assets themselves. Resetting the form without saving
+// cancels pending deletes so an uploaded photo is never destroyed by accident.
 
 export const CLOUD_NAME = 'saheerbabu';
 export const UPLOAD_PRESET = 'mobifixer_service';
@@ -24,13 +25,34 @@ export const MAX_LONG_EDGE = 1280;
 const UPLOAD_TIMEOUT_MS = 30000;
 const QUALITY_STEPS = [0.82, 0.72, 0.62, 0.52, 0.42, 0.32, 0.24];
 
-// Let main.js supply showNotice and the Cloudinary delete queue without this
-// module importing main.js (which would be a circular dependency).
+// Let main.js supply showNotice, the Cloudinary delete queue and a hook to lock
+// the form's save button while an upload is in flight, without this module
+// importing main.js (which would be a circular dependency).
 let notify = () => {};
 let enqueueDelete = () => {};
-export const configureDevicePhotos = ({ notify: fn, enqueueDelete: del } = {}) => {
+let onBusyChange = () => {};
+export const configureDevicePhotos = ({ notify: fn, enqueueDelete: del, onBusyChange: busy } = {}) => {
   if (typeof fn === 'function') notify = fn;
   if (typeof del === 'function') enqueueDelete = del;
+  if (typeof busy === 'function') onBusyChange = busy;
+};
+
+// Counts uploads across every device block on the form so the save button
+// cannot be used while any photo is still being compressed or uploaded.
+let uploadsInFlight = 0;
+export const isUploadingDevicePhotos = () => uploadsInFlight > 0;
+const beginUpload = () => { if (uploadsInFlight++ === 0) onBusyChange(true); };
+const endUpload = () => { if (--uploadsInFlight === 0) onBusyChange(false); };
+
+// Deletions are staged until the job is actually saved. That way abandoning an
+// edit or resetting the form cannot destroy a photo still used by a saved job.
+const pendingDeletes = new Set();
+const stageDelete = (publicId) => { if (publicId) pendingDeletes.add(publicId); };
+export const flushDevicePhotoDeletes = (sn = null) => {
+  const ids = [...pendingDeletes];
+  pendingDeletes.clear();
+  ids.forEach(id => enqueueDelete(id, sn));
+  return ids.length;
 };
 
 export const isSafePhotoUrl = (url) =>
@@ -195,6 +217,7 @@ const render = (block) => {
   const grid = block.querySelector('.jf-photos-grid');
   const count = block.querySelector('.jf-photos-count');
   const add = block.querySelector('.jf-photo-add');
+  const camera = block.querySelector('.jf-photo-camera');
   const status = block.querySelector('.jf-photos-status');
   if (!state || !grid) return;
 
@@ -216,9 +239,10 @@ const render = (block) => {
   `).join('');
 
   if (count) count.textContent = `${state.photos.length}/${MAX_PHOTOS_PER_DEVICE}`;
-  if (add) {
-    add.disabled = state.busy || state.photos.length >= MAX_PHOTOS_PER_DEVICE;
-    add.hidden = state.photos.length >= MAX_PHOTOS_PER_DEVICE;
+  for (const btn of [add, camera]) {
+    if (!btn) continue;
+    btn.disabled = state.busy || state.photos.length >= MAX_PHOTOS_PER_DEVICE;
+    btn.hidden = state.photos.length >= MAX_PHOTOS_PER_DEVICE;
   }
   grid.querySelectorAll('.jf-photo-replace, .jf-photo-remove').forEach(btn => {
     btn.disabled = state.busy;
@@ -242,37 +266,50 @@ export const mountDevicePhotos = (block) => {
       <div class="jf-photos-grid"></div>
       <p class="jf-photos-status" hidden></p>
       <div class="jf-photos-footer">
+        <button type="button" class="jf-photo-camera">
+          <i class="fa-solid fa-camera" aria-hidden="true"></i> Camera
+        </button>
         <button type="button" class="jf-photo-add">
-          <i class="fa-solid fa-camera" aria-hidden="true"></i> Add photo
+          <i class="fa-solid fa-images" aria-hidden="true"></i> Gallery
         </button>
       </div>
       <input type="file" accept="image/*" multiple hidden class="jf-photo-input">
+      <input type="file" accept="image/*" capture="environment" hidden class="jf-photo-camera-input">
     `;
     block.appendChild(wrap);
   }
 
-  const state = { photos: [], busy: false };
+  const state = { photos: [], busy: false, epoch: 0 };
   uiState.set(block, state);
 
   const input = block.querySelector('.jf-photo-input');
+  const cameraInput = block.querySelector('.jf-photo-camera-input');
   const runUploads = async (files, replaceIndex) => {
     if (!files?.length || state.busy) return;
+    const epoch = state.epoch;
     state.busy = true;
+    beginUpload();
     render(block);
+    // If the form is reset or switched to another job mid-upload, don't drop
+    // the finished photo into the new job or delete it — the user may still
+    // want it, so just leave the uploaded file alone.
+    const stale = () => state.epoch !== epoch;
     try {
       if (replaceIndex != null) {
         const previous = state.photos[replaceIndex];
         const uploaded = await uploadDevicePhoto(files[0]);
+        if (stale()) return;
         // Replace removes the previous entry from the job's photos array and
-        // queues its Cloudinary file for deletion by the cron Worker.
+        // stages its Cloudinary file for deletion once the job is saved.
         state.photos[replaceIndex] = { ...uploaded, edited: true, editedAt: Date.now() };
-        if (previous?.publicId) enqueueDelete(previous.publicId);
+        stageDelete(previous?.publicId);
         render(block);
         return;
       }
       for (const file of files) {
         if (state.photos.length >= MAX_PHOTOS_PER_DEVICE) break;
         const uploaded = await uploadDevicePhoto(file);
+        if (stale()) return;
         state.photos.push(uploaded);
         render(block);
       }
@@ -280,11 +317,22 @@ export const mountDevicePhotos = (block) => {
       notify({ title: 'Photo upload failed', body: err.message || 'Could not upload photo', type: 'error', delay: 8 });
     } finally {
       state.busy = false;
+      endUpload();
       render(block);
     }
   };
 
   block.addEventListener('click', (e) => {
+    // Opening the camera directly: capture="environment" on the camera input
+    // launches the phone's camera instead of the file picker. On a desktop
+    // without a camera it falls back to a normal image file dialog.
+    const camera = e.target.closest?.('.jf-photo-camera');
+    if (camera && !state.busy && state.photos.length < MAX_PHOTOS_PER_DEVICE) {
+      delete cameraInput.dataset.replaceIndex;
+      cameraInput.value = '';
+      cameraInput.click();
+      return;
+    }
     const add = e.target.closest?.('.jf-photo-add');
     if (add) {
       input.multiple = true;
@@ -306,19 +354,21 @@ export const mountDevicePhotos = (block) => {
       const i = Number(remove.dataset.photoIndex);
       if (Number.isInteger(i) && i >= 0 && i < state.photos.length) {
         const [removed] = state.photos.splice(i, 1);
-        if (removed?.publicId) enqueueDelete(removed.publicId);
+        stageDelete(removed?.publicId);
         render(block);
       }
     }
   });
 
-  input.addEventListener('change', () => {
-    const replaceIndex = input.dataset.replaceIndex != null ? Number(input.dataset.replaceIndex) : null;
-    delete input.dataset.replaceIndex;
-    const files = [...(input.files || [])];
-    input.value = '';
+  const onFileChange = (el) => () => {
+    const replaceIndex = el.dataset.replaceIndex != null ? Number(el.dataset.replaceIndex) : null;
+    delete el.dataset.replaceIndex;
+    const files = [...(el.files || [])];
+    el.value = '';
     runUploads(files, replaceIndex);
-  });
+  };
+  input.addEventListener('change', onFileChange(input));
+  cameraInput.addEventListener('change', onFileChange(cameraInput));
 
   render(block);
 };
@@ -330,6 +380,7 @@ export const setDevicePhotos = (block, photos) => {
   mountDevicePhotos(block);
   const state = getState(block);
   if (!state) return;
+  state.epoch++;
   state.photos = normalizePhotos(photos);
   render(block);
 };
@@ -339,13 +390,10 @@ export const getDevicePhotos = (block) => {
   return state ? normalizePhotos(state.photos) : [];
 };
 
-// discard: true also queues any uploaded-but-unsaved files for deletion, used
-// when the form is reset without saving (New Entry / switching to an edit).
-export const clearDevicePhotos = (block, { discard = false } = {}) => {
-  if (discard) {
-    const state = getState(block);
-    if (state) state.photos.forEach(p => { if (p.publicId) enqueueDelete(p.publicId); });
-  }
+// Resetting the form without saving cancels staged deletions and leaves
+// uploaded files alone — Cloudinary is only cleaned up for saved changes.
+export const clearDevicePhotos = (block) => {
+  pendingDeletes.clear();
   setDevicePhotos(block, []);
 };
 
