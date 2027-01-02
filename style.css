@@ -7470,7 +7470,9 @@ li nav h3.sn {
 
 @media screen and (min-width: 760px) {
   .home .list-section .list {
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    /* auto-fill keeps a filtered list from stretching one card across the
+       whole desktop window. */
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     gap: 0.75rem;
   }
 }
@@ -7673,6 +7675,7 @@ li nav h3.sn {
 .home nav.status-nav {
   position: relative;
   display: flex;
+  justify-content: flex-start;
   gap: 0.5rem;
   margin: 0;
   padding: 0.75rem 1rem;
@@ -7743,6 +7746,7 @@ li nav h3.sn {
    worth having in a long list, but gives it a background so the label does not
    sit on top of the rows scrolling under it. */
 .home .list .date-divider {
+  grid-column: 1 / -1;
   margin: 0.7rem 0 0.1rem;
   padding: 0.35rem 0;
   border: none;
@@ -9569,6 +9573,46 @@ body.no-scroll {
 
 .today-stat[data-go="done"].is-zero b {
   color: var(--text-heading);
+}
+
+/* On a desktop the home screen is no longer a phone column stretched across
+   the window: header contents, status chips, cards and the New button all line
+   up inside one centred 1160px content width. */
+@media screen and (min-width: 900px) {
+  header {
+    padding-left: max(1rem, calc((100% - 1160px) / 2));
+    padding-right: max(1rem, calc((100% - 1160px) / 2));
+  }
+
+  header > .today-bar {
+    max-width: 520px;
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .home nav.status-nav {
+    width: 100%;
+    max-width: 1192px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0.85rem 1rem 0.5rem;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .home .list-section {
+    width: 100%;
+    max-width: 1192px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0.4rem 1rem calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  .home .add {
+    right: max(1rem, calc((100vw - 1192px) / 2 + 1rem));
+  }
 }
 
 /* ########## UPDATE AVAILABLE SHEET ##########
