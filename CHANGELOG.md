@@ -25,6 +25,13 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ---
 
 
+## [5.2.0] - 2027-01-02
+
+- New **Credits** page with a Firebase-backed ledger for customers and suppliers: balances, entries, search, filters and settlement history in one place.
+- Desktop home screen layout improved: cards no longer stretch across the whole window, status chips stay left-aligned, date dividers span the full list, and the content is centered at a comfortable width.
+
+---
+
 ## [5.1.9] - 2026-11-13
 
 - A reminder that fell due while the app was shut could announce itself several times over when you next opened it, stacking identical notices. It appears once now.
