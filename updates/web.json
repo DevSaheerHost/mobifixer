@@ -1,7 +1,7 @@
 {
-  "version": "5.2.0",
-  "url": "https://mobifixer.vercel.app/updates/mobifixer-5.2.0.zip",
-  "appHash": "e5c15309628fd0d03c85c561df8b07d407d4d7716b4be46f52ffcf5d97a184a0",
-  "notes": "- New **Credits** page with a Firebase-backed ledger for customers and suppliers: balances, entries, search, filters and settlement history in one place.\n- Desktop home screen layout improved: cards no longer stretch across the whole window, status chips stay left-aligned, date dividers span the full list, and the content is centered at a comfortable width.",
-  "builtAt": "2027-01-02T10:02:44.185Z"
+  "version": "5.2.1",
+  "url": "https://mobifixer.vercel.app/updates/mobifixer-5.2.1.zip",
+  "appHash": "d44cea545e376dece4d97e2e09b7997ce0c52d53a6789e4e5129bd94ae7a6aff",
+  "notes": "- Device photos on the Add/Edit Service form: up to 4 compressed photos per device (about 10–60KB each), stored on Cloudinary with only their URLs in Firebase. All users can add, replace or remove photos; a replaced photo is labelled **edited** and the previous image is removed from the job and deleted from Cloudinary via a queue swept by the push Worker. Photos appear on the job card and open full-size on tap.",
+  "builtAt": "2027-01-02T13:04:47.415Z"
 }
