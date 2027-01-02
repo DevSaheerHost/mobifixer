@@ -48,6 +48,7 @@ export const FILES = [
   'presence.js',
   'shopControls.js',
   'credits.js',
+  'devicePhotos.js',
   'icon-192.jpg',
   'mixkit.wav',
   'update.mp3',

@@ -8793,6 +8793,247 @@ main.form .jf-select select {
   opacity: 0.55;
 }
 
+/* ---------- device photos ---------- */
+
+.jf-photos {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.jf-photos-head,
+.jf-photos-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.jf-photos-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.jf-photos-count {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.jf-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.jf-photo-item {
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-medium);
+  overflow: hidden;
+}
+
+.jf-photo-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: #000;
+  cursor: zoom-in;
+}
+
+.jf-photo-thumb img {
+  display: block;
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+}
+
+.jf-photo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.3rem 0.4rem;
+}
+
+.jf-photo-replace,
+.jf-photo-remove {
+  padding: 0.25rem 0.45rem;
+  border: none;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--accent-color);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jf-photo-remove {
+  min-width: 28px;
+  color: var(--danger-color);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.jf-photo-replace:disabled,
+.jf-photo-remove:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.jf-photos-footer {
+  margin-top: 0.6rem;
+}
+
+.jf-photo-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  background: transparent;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-medium);
+  color: var(--accent-color);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.jf-photo-add:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.jf-photo-add[hidden] {
+  display: none;
+}
+
+.jf-photos-status {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: var(--accent-color);
+}
+
+.photo-edited-tag {
+  display: inline-block;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(11, 162, 255, 0.22);
+  color: #7fd3ff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.jf-photo-thumb .photo-edited-tag,
+.device-photo-btn .photo-edited-tag {
+  position: absolute;
+  top: 0.3rem;
+  left: 0.3rem;
+}
+
+/* Photos on the job card */
+.device-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.device-photo-btn {
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 0.45rem;
+  background: #000;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.device-photo-btn img {
+  display: block;
+  width: 62px;
+  height: 62px;
+  object-fit: cover;
+}
+
+/* Full-size viewer */
+.photo_view_overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(0, 0, 0, 0.78);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.photo_view_overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.photo-view {
+  width: 100%;
+  max-width: 420px;
+  padding: 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-large);
+  text-align: center;
+  transform: scale(0.94);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.photo_view_overlay.active .photo-view {
+  transform: scale(1);
+}
+
+.photo-view h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.photo-view .close_photo_view {
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.photo-view > .photo-edited-tag {
+  margin-top: 0.4rem;
+}
+
+.photo-view > .photo-edited-tag[hidden] {
+  display: none;
+}
+
+.photo-view img {
+  display: block;
+  width: 100%;
+  max-height: 68vh;
+  margin: 0.7rem auto 0;
+  object-fit: contain;
+  border-radius: var(--radius-medium);
+  background: #000;
+  cursor: zoom-out;
+}
+
 /* ---------- submit ---------- */
 
 .jf-submit-bar {

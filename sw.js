@@ -92,6 +92,7 @@ const SHELL = [
   "./searchPouchCard.js",
   "./generateWhatsappLink.js",
   "./credits.js",
+  "./devicePhotos.js",
   "./manifest.json",
 ];
 

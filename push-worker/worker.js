@@ -1,10 +1,11 @@
 /**
  * Mobifixer push sender.
  *
- * Two jobs share one cron:
+ * Three jobs share one cron:
  *   1. Service app reminders from shops/{shop}/reminders in PROJECT_ID.
  *   2. Cashbook staff-edit alerts from users/{shop}/pushQueue in the separate
  *      Cashbook Firebase project (CASHBOOK_PROJECT_ID).
+ *   3. Cloudinary photo deletions from shops/{shop}/photoDeleteQueue in PROJECT_ID.
  *
  * FCM does not schedule anything, so something has to wake at the due time,
  * find what is due and send it. That is this Worker, on a cron trigger.
@@ -12,6 +13,8 @@
  * Secrets (never in this repo):
  *   FIREBASE_SERVICE_ACCOUNT   the service app's service account JSON
  *   CASHBOOK_SERVICE_ACCOUNT   optional; the Cashbook project's service account
+ *   CLOUDINARY_API_KEY / CLOUDINARY_API_SECRET   optional; delete replaced
+ *     device photos from the mobifixer/service folder
  * Vars (wrangler.toml):
  *   PROJECT_ID, DATABASE_URL
  *   CASHBOOK_PROJECT_ID, CASHBOOK_DATABASE_URL
@@ -153,22 +156,22 @@ export function isDeadToken(status, bodyText) {
   return /UNREGISTERED|NOT_FOUND|InvalidRegistration|NotRegistered/.test(bodyText || '');
 }
 
-const dbGet = async (env, path, token, q = '') => {
-  const res = await fetch(`${env.DATABASE_URL}/${path}.json${q}`, {
+const dbGet = async (env, path, token, q = '', fetchImpl = fetch) => {
+  const res = await fetchImpl(`${env.DATABASE_URL}/${path}.json${q}`, {
     headers: { Authorization: `Bearer ${token}` }
   });
   if (!res.ok) throw new Error(`db read ${path} ${res.status}`);
   return res.json();
 };
-const dbPatch = async (env, path, token, body) => {
-  await fetch(`${env.DATABASE_URL}/${path}.json`, {
+const dbPatch = async (env, path, token, body, fetchImpl = fetch) => {
+  await fetchImpl(`${env.DATABASE_URL}/${path}.json`, {
     method: 'PATCH',
     headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify(body)
   });
 };
-const dbDelete = async (env, path, token) => {
-  await fetch(`${env.DATABASE_URL}/${path}.json`, {
+const dbDelete = async (env, path, token, fetchImpl = fetch) => {
+  await fetchImpl(`${env.DATABASE_URL}/${path}.json`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` }
   });
@@ -329,11 +332,74 @@ export async function sweepCashbook(env, now = Date.now()) {
   return sent;
 }
 
+// The mobile app cannot delete a replaced photo from Cloudinary: an unsigned
+// upload preset is public by design and Cloudinary's destroy API needs an API
+// secret. Instead the app queues the old public_id in RTDB and this cron calls
+// destroy. Queueing means no secret in the APK and automatic retries when a
+// shop is offline or Cloudinary is briefly unreachable.
+const CLOUDINARY_DESTROY = 'https://api.cloudinary.com/v1_1/saheerbabu/image/destroy';
+const SAFE_PUBLIC_ID = /^mobifixer\/service\/[A-Za-z0-9._\-\/]+$/;
+
+export async function sweepPhotoDeletes(env, fetchImpl = fetch) {
+  if (!env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
+    return { configured: false, queued: 0, deleted: 0, rejected: 0, failed: 0 };
+  }
+  const sa = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT, 'FIREBASE_SERVICE_ACCOUNT');
+  const access = await getCachedAccessToken(sa, fetchImpl);
+  // The queue lives under each shop so the shop's own authenticated write rule
+  // permits it; a top-level node is closed by the database rules.
+  const shops = await dbGet(env, 'shops', access, '?shallow=true', fetchImpl);
+  const out = { configured: true, shops: 0, queued: 0, deleted: 0, rejected: 0, failed: 0 };
+  const basic = btoa(`${env.CLOUDINARY_API_KEY}:${env.CLOUDINARY_API_SECRET}`);
+
+  for (const shop of Object.keys(shops || {})) {
+    const queue = await dbGet(env, `shops/${shop}/photoDeleteQueue`, access, '?limitToFirst=50', fetchImpl);
+    if (!queue || !Object.keys(queue).length) continue;
+    out.shops++;
+    for (const [id, item] of Object.entries(queue)) {
+      const path = `shops/${shop}/photoDeleteQueue/${id}`;
+      const publicId = item && typeof item === 'object' ? String(item.publicId || '') : '';
+      out.queued++;
+      // Only ever delete assets inside this app's folder. A poisoned entry is
+      // dropped without calling Cloudinary so it cannot jam the queue.
+      if (!SAFE_PUBLIC_ID.test(publicId) || publicId.includes('..') || publicId.includes('//')) {
+        await dbDelete(env, path, access, fetchImpl);
+        out.rejected++;
+        continue;
+      }
+      try {
+        const res = await fetchImpl(CLOUDINARY_DESTROY, {
+          method: 'POST',
+          headers: { Authorization: 'Basic ' + basic },
+          body: new URLSearchParams({ public_id: publicId, invalidate: 'true' }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && /^(ok|not found)$/.test(String(json.result || ''))) {
+          await dbDelete(env, path, access, fetchImpl);
+          out.deleted++;
+        } else {
+          console.log(`cloudinary destroy ${res.status} for ${publicId}: ${JSON.stringify(json).slice(0, 160)}`);
+          out.failed++;
+        }
+      } catch (e) {
+        console.log(`cloudinary destroy failed for ${publicId}: ${String(e && e.message || e)}`);
+        out.failed++;
+      }
+    }
+  }
+  return out;
+}
+
 export async function sweep(env, now = Date.now()) {
   const reminders = await sweepReminders(env, now);
-  if (!env.CASHBOOK_SERVICE_ACCOUNT) return reminders;
+  const out = { ...reminders };
+  if (env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET) {
+    try { out.photoDeletes = await sweepPhotoDeletes(env); }
+    catch (e) { out.photoDeletes = { error: String(e && e.message || e).slice(0, 200) }; }
+  }
+  if (!env.CASHBOOK_SERVICE_ACCOUNT) return out;
   const cashbook = await sweepCashbook(env, now);
-  return { ...reminders, cashbook };
+  return { ...out, cashbook };
 }
 
 export default {
@@ -422,7 +488,39 @@ export default {
         }
       }
       out.cashbook = cb;
-      out.ok = out.canMintToken && (!cb.configured || cb.canMintToken);
+
+      // Cloudinary secrets are strings, not JSON, so parsing cannot catch a
+      // truncated or wrong value. Probe the exact API the delete sweep needs:
+      // destroy a public_id that does not exist. 200 / "not found" proves the
+      // key + secret are valid AND allowed to delete, without touching a real
+      // asset. Never report the secret itself — only its length and status.
+      const cl = {
+        configured: !!(env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET),
+        apiKey: env.CLOUDINARY_API_KEY || null,
+        secretLength: env.CLOUDINARY_API_SECRET ? String(env.CLOUDINARY_API_SECRET).length : 0,
+        canDelete: false,
+      };
+      if (cl.configured) {
+        try {
+          const basic = btoa(`${env.CLOUDINARY_API_KEY}:${env.CLOUDINARY_API_SECRET}`);
+          const body = new URLSearchParams({
+            public_id: 'mobifixer/service/__health_probe_does_not_exist__',
+          });
+          const res = await fetch('https://api.cloudinary.com/v1_1/saheerbabu/image/destroy', {
+            method: 'POST',
+            headers: { Authorization: 'Basic ' + basic },
+            body,
+          });
+          const json = await res.json().catch(() => ({}));
+          cl.httpStatus = res.status;
+          cl.result = json.result || json.error?.message || null;
+          cl.canDelete = res.ok;
+          cl.authenticated = res.status !== 401;
+        } catch (e) { cl.error = String(e && e.message || e).slice(0, 200); }
+      }
+      out.cloudinary = cl;
+      out.ok = out.canMintToken && (!cb.configured || cb.canMintToken)
+        && (!cl.configured || cl.canDelete);
       return Response.json(out);
     }
     if (url.pathname === '/run' && url.searchParams.get('key') === env.RUN_KEY && env.RUN_KEY) {

@@ -16,6 +16,7 @@
 import { parsePattern, patternSvg, patternText } from './pattern.js';
 import { jobAge, earlierJobCount, repeatRepair,
          promiseState, promiseText } from './jobMeta.js';
+import { normalizePhotos, photoThumbUrl } from './devicePhotos.js';
 
 const STATUS_LABEL = {
   pending:   'Pending',
@@ -158,7 +159,20 @@ export const cardLayout = (item = {}, meta = {}) => {
   const me = localStorage.getItem('author')
 
   if (Array.isArray(devices) && devices.length > 0) {
-    deviceDetails = devices.map((d, i) => `
+    deviceDetails = devices.map((d, i) => {
+      const photos = normalizePhotos(d?.photos);
+      const photoRow = photos.length ? `
+        <div class='device-photos'>
+          ${photos.map(p => `
+            <button type='button' class='device-photo-btn'
+                    data-photo-url='${esc(p.url)}' data-photo-edited='${p.edited ? '1' : '0'}'
+                    aria-label='View photo${p.edited ? ', edited' : ''}'>
+              <img src='${esc(photoThumbUrl(p.url, 180))}' alt='Device photo' loading='lazy'>
+              ${p.edited ? "<span class='photo-edited-tag'>edited</span>" : ''}
+            </button>
+          `).join('')}
+        </div>` : '';
+      return `
       <div class='device_box mt-2'>
         <div class='item_flex'>
           <p class='key'>Device ${i + 1}</p>
@@ -173,8 +187,10 @@ export const cardLayout = (item = {}, meta = {}) => {
     <p class='key'>Lock</p>
     <p class='value'>${lockValue(d.lock)}</p>
   </div>`:''}
+  ${photoRow}
       </div>
-    `).join('');
+    `;
+    }).join('');
   } else {
     // 🧩 Fallback to old structure
     deviceDetails = `

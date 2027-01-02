@@ -20,6 +20,9 @@ import { startPresence } from './presence.js';
 import { untilText } from './nativeLogic.js';
 import { shouldSignOut, lockState, unseenMessage } from './shopControls.js';
 import { initCredits } from './credits.js';
+import { MAX_PHOTOS_PER_DEVICE, configureDevicePhotos,
+         mountAllDevicePhotos, setDevicePhotos, getDevicePhotos,
+         clearAllDevicePhotos, initPhotoLightbox } from './devicePhotos.js';
 
 // DOM helpers
 const $ = s => document.querySelector(s);
@@ -1688,6 +1691,7 @@ $('#jobForm').onsubmit = async (e) => {
       $('#ready_by').value = '';
       fillAssignedSelect('');
       clearExtraDevices();
+      clearAllDevicePhotos();
       updateBalanceHint();
       refreshAllLockPreviews();
     }
@@ -1748,10 +1752,15 @@ $('#jobForm').onsubmit = async (e) => {
       const complaintInput = set.querySelector('.complaint-input')?.value.trim();
       const lockInput = set.querySelector('.lock-input')?.value.trim();
       if (nameInput || complaintInput || lockInput) {
-        devices.push({ model: nameInput || '', complaints: complaintInput || '', lock: lockInput || '' , token:token || generateToken4()});
+        const photos = getDevicePhotos(set.querySelector('[data-device-photos]'))
+          .slice(0, MAX_PHOTOS_PER_DEVICE);
+        devices.push({ model: nameInput || '', complaints: complaintInput || '', lock: lockInput || '' , token:token || generateToken4(),
+          photos });
       }
     });
-    devices.unshift({ model, complaints, lock });
+    const firstPhotos = getDevicePhotos($('.jf-device[data-device="1"] [data-device-photos]'))
+      .slice(0, MAX_PHOTOS_PER_DEVICE);
+    devices.unshift({ model, complaints, lock, photos: firstPhotos });
 
 // get updating date and author
 let updateTime = null
@@ -1985,6 +1994,7 @@ document.onclick=e=>{
 
       // 🔹 Devices handling
       clearExtraDevices();
+      clearAllDevicePhotos({ discard: true });
 
       let devices = [];
 
@@ -2004,6 +2014,7 @@ document.onclick=e=>{
       $('#model').value = firstDevice.model || '';
       $('#complaint').value = firstDevice.complaints || '';
       $('#lock').value = firstDevice.lock || '';
+      setDevicePhotos($('.jf-device[data-device="1"] [data-device-photos]'), firstDevice.photos);
 
       // Add additional devices if more than 1. Same builder the Add-another-device
       // button uses, with the cap off so a record carrying more than MAX_DEVICES
@@ -2661,6 +2672,7 @@ $('.add').onclick = () => {
   // A duplicate warning belongs to the job it was shown for, not to the form.
   duplicateWarnedFor = '';
   clearExtraDevices();
+  clearAllDevicePhotos({ discard: true });
   updateBalanceHint();
   refreshAllLockPreviews();
   $('.add-data').textContent = 'Add to List';
@@ -3880,12 +3892,17 @@ const makeDeviceSet = (index, data = {}) => {
   remove.textContent = '\u00d7';
 
   head.append(no, remove);
+  const photos = document.createElement('div');
+  photos.dataset.devicePhotos = '';
+
   set.append(
     head,
     deviceField('name-input', 'Model', data.model),
     deviceField('complaint-input', 'Complaint', data.complaints),
-    deviceField('lock-input', 'Lock / pattern', data.lock, true, { draw: true })
+    deviceField('lock-input', 'Lock / pattern', data.lock, true, { draw: true }),
+    photos
   );
+  setDevicePhotos(photos, data.photos);
   return set;
 };
 
@@ -4053,6 +4070,22 @@ const closePatternView = () => {
 
 $('#patternViewClose').onclick = closePatternView;
 patternViewOverlay.onclick = (e) => { if (e.target === patternViewOverlay) closePatternView(); };
+
+// ---- device photos on the Add/Edit form and the full-size viewer ----
+// Deletions are queued in RTDB, not sent to Cloudinary from the app: an
+// unsigned upload preset cannot delete assets, and the API secret belongs only
+// on the cron Worker.
+configureDevicePhotos({
+  notify: showNotice,
+  enqueueDelete: (publicId) => {
+    const shop = localStorage.getItem('shopName');
+    if (!shop || !publicId) return;
+    push(ref(db, `shops/${shop}/photoDeleteQueue`), { publicId, createdAt: Date.now() })
+      .catch(err => console.warn('photo delete queue failed:', err && err.message));
+  },
+});
+mountAllDevicePhotos();
+const photoViewer = initPhotoLightbox();
 
 // Delegated, so it covers every card in the list without a listener per card.
 document.addEventListener('click', (e) => {
@@ -6273,6 +6306,7 @@ document.addEventListener('pointerdown', (e) => {
 // nothing left does back mean leave.
 const closeTopLayer = () => {
   if (creditsUI?.closeTopLayer()) return true;
+  if (photoViewer?.isOpen()) { photoViewer.close(); return true; }
   const layers = [
     // First: a back press while the exit question is up answers "stay".
     '#exitOverlay.active',

@@ -310,6 +310,8 @@
               </div>
               <div class="jf-lock-preview" hidden></div>
             </div>
+
+            <div data-device-photos aria-label="Device 1 photos"></div>
           </div>
 
           <div id="more_device_input_container"></div>
@@ -1686,6 +1688,19 @@ Loading changelog...
     <p class="pattern-view-dots" id="patternViewDots"></p>
     <p class="pattern-view-hint">Start at the ring, follow the arrows.</p>
     <button type="button" class="pattern-view-close" id="patternViewClose">Close</button>
+  </div>
+</div>
+
+<!-- ########## DEVICE PHOTO VIEWER ########## -->
+<div class="photo_view_overlay" id="photoViewOverlay">
+  <div class="photo-view" role="dialog" aria-modal="true" aria-labelledby="photoViewTitle">
+    <div class="flex_between">
+      <h3 id="photoViewTitle">Device photo</h3>
+      <i class="fa-solid fa-xmark close_photo_view" id="photoViewClose" role="button" tabindex="0" aria-label="Close"></i>
+    </div>
+    <span class="photo-edited-tag" id="photoViewEdited" hidden>edited</span>
+    <img id="photoViewImg" alt="Device photo">
+    <button type="button" class="pattern-view-close" id="photoViewDone">Close</button>
   </div>
 </div>
 

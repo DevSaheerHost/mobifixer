@@ -1,10 +1,11 @@
 # Mobifixer push sender
 
-Sends two kinds of push while the app is closed:
+Sends two kinds of push while the app is closed, and deletes replaced device photos:
 
 1. **Service app job reminders** from project `c24o-c038b`.
 2. **Cashbook staff-edit alerts** from project `recat-auth-test` — when a staff member edits
    an entry, the shop owner's registered phones get a notification. Owner edits stay quiet.
+3. **Cloudinary photo deletions** from `shops/{shop}/photoDeleteQueue` in `c24o-c038b`.
 
 FCM does not schedule anything — something has to wake at the due time, find what is due and
 send it. That is this Worker, on a one-minute cron. It reads each app's Realtime Database
@@ -87,6 +88,12 @@ npx wrangler secret put CASHBOOK_SERVICE_ACCOUNT < ~/Downloads/your-cashbook-ser
 # Short and single line, so typing this one at the prompt is fine.
 # It enables the manual /run check below.
 npx wrangler secret put RUN_KEY
+
+# Cloudinary API key + secret for deleting replaced/removed device photos.
+# Get the secret from Cloudinary Dashboard -> Settings -> Access keys -> Reveal.
+# The key must have permission to call image/destroy.
+echo -n '874813415147829' | npx wrangler secret put CLOUDINARY_API_KEY
+printf '%s' 'YOUR_CLOUDINARY_API_SECRET' | npx wrangler secret put CLOUDINARY_API_SECRET
 ```
 
 ### 4. Check it
@@ -96,7 +103,9 @@ curl https://mobifixer-push.<your-subdomain>.workers.dev/health          # -> ok
 curl "https://mobifixer-push.<your-subdomain>.workers.dev/run?key=YOUR_RUN_KEY"
 ```
 
-`/health` now reports both projects under `cashbook` as well (parsed secret, token minting).
+`/health` now reports both projects under `cashbook` (parsed secret, token minting) and
+`cloudinary` (`canDelete` from a harmless destroy probe on a nonexistent public_id — the
+secret itself is never reported).
 `/run` returns the sweep's own counts, so it says what actually happened:
 
 | Response | Meaning |
@@ -142,6 +151,17 @@ draws the notification and the icon, badge and tag would be out of our hands.
 4. `cashbook/sw.js` receives the `push` event and draws the notification; tapping it opens or
    focuses that Cashbook host and goes to `#home`.
 5. The queue note is cleared and dead tokens are pruned.
+
+## How a replaced device photo is deleted
+
+1. The app uploads the compressed photo to Cloudinary's `mobifixer_service` unsigned preset and
+   saves its URL + `publicId` under `devices[].photos` in RTDB.
+2. When a photo is replaced or removed (or an unsaved form is reset), the app writes the old
+   `publicId` to `shops/{shop}/photoDeleteQueue` in RTDB. No Cloudinary secret is in the app or
+   APK, and the shop's own authenticated write rule permits the queue.
+3. Each minute the Worker reads each shop's queue, rejects any ID outside `mobifixer/service/`,
+   calls Cloudinary's `image/destroy` with `invalidate: true`, and clears the queue entry. On
+   failure the entry stays for the next run.
 
 Both `pushTokens` and `pushQueue` live under the existing `/users/{shop}` node so the current
 Cashbook rules / permissions continue to allow the app to write them. Signing out (or a staff

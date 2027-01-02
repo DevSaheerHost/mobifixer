@@ -40,6 +40,10 @@ jobs:
         run: node scripts/test-settings.mjs
       - name: Job save/edit tests
         run: node scripts/test-job-save.mjs
+      - name: Device photo upload tests
+        run: node scripts/test-device-photos.mjs
+      - name: Cloudinary photo delete sweep tests
+        run: node scripts/test-photo-delete-worker.mjs
       - name: Notification permission tests
         run: node scripts/test-notify-permission.mjs
       - name: Presence tests
