@@ -397,14 +397,14 @@ export async function probeCloudinaryDelete(env, fetchImpl = fetch) {
 
 export async function sweepPhotoDeletes(env, fetchImpl = fetch) {
   if (!env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
-    return { configured: false, queued: 0, deleted: 0, rejected: 0, failed: 0 };
+    return { configured: false, queued: 0, deleted: 0, rejected: 0, skipped: 0, failed: 0 };
   }
   const sa = parseServiceAccount(env.FIREBASE_SERVICE_ACCOUNT, 'FIREBASE_SERVICE_ACCOUNT');
   const access = await getCachedAccessToken(sa, fetchImpl);
   // The queue lives under each shop so the shop's own authenticated write rule
   // permits it; a top-level node is closed by the database rules.
   const shops = await dbGet(env, 'shops', access, '?shallow=true', fetchImpl);
-  const out = { configured: true, shops: 0, queued: 0, deleted: 0, rejected: 0, failed: 0, errors: 0 };
+  const out = { configured: true, shops: 0, queued: 0, deleted: 0, rejected: 0, skipped: 0, failed: 0, errors: 0 };
   const basic = btoa(`${env.CLOUDINARY_API_KEY}:${env.CLOUDINARY_API_SECRET}`);
   // RTDB REST requires orderBy whenever limitToFirst is used, otherwise every
   // queue read returns 400 "orderBy must be defined when other query
@@ -432,6 +432,24 @@ export async function sweepPhotoDeletes(env, fetchImpl = fetch) {
         await dbDelete(env, path, access, fetchImpl);
         out.rejected++;
         continue;
+      }
+      // Never delete a photo that a saved job still references. The app stages
+      // deletes until save and passes the job's sn; this is a second line of
+      // defence against a stale or mistimed queue entry.
+      const sn = item && typeof item === 'object' && item.sn ? String(item.sn) : '';
+      if (sn && /^\d+$/.test(sn)) {
+        let job;
+        try { job = await dbGet(env, `shops/${shop}/service/${sn}`, access, '', fetchImpl); }
+        catch (e) {
+          console.log(`photoDeleteQueue job read failed for ${shop}/${sn}: ${String(e && e.message || e)}`);
+          out.failed++;
+          continue;
+        }
+        if (job && JSON.stringify(job).includes(publicId)) {
+          await dbDelete(env, path, access, fetchImpl);
+          out.skipped++;
+          continue;
+        }
       }
       try {
         const res = await fetchImpl(CLOUDINARY_DESTROY, {

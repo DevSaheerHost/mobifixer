@@ -44,7 +44,7 @@ const jsonRes = (body, status = 200) => ({
   text: async () => JSON.stringify(body),
 });
 
-const makeFetch = (queue, { destroyResult = () => jsonRes({ result: 'ok' }), failDestroy = false } = {}) => {
+const makeFetch = (queue, { destroyResult = () => jsonRes({ result: 'ok' }), failDestroy = false, jobs = {} } = {}) => {
   const calls = [];
   const impl = async (url, opts = {}) => {
     const u = String(url);
@@ -58,6 +58,8 @@ const makeFetch = (queue, { destroyResult = () => jsonRes({ result: 'ok' }), fai
       return jsonRes(queue);
     }
     if (u.includes('/photoDeleteQueue/') && opts.method === 'DELETE') return jsonRes(null);
+    const jobMatch = u.match(/\/shops\/mobifixer\/service\/(\d+)\.json/);
+    if (jobMatch) return jsonRes(jobs[jobMatch[1]] || null);
     if (u.endsWith('/image/destroy')) {
       if (failDestroy) throw new Error('network down');
       const id = new URLSearchParams(opts.body).get('public_id');
@@ -109,6 +111,26 @@ console.log('\nPoisoned or malformed queue entries');
   const out = await sweepPhotoDeletes(env, impl);
   ck('never calls Cloudinary for anything outside mobifixer/service', destroyed(calls).length === 0);
   ck('drops them from the queue', out.rejected === 5 && deletedQueue(calls).length === 5);
+}
+
+console.log('\nNever deletes a photo still referenced by a saved job');
+{
+  _resetTokenCache();
+  const q = {
+    a: { publicId: 'mobifixer/service/still-used', sn: 42, createdAt: 1 },
+    b: { publicId: 'mobifixer/service/now-unused', sn: 43, createdAt: 2 },
+  };
+  const jobs = {
+    42: { devices: [{ photos: [{ url: 'https://x/still-used', publicId: 'mobifixer/service/still-used' }] }] },
+    43: { devices: [{ photos: [{ url: 'https://x/replacement', publicId: 'mobifixer/service/replacement' }] }] },
+  };
+  const { impl, calls } = makeFetch(q, { jobs });
+  const out = await sweepPhotoDeletes(env, impl);
+  ck('skips the publicId still present in the saved job', out.skipped === 1 && out.deleted === 1);
+  ck('only calls destroy for the unreferenced photo',
+     destroyed(calls).length === 1
+     && new URLSearchParams(destroyed(calls)[0].opts.body).get('public_id') === 'mobifixer/service/now-unused');
+  ck('clears both queue entries', deletedQueue(calls).length === 2);
 }
 
 console.log('\nFailures keep the queue item for retry');
