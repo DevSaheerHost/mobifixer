@@ -25,11 +25,16 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ---
 
 
+## [5.2.1] - 2027-01-02
+
+- Device photos on the Add/Edit Service form: up to 4 compressed photos per device (about 10–60KB each), stored on Cloudinary with only their URLs in Firebase. All users can add, replace or remove photos; a replaced photo is labelled **edited** and the previous image is removed from the job and deleted from Cloudinary via a queue swept by the push Worker. Photos appear on the job card and open full-size on tap.
+
+---
+
 ## [5.2.0] - 2027-01-02
 
 - New **Credits** page with a Firebase-backed ledger for customers and suppliers: balances, entries, search, filters and settlement history in one place.
 - Desktop home screen layout improved: cards no longer stretch across the whole window, status chips stay left-aligned, date dividers span the full list, and the content is centered at a comfortable width.
-- Device photos on the Add/Edit Service form: up to 4 compressed photos per device (about 10–60KB each), stored on Cloudinary with only their URLs in Firebase. All users can add, replace or remove photos; a replaced photo is labelled **edited** and the previous image is removed from the job and deleted from Cloudinary via a queue swept by the push Worker. Photos appear on the job card and open full-size on tap.
 
 ---
 

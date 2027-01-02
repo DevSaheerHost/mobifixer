@@ -1,6 +1,6 @@
 {
   "name": "mobifixer",
-  "version": "5.2.0",
+  "version": "5.2.1",
   "private": true,
   "description": "Mobifixer - phone repair shop management. Web app and Android wrapper.",
   "type": "module",
