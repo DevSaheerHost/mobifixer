@@ -1,7 +1,7 @@
 {
-  "version": "5.1.9",
-  "url": "https://github.com/DevSaheerHost/mobifixer/releases/download/v5.1.9/mobifixer-5.1.9.apk",
-  "notes": "- A reminder that fell due while the app was shut could announce itself several times over when you next opened it, stacking identical notices. It appears once now.\n- When a change cannot be saved, the app says why instead of showing \"permission denied\". If MobiFixer has locked your shop, it tells you that, and that nothing you have already saved is lost.\n- Reminders, the back button, notifications and update checks were all dead in 5.1.6 and came back in 5.1.8. If you are still on 5.1.6 or earlier, this is the one to install.\n- Behind the scenes: this version reports whether the shop is connected, so support can see at a glance whether a problem is the app or the connection.",
-  "builtAt": "2026-11-13T06:04:34.438Z",
-  "size": 6440256
+  "version": "5.2.1",
+  "url": "https://github.com/DevSaheerHost/mobifixer/releases/download/v5.2.1/mobifixer-5.2.1.apk",
+  "notes": "- Device photos on the Add/Edit Service form: up to 4 compressed photos per device (about 10–60KB each), stored on Cloudinary with only their URLs in Firebase. All users can add, replace or remove photos; a replaced photo is labelled **edited** and the previous image is removed from the job and deleted from Cloudinary via a queue swept by the push Worker. Photos appear on the job card and open full-size on tap.",
+  "builtAt": "2027-01-02T13:11:12.572Z",
+  "size": 6465053
 }
