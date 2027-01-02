@@ -1,7 +1,7 @@
 {
-  "version": "5.2.1",
-  "url": "https://mobifixer.vercel.app/updates/mobifixer-5.2.1.zip",
-  "appHash": "d44cea545e376dece4d97e2e09b7997ce0c52d53a6789e4e5129bd94ae7a6aff",
-  "notes": "- Device photos on the Add/Edit Service form: up to 4 compressed photos per device (about 10–60KB each), stored on Cloudinary with only their URLs in Firebase. All users can add, replace or remove photos; a replaced photo is labelled **edited** and the previous image is removed from the job and deleted from Cloudinary via a queue swept by the push Worker. Photos appear on the job card and open full-size on tap.",
-  "builtAt": "2027-01-02T13:04:47.415Z"
+  "version": "5.2.2",
+  "url": "https://mobifixer.vercel.app/updates/mobifixer-5.2.2.zip",
+  "appHash": "e8a5a5c46f192e6e98b3ffc0380ef9fe69e1a8540f00e579b7464b9f1ae26314",
+  "notes": "- Device photo picker now has a **Camera** button (opens the phone camera directly) alongside **Gallery**.\n- The Add/Update button stays disabled while a photo is compressing or uploading and is re-enabled once all uploads finish, so a job can no longer be saved with a half-uploaded photo.\n- Fixed Cloudinary photos being deleted unexpectedly: deletions are now staged and only queued after the job is saved, resetting the form no longer deletes uploads, and the Worker refuses to destroy any photo still referenced by a saved job.",
+  "builtAt": "2027-01-02T14:31:00.817Z"
 }
