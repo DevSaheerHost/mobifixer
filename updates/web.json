@@ -1,7 +1,7 @@
 {
-  "version": "5.1.9",
-  "url": "https://mobifixer.vercel.app/updates/mobifixer-5.1.9.zip",
-  "appHash": "40834992c5efb29f7fdcb7e62121021a041fcf67a5941125d84e867c80e38d3a",
-  "notes": "- A reminder that fell due while the app was shut could announce itself several times over when you next opened it, stacking identical notices. It appears once now.\n- When a change cannot be saved, the app says why instead of showing \"permission denied\". If MobiFixer has locked your shop, it tells you that, and that nothing you have already saved is lost.\n- Reminders, the back button, notifications and update checks were all dead in 5.1.6 and came back in 5.1.8. If you are still on 5.1.6 or earlier, this is the one to install.\n- Behind the scenes: this version reports whether the shop is connected, so support can see at a glance whether a problem is the app or the connection.",
-  "builtAt": "2026-11-13T06:02:45.407Z"
+  "version": "5.2.0",
+  "url": "https://mobifixer.vercel.app/updates/mobifixer-5.2.0.zip",
+  "appHash": "e5c15309628fd0d03c85c561df8b07d407d4d7716b4be46f52ffcf5d97a184a0",
+  "notes": "- New **Credits** page with a Firebase-backed ledger for customers and suppliers: balances, entries, search, filters and settlement history in one place.\n- Desktop home screen layout improved: cards no longer stretch across the whole window, status chips stay left-aligned, date dividers span the full list, and the content is centered at a comfortable width.",
+  "builtAt": "2027-01-02T10:02:44.185Z"
 }
